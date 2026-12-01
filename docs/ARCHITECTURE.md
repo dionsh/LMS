@@ -448,6 +448,12 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
   - Changing it (*Ndrysho dorëzimin*): until the deadline, while it is not reviewed. A file can be taken off, others added, the text rewritten; there is still one submission.
   - After it is returned: at any time, with the teacher's comment shown. After it is reviewed: never.
   - One statement creates or updates the row (`INSERT … ON DUPLICATE KEY UPDATE`), so a double click cannot make two. The moment comes from `Support/Clock`, like the deadline check.
+- **Reviewing** (built in T12, `Services/Reviews`, on `/mesimdhenesi/dorezimet/{id}`): the teacher either marks the work or sends it back.
+  - *Vlerëso*: a mark 1–5 and an optional comment (*Komenti i mësimdhënësit*, up to 5 000 characters). When the assignment has points, the points suggest the mark through `grade_thresholds` (50/65/80/90 % for a 2/3/4/5), live in the form and again on the server when no mark is picked; the mark the teacher picks always wins.
+  - The mark goes into `grades`: one per student and assignment, as the assignment's category, under the term that contains its deadline (`Term::forDate`). Changing it later keeps the first date and records who changed it. The work becomes *E vlerësuar* and can no longer change.
+  - *Kthe për përmirësim*: a comment is required; the work becomes *Kthyer për përmirësim* and can be handed in again at any time. Any mark already given stays until the teacher marks it again.
+  - The student is notified either way (`submission.reviewed` with the mark, `submission.returned`). While a notification of the same kind is unread, it is brought up to date instead of repeated.
+  - The student sees the mark large with its word, the points, and the comment; their lists show the mark beside the assignment, and the teacher's table shows each student's mark.
 - **The teacher's table** (on the assignment's page): every student of the class, plus anyone who handed in and has since left it, by surname: *Pa dorëzuar* (deadline ahead), *E dorëzuar*, *Me vonesë*, *Kthyer për përmirësim*, *E vlerësuar*, and after the deadline *Mungon*. A summary ("2 nga 4 nxënës e kanë dorëzuar · 1 me vonesë · 2 mungojnë") and a link to each student's work (`/mesimdhenesi/dorezimet/{id}`, with the previous and next student).
 - **Student-facing statuses:**
   - *E re* — not opened or not submitted yet
@@ -480,8 +486,8 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 
 | Event | Who is notified |
 |---|---|
-| Assignment published | students of that class |
-| Submission reviewed or returned | the student |
+| Assignment published (`assignment.published`, T10) | students of that class |
+| Submission reviewed or returned (`submission.reviewed`, `submission.returned`, T12) | the student |
 | New mark (test or manual) | the student |
 | Timetable changed (by the admin) | students of that class |
 
@@ -546,7 +552,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/mesimdhenesi/klasat/{id}/ditari` | grade book, manual marks, term grades |
 | `/mesimdhenesi/klasat/{id}/nxenesit/{studentId}` | one student's performance |
 | `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page with the class's table of submissions, edit; publish, back to draft, delete |
-| `/mesimdhenesi/dorezimet/{id}` | what one student handed in (previous / next student); reviewing it from T12 |
+| `/mesimdhenesi/dorezimet/{id}` (+ POST `/vlereso`) | what one student handed in (previous / next student), and the review: a mark with a comment, or back for revision |
 | `/mesimdhenesi/vleresimet` · `/krijo` · `/{id}/rezultatet` | tests + results grid |
 | `/mesimdhenesi/njoftimet` | class announcements |
 

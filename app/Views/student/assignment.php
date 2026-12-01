@@ -5,6 +5,7 @@
  * @var array $assignment       Assignment::find()
  * @var list<array> $files      the assignment's materials
  * @var array|null $submission  the student's own submission
+ * @var array|null $grade       the mark for it (Grade::forAssignment())
  * @var list<array> $handedIn   the files of that submission
  * @var string $state           AssignmentState::forStudent()
  * @var string|null $blocked    why work cannot be handed in (or changed) now, or null
@@ -18,6 +19,7 @@ use App\Services\FileStorage;
 use App\Services\Submissions;
 use App\Support\AssignmentState;
 use App\Support\Format;
+use App\Support\Labels;
 use App\Support\PlainText;
 
 $id = (int) $assignment['id'];
@@ -84,14 +86,25 @@ $late = $submission !== null && new DateTimeImmutable($submission['submitted_at'
                     </div>
                 </div>
             <?php elseif ($submission !== null && $submission['status'] === 'reviewed'): ?>
-                <div class="alert alert--success submission-note" role="status">
-                    <?= icon('check-circle') ?>
-                    <div class="alert__body">
-                        <strong class="alert__title">Mësimdhënësi e vlerësoi dorëzimin tuaj.</strong>
-                        <?php if ($submission['feedback'] !== null && trim($submission['feedback']) !== ''): ?>
+                <div class="review-result">
+                    <?php if ($grade !== null): ?>
+                        <div class="mark">
+                            <span class="grade grade--lg grade--<?= e($grade['grade']) ?>"><?= e($grade['grade']) ?></span>
+                            <span>
+                                <span class="mark__word"><?= e(Labels::grade((int) $grade['grade'])) ?></span>
+                                <span class="mark__meta">
+                                    Nota<?php if ($grade['points'] !== null && $assignment['max_points'] !== null): ?> · <?= e(AssignmentForm::pointsText((string) $grade['points'])) ?> nga <?= e(AssignmentForm::pointsText((string) $assignment['max_points'])) ?> pikë<?php endif; ?>
+                                </span>
+                            </span>
+                        </div>
+                    <?php endif; ?>
+                    <p class="meta">Mësimdhënësi e vlerësoi dorëzimin tuaj<?= $submission['reviewed_at'] !== null ? ' më ' . e(sq_date($submission['reviewed_at'], 'datetime')) : '' ?>.</p>
+                    <?php if ($submission['feedback'] !== null && trim($submission['feedback']) !== ''): ?>
+                        <blockquote class="feedback">
+                            <p class="kicker kicker--muted">Komenti i mësimdhënësit</p>
                             <div class="text-body"><?= PlainText::toHtml($submission['feedback']) ?></div>
-                        <?php endif; ?>
-                    </div>
+                        </blockquote>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 

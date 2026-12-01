@@ -12,7 +12,8 @@ declare(strict_types=1);
  *     others are ahead; one is still a draft; one has a short text file as material;
  *   - the class's students are notified about the ones still open;
  *   - some demo students have handed work in (one of them late); Ariana
- *     Gashi has not, so every step can be tried with her account.
+ *     Gashi has not, so every step can be tried with her account;
+ *   - the teachers have marked some of it and returned one for revision.
  *
  *   php database/demo/coursework.php
  *
@@ -34,6 +35,7 @@ use App\Models\SubmissionFile;
 use App\Models\User;
 use App\Services\Assignments;
 use App\Services\FileStorage;
+use App\Services\Reviews;
 use App\Support\Format;
 
 if (PHP_SAPI !== 'cli') {
@@ -196,3 +198,39 @@ foreach ($handedIn as [$title, $username, $body, $days, $time, $file]) {
 }
 
 printf("U shtuan %d dorëzime.\n", $submitted);
+
+// ---------------------------------------------------------------------
+// The teachers' answers (T12): [assignment, student, mark or null = back
+// for revision, points, comment]. Only work still waiting is touched.
+// ---------------------------------------------------------------------
+$answers = [
+    ['Ekuacionet kuadratike', 'blend.hoxha', 4, '17', 'Punë e mirë. Te ushtrimi 9 shpjegove saktë pse nuk ka zgjidhje reale; kujdes me shenjat te ushtrimi 4.'],
+    ['Ekuacionet kuadratike', 'diellza.morina', null, null, 'Te ushtrimi 7 kontrollo shenjën e rrënjës së dytë dhe shkruaj hapat e zgjidhjes. Pastaj dorëzoje përsëri.'],
+    ['Pyetjet e kapitullit 4: qeliza', 'blend.hoxha', 5, null, 'Përgjigje të plota dhe të sakta.'],
+    ['Pyetjet e kapitullit 4: qeliza', 'diellza.morina', 3, null, 'Përgjigjet janë kryesisht të sakta, por u dorëzuan me vonesë dhe pyetja 6 mungon.'],
+];
+
+$reviewed = 0;
+foreach ($answers as [$title, $username, $mark, $points, $comment]) {
+    $assignmentId = $ids[$title] ?? null;
+    $student = User::findForLogin($username);
+    $own = $assignmentId !== null && $student !== null ? Submission::findFor($assignmentId, (int) $student['id']) : null;
+
+    if ($own === null || $own['status'] !== 'submitted') {
+        continue;
+    }
+
+    $submission = Submission::find((int) $own['id']);
+    $assignment = Assignment::find($assignmentId);
+    $teacherId = (int) $assignment['teacher_id'];
+
+    if ($mark === null) {
+        Reviews::returnForRevision($submission, $assignment, $comment, $teacherId);
+    } else {
+        $pointsValue = $points !== null && $assignment['max_points'] !== null ? number_format((float) $points, 2, '.', '') : null;
+        Reviews::review($submission, $assignment, $mark, $pointsValue, $comment, $teacherId);
+    }
+    $reviewed++;
+}
+
+printf("U vlerësuan ose u kthyen %d dorëzime.\n", $reviewed);

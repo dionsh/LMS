@@ -55,15 +55,16 @@ final class Submission extends Model
     {
         return self::fetchAll(
             'SELECT u.id AS student_id, u.first_name, u.last_name, u.status AS account_status,
-                    sb.id AS submission_id, sb.status, sb.submitted_at, sb.reviewed_at,
+                    sb.id AS submission_id, sb.status, sb.submitted_at, sb.reviewed_at, g.grade,
                     (SELECT COUNT(*) FROM submission_files f WHERE f.submission_id = sb.id) AS files,
                     EXISTS (SELECT 1 FROM enrollments en WHERE en.student_id = u.id AND en.class_id = :class2) AS in_class
                FROM users u
                LEFT JOIN submissions sb ON sb.assignment_id = :a1 AND sb.student_id = u.id
+               LEFT JOIN grades g ON g.assignment_id = :a3 AND g.student_id = u.id
               WHERE u.id IN (SELECT student_id FROM enrollments WHERE class_id = :class1)
                  OR u.id IN (SELECT student_id FROM submissions WHERE assignment_id = :a2)
               ORDER BY u.last_name, u.first_name, u.id',
-            ['a1' => $assignmentId, 'class1' => $classId, 'a2' => $assignmentId, 'class2' => $classId]
+            ['a1' => $assignmentId, 'class1' => $classId, 'a2' => $assignmentId, 'class2' => $classId, 'a3' => $assignmentId]
         );
     }
 
@@ -93,5 +94,23 @@ final class Submission extends Model
         );
 
         return (int) self::fetchValue('SELECT id FROM submissions WHERE assignment_id = ? AND student_id = ?', [$assignmentId, $studentId]);
+    }
+
+    /** The teacher has reviewed it (the mark itself is in `grades`). */
+    public static function markReviewed(int $id, ?string $feedback, int $teacherId): void
+    {
+        self::execute(
+            "UPDATE submissions SET status = 'reviewed', feedback = ?, reviewed_by = ?, reviewed_at = NOW() WHERE id = ?",
+            [$feedback, $teacherId, $id]
+        );
+    }
+
+    /** Sent back for revision: the student may hand it in again, whatever the deadline. */
+    public static function markReturned(int $id, string $feedback, int $teacherId): void
+    {
+        self::execute(
+            "UPDATE submissions SET status = 'returned', feedback = ?, reviewed_by = ?, reviewed_at = NOW() WHERE id = ?",
+            [$feedback, $teacherId, $id]
+        );
     }
 }

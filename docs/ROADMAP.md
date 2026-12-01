@@ -134,8 +134,8 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - a generated timetable for classes without one;
     - 10 student accounts in X-13, XI-5 and XII-1.
   - Timetable (T08): a clash-free demo week for every class.
-  - Sample homework (T10) and submissions (T11): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13 and some of the work handed in.
-  - Still to come: sample reviews, tests and marks with T12–T13.
+  - Sample homework (T10), submissions (T11) and reviews (T12): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13, some of the work handed in, marked or returned.
+  - Still to come: sample tests and marks with T13.
   - Deliverable: `database/demo/` with a realistic test school (a few classes, ~8 teachers, ~60 students, timetable, sample work) so every later task can be tested properly. Test logins are recorded there, not in chat.
 - ✅ **T08 · Timetable & bell schedule** — **done 27 Sep 2026**: `tests/timetable_test.sh` passes 78/78.
   - Verified:
@@ -244,13 +244,22 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - the teacher's table of the class on each assignment (`Submission::roster`), and what one student handed in (`/mesimdhenesi/dorezimet/{id}`, with the previous and next student)
     - `/skedari/dorezim/{id}` (`SubmissionPolicy`), files in `storage/uploads/submissions/`
     - sample submissions in `database/demo/coursework.php` (one late; Ariana Gashi's left for trying)
-- 🔜 **T12 · Reviewing & feedback**
+- ✅ **T12 · Reviewing & feedback** — **done 1 Dec 2026**: `tests/reviews_test.sh` passes 77/77, running **the full W3 loop end to end**.
+  - Verified:
+    - the teacher publishes; every student of the class is notified; Ariana hands in text and a file; the teacher's table shows her work waiting, with "Vlerëso";
+    - sent back without a comment is refused; with one, the work is *Kthyer për përmirësim*, Ariana is notified, reads the comment (escaped) and hands it in again;
+    - a mark needs a 1–5 or points: no mark, 25 points of 20, a 7, or a comment over 5 000 characters is refused and nothing is marked;
+    - 17,5 points of 20 suggest a 4 (87,5 % with the thresholds 50/65/80/90); the mark is filed as homework, in the term of the deadline, by the teacher, and the work is *E vlerësuar*; Ariana is notified with the mark;
+    - Ariana sees the mark large with its word, "17,5 nga 20 pikë" and the comment, on the assignment, on *Detyrat* and on the subject's page; she can no longer change the work;
+    - the teacher changes it to a 5: the chosen mark counts, there is still one mark and one unread notification, brought up to date;
+    - another teacher gets 404, a student and the administrator 403 (admin corrections come with T13); a February deadline files the mark in the second term; marked work keeps the assignment; GET changes nothing.
   - Deliverables:
-    - teacher feedback + mark (points → suggested mark) or return for revision
-    - student sees mark and feedback
-    - notifications
-  - Done when: **the full W3 loop works end to end** (ARCHITECTURE §8).
-- ⬜ **T13 · Assessments & grade book**
+    - the review on `/mesimdhenesi/dorezimet/{id}`: points with the suggested mark (live, and on the server), the mark picker (1–5 with words), the teacher's comment; *Vlerëso* / *Ruaj vlerësimin* and *Kthe për përmirësim*
+    - marks in `grades` (`Grade::saveForAssignment`, one per student and assignment), filed under the term of the deadline (`Term::forDate`); `Services/GradeScale` reads `grade_thresholds`
+    - the student sees the mark and the comment on the assignment, and the mark on their lists; the teacher's table shows each mark
+    - notifications `submission.reviewed` and `submission.returned` (the bell that shows them comes in T14)
+    - sample reviews in `database/demo/coursework.php`
+- 🔜 **T13 · Assessments & grade book**
   - Deliverables:
     - tests/exams/projects/oral; results-entry grid; manual marks
     - *Ditari i notave* with weighted averages and term grades

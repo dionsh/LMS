@@ -230,7 +230,7 @@ check "…the teacher sees it late"                            'class="badge bad
 echo; echo "== Reviewed =="
 SQL "UPDATE submissions SET status='reviewed', feedback='Shume mire.', reviewed_at=NOW() WHERE id=$SUB"
 code $S /nxenesi/detyrat/$OPEN >/dev/null
-contains "the student sees it was reviewed"                  "$T/body" "Mësimdhënësi e vlerësoi dorëzimin tuaj."
+contains "the student sees it was reviewed"                  "$T/body" "Mësimdhënësi e vlerësoi dorëzimin tuaj"
 contains "…with the comment"                                 "$T/body" "Shume mire."
 lacks "…and cannot change it"                                "$T/body" "Ndrysho dorëzimin"
 check "…handing in again is refused"                         "302 /nxenesi/detyrat/$OPEN" "$(post $S /nxenesi/detyrat/$OPEN/dorezo /nxenesi/detyrat/$OPEN --data-urlencode "body=Edhe nje here")"

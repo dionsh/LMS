@@ -8,6 +8,7 @@
  */
 
 use App\Support\AssignmentState;
+use App\Support\Labels;
 
 $due = new DateTimeImmutable($item['due_at']);
 $left = in_array($item['state'], ['new', 'returned'], true) ? AssignmentState::remaining($due, $now) : '';
@@ -21,6 +22,12 @@ $left = in_array($item['state'], ['new', 'returned'], true) ? AssignmentState::r
         </span>
     </div>
     <div class="assignment-item__side">
+        <?php if ($item['state'] === 'reviewed' && $item['grade'] !== null): ?>
+            <span class="assignment-item__mark">
+                <span class="visually-hidden">Nota:</span>
+                <span class="grade grade--<?= e($item['grade']) ?>" title="<?= e(Labels::grade((int) $item['grade'])) ?>"><?= e($item['grade']) ?></span>
+            </span>
+        <?php endif; ?>
         <?= AssignmentState::badge($item['state']) ?>
         <?php if ((int) $item['files'] > 0): ?>
             <span class="meta assignment-item__files"><?= icon('paperclip', 'icon--sm') ?><span class="visually-hidden">Materiale:</span><?= e($item['files']) ?></span>

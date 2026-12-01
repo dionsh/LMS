@@ -111,8 +111,9 @@ $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.
     $r->post('/detyrat/{id:\d+}/skice', [TeacherAssignments::class, 'unpublish'], 'teacher.assignments.unpublish');
     $r->post('/detyrat/{id:\d+}/fshij', [TeacherAssignments::class, 'destroy'], 'teacher.assignments.destroy');
 
-    // What one student handed in
+    // What one student handed in, and the teacher's review: a mark with a comment, or back for revision
     $r->get('/dorezimet/{id:\d+}', [TeacherSubmissions::class, 'show'], 'teacher.submissions.show');
+    $r->post('/dorezimet/{id:\d+}/vlereso', [TeacherSubmissions::class, 'review'], 'teacher.submissions.review');
 });
 
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed', 'role:admin']], function (Router $r): void {

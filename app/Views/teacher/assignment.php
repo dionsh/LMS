@@ -13,6 +13,7 @@ use App\Services\AssignmentForm;
 use App\Services\Assignments;
 use App\Support\AssignmentState;
 use App\Support\Format;
+use App\Support\Labels;
 use App\Support\PlainText;
 
 $id = (int) $assignment['id'];
@@ -159,6 +160,7 @@ if (($tally['missed'] ?? 0) > 0) {
                         <th scope="col">Gjendja</th>
                         <th scope="col">Dorëzuar</th>
                         <th scope="col" class="num">Skedarë</th>
+                        <th scope="col">Nota</th>
                         <th scope="col"><span class="visually-hidden">Veprime</span></th>
                     </tr>
                 </thead>
@@ -174,9 +176,14 @@ if (($tally['missed'] ?? 0) > 0) {
                             <td data-label="Gjendja"><?= AssignmentState::rosterBadge($row['state']) ?></td>
                             <td data-label="Dorëzuar"><?= $row['submitted_at'] !== null ? e(sq_date($row['submitted_at'], 'datetime')) : '<span class="meta">—</span>' ?></td>
                             <td data-label="Skedarë" class="num"><?= $row['submission_id'] !== null ? e($row['files']) : '<span class="meta">—</span>' ?></td>
+                            <td data-label="Nota">
+                                <?= $row['grade'] !== null
+                                    ? '<span class="grade grade--' . e($row['grade']) . '" title="' . e(Labels::grade((int) $row['grade'])) . '">' . e($row['grade']) . '</span>'
+                                    : '<span class="meta">—</span>' ?>
+                            </td>
                             <td data-label="Veprime">
                                 <?php if ($row['submission_id'] !== null): ?>
-                                    <a class="btn btn--quiet btn--sm" href="<?= e(url('/mesimdhenesi/dorezimet/' . $row['submission_id'])) ?>">Hap<span class="visually-hidden"> dorëzimin e <?= e($row['first_name'] . ' ' . $row['last_name']) ?></span></a>
+                                    <a class="btn btn--quiet btn--sm" href="<?= e(url('/mesimdhenesi/dorezimet/' . $row['submission_id'])) ?>"><?= in_array($row['state'], ['submitted', 'late'], true) ? 'Vlerëso' : 'Hap' ?><span class="visually-hidden"> dorëzimin e <?= e($row['first_name'] . ' ' . $row['last_name']) ?></span></a>
                                 <?php endif; ?>
                             </td>
                         </tr>

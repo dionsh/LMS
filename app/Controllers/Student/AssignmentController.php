@@ -12,6 +12,7 @@ use App\Core\Validator;
 use App\Models\AcademicYear;
 use App\Models\Assignment;
 use App\Models\AssignmentFile;
+use App\Models\Grade;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
@@ -123,6 +124,7 @@ final class AssignmentController extends PortalController
             'assignment' => $assignment,
             'files'      => AssignmentFile::forAssignment((int) $assignment['id']),
             'submission' => $submission,
+            'grade'      => Grade::forAssignment((int) $assignment['id'], (int) Auth::id()),
             'handedIn'   => $submission !== null ? SubmissionFile::forSubmission((int) $submission['id']) : [],
             'state'      => $state,
             'blocked'    => $blocked,

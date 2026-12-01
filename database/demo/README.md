@@ -59,6 +59,7 @@ Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo stu
 - *Ekuacionet kuadratike* (XII-1) has a short text file as material.
 - The class's students are notified about the assignments that are still open.
 - Some demo students have handed work in: Blend Hoxha and Diellza Morina (XII-1), Lorik Berisha, Erion Shala (XI-5) and Dea Hasani (X-13). Diellza's biology answers came in late. Ariana Gashi has handed in nothing, so every step can be tried with her account.
+- The teachers have answered some of it: Blend's *Ekuacionet kuadratike* got 17 of 20 points and a 4, both biology answers are marked (5 and 3), and Diellza's *Ekuacionet kuadratike* was sent back for revision with a comment.
 
 It is safe to run again (an assignment with the same title in the same class and subject is left alone). The tests never depend on it.
 

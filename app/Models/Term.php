@@ -31,6 +31,24 @@ final class Term extends Model
         );
     }
 
+    /**
+     * The term a day belongs to: the one that contains it, else the last one
+     * that started before it, else the year's first. Null when the year has no terms.
+     */
+    public static function forDate(int $academicYearId, string $date): ?array
+    {
+        return self::fetchOne(
+            'SELECT id, name, sort_order, starts_on, ends_on
+               FROM terms
+              WHERE academic_year_id = :year
+              ORDER BY (:d1 BETWEEN starts_on AND ends_on) DESC,
+                       IF(starts_on <= :d2, starts_on, NULL) DESC,
+                       starts_on ASC
+              LIMIT 1',
+            ['year' => $academicYearId, 'd1' => $date, 'd2' => $date]
+        );
+    }
+
     public static function create(int $academicYearId, string $name, int $sortOrder, string $startsOn, string $endsOn): void
     {
         self::run(

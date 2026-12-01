@@ -625,6 +625,12 @@
 .submission-actions { margin-top: var(--space-5); }
 .submission-actions .meta { margin-top: var(--space-2); }
 
+/* The mark and the teacher's comment, once reviewed */
+.review-result { margin-bottom: var(--space-6); }
+.review-result > * + * { margin-top: var(--space-4); }
+
+.assignment-item__mark { display: inline-flex; }
+
 /* The teacher's table of the class for one assignment */
 .submissions-progress { margin-bottom: var(--space-4); }
 

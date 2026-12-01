@@ -53,6 +53,29 @@ final class Notification extends Model
         );
     }
 
+    /**
+     * Notify one person about one thing. While they still have an unread
+     * notification of the same type about it, that one is brought up to date
+     * instead (e.g. a mark changed twice in a row is one notification).
+     */
+    public static function notifyUser(int $userId, string $type, string $title, ?string $body, string $url): void
+    {
+        $unread = self::fetchValue(
+            'SELECT id FROM notifications WHERE user_id = ? AND type = ? AND url = ? AND read_at IS NULL LIMIT 1',
+            [$userId, $type, $url]
+        );
+
+        if ($unread !== null) {
+            self::execute('UPDATE notifications SET title = ?, body = ?, created_at = NOW() WHERE id = ?', [$title, $body, (int) $unread]);
+            return;
+        }
+
+        self::run(
+            'INSERT INTO notifications (user_id, type, title, body, url) VALUES (?, ?, ?, ?, ?)',
+            [$userId, $type, $title, $body, $url]
+        );
+    }
+
     /** Remove every notification about something that can no longer be opened (an assignment taken back or deleted). */
     public static function deleteAbout(string $type, string $url): int
     {

@@ -375,6 +375,54 @@
     }
 
     /* ------------------------------------------------------------------
+     * Points suggest a mark: <input data-points data-max="20"
+     * data-thresholds="50,65,80,90"> in a form with radios name="grade" and an
+     * element [data-grade-suggestion]. The suggestion is chosen for the
+     * teacher until they pick a mark themselves; the server suggests the same.
+     * ------------------------------------------------------------------ */
+    function initGradeSuggestions() {
+        document.querySelectorAll('[data-points]').forEach(function (input) {
+            const form = input.form;
+            const note = form ? form.querySelector('[data-grade-suggestion]') : null;
+            if (!form || !note) return;
+
+            const max = Number(input.getAttribute('data-max'));
+            const thresholds = (input.getAttribute('data-thresholds') || '50,65,80,90').split(',').map(Number);
+            const radios = Array.prototype.slice.call(form.querySelectorAll('input[name="grade"]'));
+            const idle = note.getAttribute('data-idle') || note.textContent;
+            let picked = radios.some(function (radio) { return radio.checked; });
+
+            radios.forEach(function (radio) {
+                radio.addEventListener('change', function () { picked = true; });
+            });
+
+            input.addEventListener('input', function () {
+                const raw = input.value.trim().replace(',', '.');
+                const points = Number(raw);
+                if (raw === '' || isNaN(points) || max <= 0) {
+                    note.textContent = idle;
+                    return;
+                }
+                if (points < 0 || points > max) {
+                    note.textContent = 'Pikët shkojnë nga 0 deri në ' + String(max).replace('.', ',') + '.';
+                    return;
+                }
+
+                const percent = points / max * 100;
+                let mark = 1;
+                thresholds.forEach(function (minimum, index) {
+                    if (percent >= minimum) mark = index + 2;
+                });
+
+                const radio = radios.filter(function (r) { return r.value === String(mark); })[0];
+                const word = radio ? radio.closest('label').querySelector('[data-grade-word]') : null;
+                note.textContent = 'Sipas pikëve (' + Math.round(percent) + ' %): ' + mark + (word ? ' · ' + word.textContent : '');
+                if (!picked && radio) radio.checked = true;
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------
      * After a form comes back with errors, put the cursor in the first
      * field that needs attention
      * ------------------------------------------------------------------ */
@@ -387,6 +435,7 @@
     initPrint();
     initSheetGrids();
     initFilePickers();
+    initGradeSuggestions();
     initFocusFirstError();
     initDropdowns();
     initTabs();

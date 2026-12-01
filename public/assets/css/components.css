@@ -872,6 +872,74 @@ a.item__title:hover { color: var(--brand-strong); }
     gap: var(--space-2);
 }
 
+/* Choosing a mark: a radio button per grade chip, with its word */
+.grade-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-2);
+}
+
+.grade-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.grade-option:hover { border-color: var(--ink-3); }
+
+.grade-option input {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    margin: 0;
+    accent-color: var(--brand-strong);
+}
+
+.grade-option:has(input:checked) {
+    border-color: var(--brand-strong);
+    background: var(--brand-tint);
+}
+
+/* A mark given, large, with its word and points */
+.mark {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.mark__word {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.2;
+}
+
+.mark__meta {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+}
+
+/* The teacher's comment, quoted where a student reads it */
+.feedback {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 3px solid var(--brand);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--paper);
+}
+
+.feedback .kicker { margin-bottom: var(--space-2); }
+
 /* ================================================================ alerts */
 
 .alert {
