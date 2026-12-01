@@ -585,6 +585,83 @@
     color: var(--success);
 }
 
+/* Coursework: assignments and their pages */
+
+/* Filter tabs and a filter form above a list, side by side when there is room */
+.list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.list-toolbar .inline-form { flex: 0 1 30rem; }
+
+/* One record's page: its content, with the facts beside it from 1200px */
+.detail-layout {
+    display: grid;
+    gap: var(--space-5);
+    align-items: start;
+}
+
+@media (min-width: 75rem) {
+    .detail-layout { grid-template-columns: minmax(0, 1fr) 22rem; }
+}
+
+.detail-side {
+    display: grid;
+    gap: var(--space-5);
+}
+
+.detail-side__note { margin-bottom: var(--space-4); }
+
+.detail-block + .detail-block {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* The deadline, large, with how long is left */
+.due__date {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.25;
+}
+
+.due__left {
+    margin-top: var(--space-1);
+    color: var(--brand-strong);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.due + .details { margin-top: var(--space-5); }
+
+/* Assignment lists grouped by where they stand (student) */
+.assignment-group + .assignment-group { margin-top: var(--space-8); }
+
+.assignment-item__side {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    gap: var(--space-2);
+}
+
+.assignment-item__files {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    white-space: nowrap;
+}
+
 /* Development demo helpers (/_stilet/portali) */
 .portal-demo-note { margin-bottom: var(--space-6); }
 .portal-demo-note a[aria-current="page"] { color: var(--ink); font-weight: 700; text-decoration: none; }

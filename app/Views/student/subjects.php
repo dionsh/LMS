@@ -54,7 +54,7 @@ $hours = array_sum(array_map(static fn (array $s): int => (int) $s['hours'], $su
                 <?php foreach ($subjects as $subject): ?>
                     <?php $subjectDays = array_keys($days[(int) $subject['id']] ?? []); sort($subjectDays); ?>
                     <tr>
-                        <td data-label="Lënda"><span class="table__primary"><?= e($subject['subject_name']) ?></span></td>
+                        <td data-label="Lënda"><a class="table__primary table__link" href="<?= e(url('/nxenesi/lendet/' . $subject['id'])) ?>"><?= e($subject['subject_name']) ?></a></td>
                         <td data-label="Mësimdhënësi"><?= $subject['teacher_first_name'] !== null ? e(Format::personName($subject['teacher_title'], $subject['teacher_first_name'], $subject['teacher_last_name'])) : '<span class="meta">Ende pa mësimdhënës</span>' ?></td>
                         <td data-label="Orë në javë" class="num"><?= $subject['hours'] !== null ? e($subject['hours']) : '—' ?></td>
                         <td data-label="Ditët"><?= $subjectDays !== [] ? e(implode(' · ', array_map(static fn (int $d): string => Labels::DAYS_SHORT[$d], $subjectDays))) : '<span class="meta">—</span>' ?></td>

@@ -32,6 +32,33 @@ final class Notification extends Model
         );
     }
 
+    /**
+     * Notify every student of a class about one thing (e.g. a published
+     * assignment, by its URL). A student who has not yet read a notification
+     * about the same thing is not notified twice.
+     *
+     * @return int how many students were notified
+     */
+    public static function notifyClassAbout(int $classId, string $type, string $title, ?string $body, string $url): int
+    {
+        return self::execute(
+            "INSERT INTO notifications (user_id, type, title, body, url)
+             SELECT en.student_id, :type1, :title, :body, :url1
+               FROM enrollments en
+               JOIN users u ON u.id = en.student_id AND u.status = 'active'
+              WHERE en.class_id = :class
+                AND NOT EXISTS (SELECT 1 FROM notifications n
+                                 WHERE n.user_id = en.student_id AND n.type = :type2 AND n.url = :url2 AND n.read_at IS NULL)",
+            ['type1' => $type, 'title' => $title, 'body' => $body, 'url1' => $url, 'class' => $classId, 'type2' => $type, 'url2' => $url]
+        );
+    }
+
+    /** Remove every notification about something that can no longer be opened (an assignment taken back or deleted). */
+    public static function deleteAbout(string $type, string $url): int
+    {
+        return self::execute('DELETE FROM notifications WHERE type = ? AND url = ?', [$type, $url]);
+    }
+
     /** Mark a user's unread notifications of one type as read (e.g. on opening the timetable). */
     public static function markTypeRead(int $userId, string $type): void
     {

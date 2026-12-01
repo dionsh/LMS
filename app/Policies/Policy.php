@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Core\HttpException;
+use App\Models\AcademicYear;
+use App\Models\SchoolClass;
 
 /**
  * Base for ownership checks — the second layer of authorization.
@@ -24,10 +26,27 @@ use App\Core\HttpException;
  */
 abstract class Policy
 {
+    /** @var array<int, ?int> student id => their class this year (looked up once per request) */
+    private static array $studentClasses = [];
+
     public static function authorize(bool $allowed): void
     {
         if (!$allowed) {
             throw new HttpException(404);
         }
+    }
+
+    /** Is the class the student's own class in the current school year? */
+    protected static function isStudentsClass(array $student, int $classId): bool
+    {
+        $studentId = (int) $student['id'];
+
+        if (!array_key_exists($studentId, self::$studentClasses)) {
+            $year = AcademicYear::current();
+            $class = $year !== null ? SchoolClass::forStudent($studentId, (int) $year['id']) : null;
+            self::$studentClasses[$studentId] = $class !== null ? (int) $class['id'] : null;
+        }
+
+        return self::$studentClasses[$studentId] === $classId;
     }
 }

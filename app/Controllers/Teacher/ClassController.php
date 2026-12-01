@@ -8,15 +8,16 @@ use App\Controllers\PortalController;
 use App\Core\Auth;
 use App\Core\Response;
 use App\Models\AcademicYear;
+use App\Models\Assignment;
 use App\Models\ClassSubject;
-use App\Models\LessonPeriod;
 use App\Models\ScheduleEntry;
 use App\Models\SchoolClass;
 use App\Policies\ClassSubjectPolicy;
+use App\Support\Clock;
 
 /**
  * /mesimdhenesi/klasat — the subjects a teacher teaches in each class this
- * year, and one class-subject's page (its lessons in the week and students).
+ * year, and one class-subject's page (its homework, lessons in the week and students).
  */
 final class ClassController extends PortalController
 {
@@ -40,21 +41,15 @@ final class ClassController extends PortalController
         ClassSubjectPolicy::authorize(ClassSubjectPolicy::teaches($this->user(), $classSubject));
 
         $class = SchoolClass::find((int) $classSubject['class_id']);
-        $periods = LessonPeriod::forShift((int) $class['shift']);
-        $lessons = [];
-        foreach (ScheduleEntry::forClass((int) $class['id']) as $entry) {
-            if ((int) $entry['class_subject_id'] === $id) {
-                $period = $periods[(int) $entry['period']] ?? null;
-                $lessons[] = $entry + ['starts_at' => $period['starts_at'] ?? null, 'ends_at' => $period['ends_at'] ?? null];
-            }
-        }
 
         return $this->page('teacher/class', [
             'title'        => $classSubject['subject_name'],
             'classSubject' => $classSubject,
             'class'        => $class,
-            'lessons'      => $lessons,
+            'lessons'      => ScheduleEntry::forClassSubject($id),
             'students'     => SchoolClass::students((int) $class['id']),
+            'assignments'  => Assignment::forClassSubject($id),
+            'now'          => Clock::now(),
         ], 'classes');
     }
 }

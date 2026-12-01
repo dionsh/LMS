@@ -61,21 +61,32 @@ class Response
 
     public function send(): void
     {
-        if (!headers_sent()) {
-            header_remove('X-Powered-By');
-            http_response_code($this->status);
+        $this->sendHeaders();
+        $this->sendBody();
+    }
 
-            $headers = array_merge(
-                SecurityHeaders::all(),
-                ['Cache-Control' => 'private, no-cache'],
-                $this->headers,
-            );
-
-            foreach ($headers as $name => $value) {
-                header($name . ': ' . $value, true);
-            }
+    protected function sendHeaders(): void
+    {
+        if (headers_sent()) {
+            return;
         }
 
+        header_remove('X-Powered-By');
+        http_response_code($this->status);
+
+        $headers = array_merge(
+            SecurityHeaders::all(),
+            ['Cache-Control' => 'private, no-cache'],
+            $this->headers,
+        );
+
+        foreach ($headers as $name => $value) {
+            header($name . ': ' . $value, true);
+        }
+    }
+
+    protected function sendBody(): void
+    {
         echo $this->body;
     }
 }

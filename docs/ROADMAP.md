@@ -134,7 +134,8 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - a generated timetable for classes without one;
     - 10 student accounts in X-13, XI-5 and XII-1.
   - Timetable (T08): a clash-free demo week for every class.
-  - Still to come: sample work (homework, tests, marks) with T10–T13.
+  - Sample homework (T10): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13.
+  - Still to come: sample submissions, tests and marks with T11–T13.
   - Deliverable: `database/demo/` with a realistic test school (a few classes, ~8 teachers, ~60 students, timetable, sample work) so every later task can be tested properly. Test logins are recorded there, not in chat.
 - ✅ **T08 · Timetable & bell schedule** — **done 27 Sep 2026**: `tests/timetable_test.sh` passes 78/78.
   - Verified:
@@ -215,13 +216,22 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - dashboards: the now/next card and today's lessons (the rest of the dashboards stays in T15)
     - admin: any teacher's week (`/admin/orari/mesimdhenesi/{id}`), linked from the teacher's page
     - moved to T10: the page for one subject (`/nxenesi/lendet/{id}`), because it holds homework and marks
-- 🔜 **T10 · Assignments**
+- ✅ **T10 · Assignments** — **done 1 Dec 2026**: `tests/assignments_test.sh` passes 159/159.
+  - Verified (with `?tani=` to set the moment, development only):
+    - a teacher saves homework as a draft (*Skicë*) with materials, edits it (a file taken off is deleted from disk), and publishes it; every student of the class is notified once, and it is in the activity log;
+    - the form refuses a deadline that has passed or falls after the school year, another teacher's class, a bad time or number of points; a `.php` file, a script named `.pdf`, a web page named `.txt`, an empty file, one over 10 MB and a sixth file are refused by name, and nothing is stored;
+    - Enter in a field saves a draft, never publishes; a published assignment stays with its class;
+    - the class's students see it on *Detyrat* (*Në pritje*, *Të dorëzuara*, *Afati ka kaluar*), on its page and on the subject's page; the deadline reads "Nesër, deri në 23:59", "Sot, …", "Edhe 40 minuta", and once passed "pranohet me vonesë";
+    - a student of another class, another teacher and an unknown file all get 404; a teacher who takes a class over gets its assignments; the administrator may download materials;
+    - files are sent as downloads (`attachment`, `nosniff`, `no-store`), byte for byte, with an Albanian name kept in UTF-8;
+    - work handed in keeps an assignment from going back to a draft or being deleted; taking it back or deleting it removes the students' notifications.
   - Deliverables:
-    - the student's page for one subject (teacher, lessons, homework), `/nxenesi/lendet/{id}`
-    - teacher create / edit / draft / publish with attachments
-    - student list and detail
-    - secure file streaming (`/skedari/...`)
-- ⬜ **T11 · Submissions**
+    - the student's page for one subject (teacher, lessons in the week, homework), `/nxenesi/lendet/{id}`, linked from *Lëndët*
+    - teacher *Detyrat*: list with filters (*Aktive · Skicat · Të kaluara*, per class), create / edit / save as draft / publish / take back / delete, with up to five materials; a *Detyrat* card and "Detyrë e re" on each class page
+    - student *Detyrat* (grouped by where each stands) and the assignment's page
+    - secure file streaming, `/skedari/detyre/{id}` (`Services/FileStorage`: allow-list, content check, random names outside the web root)
+    - sample homework for the demo classes: `php database/demo/coursework.php`
+- 🔜 **T11 · Submissions**
   - Deliverables:
     - student submit/resubmit (text + files), late logic, status labels
     - teacher's "all students in one table" view, including missing submissions

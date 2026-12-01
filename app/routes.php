@@ -32,10 +32,13 @@ use App\Controllers\Auth\LoginController;
 use App\Controllers\Auth\PasswordController;
 use App\Controllers\Dev\StyleGuideController;
 use App\Controllers\Dev\SystemController;
+use App\Controllers\FileController;
 use App\Controllers\Site\HomeController;
+use App\Controllers\Student\AssignmentController as StudentAssignments;
 use App\Controllers\Student\DashboardController as StudentDashboard;
 use App\Controllers\Student\ScheduleController as StudentSchedule;
 use App\Controllers\Student\SubjectController as StudentSubjects;
+use App\Controllers\Teacher\AssignmentController as TeacherAssignments;
 use App\Controllers\Teacher\ClassController as TeacherClasses;
 use App\Controllers\Teacher\DashboardController as TeacherDashboard;
 use App\Controllers\Teacher\ScheduleController as TeacherSchedule;
@@ -71,6 +74,9 @@ $router->group(['middleware' => ['auth', 'password.changed']], function (Router 
     $r->get('/profili', [ProfileController::class, 'show'], 'profile');
     $r->post('/profili', [ProfileController::class, 'update'], 'profile.update');
     $r->post('/profili/fjalekalimi', [ProfileController::class, 'updatePassword'], 'profile.password');
+
+    // Private files (homework materials …), streamed after the same policy check as their page
+    $r->get('/skedari/{type:[a-z]+}/{id:\d+}', [FileController::class, 'download'], 'file');
 });
 
 // ---------------------------------------------------------------------
@@ -81,6 +87,9 @@ $router->group(['prefix' => '/nxenesi', 'middleware' => ['auth', 'password.chang
     $r->get('/orari', [StudentSchedule::class, 'index'], 'student.schedule');
     $r->post('/orari/lexuar', [StudentSchedule::class, 'dismiss'], 'student.schedule.dismiss');
     $r->get('/lendet', [StudentSubjects::class, 'index'], 'student.subjects');
+    $r->get('/lendet/{id:\d+}', [StudentSubjects::class, 'show'], 'student.subjects.show');
+    $r->get('/detyrat', [StudentAssignments::class, 'index'], 'student.assignments');
+    $r->get('/detyrat/{id:\d+}', [StudentAssignments::class, 'show'], 'student.assignments.show');
 });
 
 $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.changed', 'role:teacher']], function (Router $r): void {
@@ -88,6 +97,17 @@ $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.
     $r->get('/orari', [TeacherSchedule::class, 'index'], 'teacher.schedule');
     $r->get('/klasat', [TeacherClasses::class, 'index'], 'teacher.classes');
     $r->get('/klasat/{id:\d+}', [TeacherClasses::class, 'show'], 'teacher.classes.show');
+
+    // Homework and projects: drafts, publishing, materials
+    $r->get('/detyrat', [TeacherAssignments::class, 'index'], 'teacher.assignments');
+    $r->get('/detyrat/krijo', [TeacherAssignments::class, 'create'], 'teacher.assignments.create');
+    $r->post('/detyrat/krijo', [TeacherAssignments::class, 'store'], 'teacher.assignments.store');
+    $r->get('/detyrat/{id:\d+}', [TeacherAssignments::class, 'show'], 'teacher.assignments.show');
+    $r->get('/detyrat/{id:\d+}/ndrysho', [TeacherAssignments::class, 'edit'], 'teacher.assignments.edit');
+    $r->post('/detyrat/{id:\d+}/ndrysho', [TeacherAssignments::class, 'update'], 'teacher.assignments.update');
+    $r->post('/detyrat/{id:\d+}/publiko', [TeacherAssignments::class, 'publish'], 'teacher.assignments.publish');
+    $r->post('/detyrat/{id:\d+}/skice', [TeacherAssignments::class, 'unpublish'], 'teacher.assignments.unpublish');
+    $r->post('/detyrat/{id:\d+}/fshij', [TeacherAssignments::class, 'destroy'], 'teacher.assignments.destroy');
 });
 
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed', 'role:admin']], function (Router $r): void {

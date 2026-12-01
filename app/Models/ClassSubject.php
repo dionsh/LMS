@@ -48,17 +48,20 @@ final class ClassSubject extends Model
         );
     }
 
-    /** One class-subject with its class and subject — or null. */
+    /** One class-subject with its class, subject and teacher — or null. */
     public static function find(int $id): ?array
     {
         return self::fetchOne(
             'SELECT cs.id, cs.class_id, cs.subject_id, cs.teacher_id, ' . self::HOURS . ' AS hours,
                     c.academic_year_id, c.grade_level, c.section, c.shift, c.home_room_id,
-                    s.name AS subject_name, s.short_name
+                    s.name AS subject_name, s.short_name,
+                    u.first_name AS teacher_first_name, u.last_name AS teacher_last_name, tp.title AS teacher_title
                FROM class_subjects cs
                JOIN classes c ON c.id = cs.class_id
                JOIN subjects s ON s.id = cs.subject_id
                ' . self::CURRICULUM_JOIN . '
+               LEFT JOIN users u ON u.id = cs.teacher_id
+               LEFT JOIN teacher_profiles tp ON tp.user_id = u.id
               WHERE cs.id = ?',
             [$id]
         );

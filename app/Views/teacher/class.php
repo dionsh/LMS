@@ -1,17 +1,21 @@
 <?php
 /**
- * One class-subject the teacher teaches: its lessons in the week and its students.
+ * One class-subject the teacher teaches: its homework, its lessons in the week and its students.
  *
  * @var array $classSubject  ClassSubject::find()
  * @var array $class         SchoolClass::find()
- * @var list<array> $lessons its timetable entries, with times
+ * @var list<array> $lessons ScheduleEntry::forClassSubject()
  * @var list<array> $students
+ * @var list<array> $assignments Assignment::forClassSubject()
+ * @var DateTimeImmutable $now
  */
 
+use App\Support\AssignmentState;
 use App\Support\Format;
 use App\Support\Labels;
 
 $label = Format::classLabel((int) $class['grade_level'], (int) $class['section']);
+$newAssignment = url('/mesimdhenesi/detyrat/krijo', ['lenda' => $classSubject['id']]);
 ?>
 <header class="page-header">
     <div>
@@ -26,7 +30,33 @@ $label = Format::classLabel((int) $class['grade_level'], (int) $class['section']
             <?= $class['room_name'] !== null ? ' · ' . e($class['room_name']) : '' ?>
         </p>
     </div>
+    <a class="btn btn--primary" href="<?= e($newAssignment) ?>"><?= icon('plus') ?>Detyrë e re</a>
 </header>
+
+<div class="stack--lg">
+<section class="card" aria-labelledby="assignments-title">
+    <header class="card__head">
+        <h2 class="card__title" id="assignments-title">Detyrat</h2>
+        <?php if ($assignments !== []): ?>
+            <a class="link-arrow" href="<?= e(url('/mesimdhenesi/detyrat', ['lenda' => $classSubject['id']])) ?>">Të gjitha <?= icon('arrow-right') ?></a>
+        <?php endif; ?>
+    </header>
+    <?php if ($assignments === []): ?>
+        <p class="meta">Ende nuk keni dhënë detyra në këtë klasë. <a href="<?= e($newAssignment) ?>">Krijoni të parën</a>.</p>
+    <?php else: ?>
+        <ul class="item-list" role="list">
+            <?php foreach (array_slice($assignments, 0, 5) as $item): ?>
+                <li>
+                    <div>
+                        <a class="item__title" href="<?= e(url('/mesimdhenesi/detyrat/' . $item['id'])) ?>"><?= e($item['title']) ?></a>
+                        <span class="item__meta">Afati: <?= e(sq_date($item['due_at'], 'deadline')) ?></span>
+                    </div>
+                    <?= AssignmentState::badge(AssignmentState::forTeacher($item['status'], $item['due_at'], $now), true) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
 
 <div class="class-columns">
     <section class="card" aria-labelledby="students-title">
@@ -65,4 +95,5 @@ $label = Format::classLabel((int) $class['grade_level'], (int) $class['section']
             </ul>
         <?php endif; ?>
     </section>
+</div>
 </div>

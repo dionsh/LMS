@@ -40,6 +40,25 @@ final class ScheduleEntry extends Model
         );
     }
 
+    /**
+     * The lessons of one class-subject in the week, with their times and the room
+     * when it is not the class's own (one subject's page, for its teacher and students).
+     */
+    public static function forClassSubject(int $classSubjectId): array
+    {
+        return self::fetchAll(
+            "SELECT se.day_of_week AS day, se.period_number AS period, r.name AS room_name,
+                    TIME_FORMAT(p.starts_at, '%H:%i') AS starts_at, TIME_FORMAT(p.ends_at, '%H:%i') AS ends_at
+               FROM schedule_entries se
+               JOIN classes c ON c.id = se.class_id
+               LEFT JOIN rooms r ON r.id = se.room_id
+               LEFT JOIN lesson_periods p ON p.shift = c.shift AND p.number = se.period_number
+              WHERE se.class_subject_id = ?
+              ORDER BY se.day_of_week, se.period_number",
+            [$classSubjectId]
+        );
+    }
+
     /** A teacher's lessons in a year, across both shifts, with class, times and room. */
     public static function forTeacher(int $teacherId, int $academicYearId): array
     {

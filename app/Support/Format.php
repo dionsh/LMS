@@ -18,6 +18,7 @@ final class Format
      *   'date'      2 tetor 2026
      *   'long'      e premte, 2 tetor 2026
      *   'datetime'  2 tetor 2026, 08:50
+     *   'deadline'  e premte, 2 tetor, 23:59
      *   'day_month' 2 tetor
      *   'short'     02.10.2026
      *   'time'      08:50
@@ -39,6 +40,7 @@ final class Format
         return match ($style) {
             'long'      => "{$weekday}, {$day} {$month} {$year}",
             'datetime'  => "{$day} {$month} {$year}, " . $date->format('H:i'),
+            'deadline'  => "{$weekday}, {$day} {$month}, " . $date->format('H:i'),
             'day_month' => "{$day} {$month}",
             'short'     => $date->format('d.m.Y'),
             'time'      => $date->format('H:i'),
@@ -51,6 +53,16 @@ final class Format
     public static function number(float|int $value, int $decimals = 0): string
     {
         return number_format($value, $decimals, ',', "\u{00A0}");
+    }
+
+    /** 834 → "834 B", 52 300 → "51 KB", 2 450 000 → "2,3 MB". */
+    public static function fileSize(int $bytes): string
+    {
+        return match (true) {
+            $bytes < 1024        => $bytes . ' B',
+            $bytes < 1024 * 1024 => self::number((int) max(1, round($bytes / 1024))) . ' KB',
+            default              => self::number($bytes / (1024 * 1024), 1) . ' MB',
+        };
     }
 
     /** Average of marks with two decimals, or an em dash when there is none yet. */

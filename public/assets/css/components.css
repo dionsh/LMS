@@ -488,6 +488,80 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
     color: var(--brand-strong);
 }
 
+/* Files being dragged over the zone (app.js) */
+.file-drop.is-dragover {
+    border-style: solid;
+    border-color: var(--brand-strong);
+    background: var(--brand-tint);
+}
+
+/* Attached files: name, size and a download link (or a "remove" box while editing) */
+.file-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list--chosen { margin-top: var(--space-3); }
+
+.file-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.file-list__item > .icon { color: var(--brand-strong); }
+
+a.file-list__item:hover {
+    border-color: var(--brand-strong);
+    background: var(--brand-tint);
+    color: var(--ink);
+}
+
+.file-list__name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.file-list__meta {
+    flex: none;
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.file-list__item .check {
+    flex: none;
+    min-height: 2.75rem;
+    padding-top: 0;
+    align-items: center;
+}
+
+.file-list__item.is-invalid { border-color: var(--danger); }
+.file-list__item.is-invalid .file-list__meta { color: var(--danger); font-weight: 700; }
+
+/* Text people typed (an assignment's description, a teacher's comment): paragraphs, line breaks, links */
+.text-body {
+    max-width: 46rem;
+    line-height: var(--leading-body);
+    overflow-wrap: anywhere;
+}
+
+.text-body > p + p { margin-top: .85em; }
+
 /* ================================================================ cards & lists */
 
 .card {

@@ -52,6 +52,15 @@ Loads the 2026/2027 structure from `school-data.php`. It is safe to run again; n
 | `leart.krasniqi` | Leart Krasniqi | X-13 |
 | `albiona.rexhepi` | Albiona Rexhepi | X-13 |
 
+## Sample homework (`php database/demo/coursework.php`)
+
+Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo students) a few assignments in several subjects, each set by that subject's teacher in the class: `prove.mesimdhenes` has Matematikë in all three.
+- Deadlines are counted from the day the script runs: one has already passed, the others are ahead, and one is still a draft (*Skicë*).
+- *Ekuacionet kuadratike* (XII-1) has a short text file as material.
+- The class's students are notified about the assignments that are still open.
+
+It is safe to run again (an assignment with the same title in the same class and subject is left alone). The tests never depend on it.
+
 Rebuild everything from scratch (development only):
 
 ```
@@ -59,6 +68,7 @@ C:\xampp_ick\mysql\bin\mysql.exe -u root -e "DROP DATABASE IF EXISTS kuvendi_lms
 C:\xampp_ick\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 kuvendi_lms -e "source C:/xampp_ick/htdocs/lms-system/database/schema.sql; source C:/xampp_ick/htdocs/lms-system/database/seed.sql;"
 C:\xampp_ick\php\php.exe database/demo/test-accounts.php
 C:\xampp_ick\php\php.exe database/demo/school.php
+C:\xampp_ick\php\php.exe database/demo/coursework.php
 ```
 
 The school's real first administrator is created with `php database/create-admin.php` instead. That script generates a username and a one-time temporary password.

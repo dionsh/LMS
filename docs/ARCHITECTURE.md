@@ -426,12 +426,23 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 
 ### 9.2 Assignments & submissions
 
-- **Fields:** title, description, optional instructions, subject + class (a class-subject), deadline, category (homework / project), optional points, accept-late flag, attachments.
-- **Uploads:**
-  - Allowed extensions: pdf, doc(x), ppt(x), xls(x), odt, txt, jpg, png, zip.
-  - The MIME type is verified with `finfo` against the extension.
-  - Default limit is 10 MB per file (`upload_max_mb`), max 5 files.
-  - Files get random stored names and never execute.
+- **Fields:** title, description, optional instructions, subject + class (a class-subject), deadline, category (homework / project), optional points, accept-late flag, attachments (*Materialet*).
+- **Who** (built in T10, `AssignmentPolicy`): the teacher who teaches the class-subject now manages its assignments, so a teacher who takes a class over inherits them. The class's students see an assignment once it is published. The admin may open any of them (oversight). Anyone else gets 404.
+- **Drafts and publishing:**
+  - A new assignment is saved as a *Skicë* (draft, invisible to students) or published at once. Enter in a text field saves a draft; it never publishes by accident.
+  - Publishing notifies every student of the class once (`assignment.published`, linking to `/nxenesi/detyrat/{id}`) and is logged.
+  - A published assignment stays with its class; everything else can still be edited.
+  - While nothing has been handed in or marked, it can go back to a draft (*Kthe në skicë*) or be deleted; both also remove the students' notifications about it. Once there is work or a mark, it is kept.
+  - The teacher's list shows *Skicë*, *E publikuar* or *Afati kaloi*, with filters per state and per class.
+- **Deadline:** a date and a 24-hour time (23:59 unless changed). A new or changed deadline, and the deadline of a draft being published, must still be ahead and within the school year. Lists say how long is left: "Edhe 40 minuta", "Sot, deri në 23:59", "Nesër, deri në 23:59", "Edhe 3 ditë".
+- **Text:** the description and instructions are plain text. `Support/PlainText` escapes everything and reads only paragraphs (a blank line), line breaks and http(s) links (opened in a new tab).
+- **Uploads** (`Services/FileStorage`):
+  - Allowed extensions: pdf, doc(x), ppt(x), xls(x), odt, txt, jpg/jpeg, png, zip.
+  - The content is checked with `finfo` against the extension. Office files may also be reported as their ZIP or OLE container. A .txt file may be any plain text, but not HTML or a script.
+  - Default limit is 10 MB per file (`upload_max_mb`), max 5 files per assignment (and per submission).
+  - Each refused file is named in the message. When a form has errors nothing is stored, and the teacher is asked to choose the files again.
+  - Files are stored in `storage/uploads/{assignments|submissions}/` under a random 32-character name without extension, so they never execute.
+  - They are served only by `/skedari/{lloji}/{id}` after the page's own policy check, as a download (`Content-Disposition: attachment`, `nosniff`, `no-store`). The original name is kept in UTF-8, with a plain ASCII fallback (ë → e).
 - **Student-facing statuses:**
   - *E re* — not opened or not submitted yet
   - *E dorëzuar* — submitted
@@ -505,7 +516,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | GET | `/paneli` | redirects to the role's dashboard |
 | GET/POST | `/profili` | profile, avatar, password |
 | GET/POST | `/lajmerimet` | notifications, mark as read |
-| GET | `/skedari/{lloji}/{id}` | authorised file download |
+| GET | `/skedari/{lloji}/{id}` | authorised file download: `detyre` (an assignment's material); `dorezim` (submitted work) from T11 |
 
 **Student — `/nxenesi`**
 
@@ -513,7 +524,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 |---|---|
 | `/nxenesi` | Paneli |
 | `/nxenesi/orari` (+ POST `/lexuar`) | Orari; dismiss the "timetable changed" note |
-| `/nxenesi/lendet` · `/nxenesi/lendet/{id}` | Lëndët · one subject (teacher, homework, marks) |
+| `/nxenesi/lendet` · `/nxenesi/lendet/{id}` | Lëndët · one subject (teacher, lessons in the week, homework; marks from T13) |
 | `/nxenesi/detyrat` · `/nxenesi/detyrat/{id}` (+ POST `/dorezo`) | Detyrat · detail & submit |
 | `/nxenesi/vleresimet` | upcoming tests/exams |
 | `/nxenesi/notat` | Notat |
@@ -528,7 +539,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/mesimdhenesi/klasat` · `/mesimdhenesi/klasat/{id}` | my class-subjects · one class-subject: its lessons and students |
 | `/mesimdhenesi/klasat/{id}/ditari` | grade book, manual marks, term grades |
 | `/mesimdhenesi/klasat/{id}/nxenesit/{studentId}` | one student's performance |
-| `/mesimdhenesi/detyrat` · `/krijo` · `/{id}` · `/{id}/ndrysho` | assignments + submissions table |
+| `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page (+ submissions table from T11), edit; publish, back to draft, delete |
 | `/mesimdhenesi/dorezimet/{id}` | review a submission |
 | `/mesimdhenesi/vleresimet` · `/krijo` · `/{id}/rezultatet` | tests + results grid |
 | `/mesimdhenesi/njoftimet` | class announcements |
@@ -719,6 +730,8 @@ Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni de
 | Grade (X, XI, XII) | Klasa X · XI · XII | Curriculum | **Plani mësimor** |
 | Timetable · Period · Room | Orari · Ora · Salla | Shift | Ndërrimi (paradite / pasdite) |
 | Homework / Assignment | Detyra · Detyrat | Submit homework | **Dorëzo detyrën** |
+| Draft · Publish | **Skicë** · Publiko | Back to draft | Kthe në skicë |
+| Attached files (an assignment's) | Materialet | Instructions | Udhëzimet |
 | Submission(s) | Dorëzimi · Dorëzimet | Deadline | Afati (i dorëzimit) |
 | Assessment (test, exam…) | Vlerësimi · Vlerësimet | Test · Exam · Project · Oral | Test · Provim · Projekt · Përgjigje me gojë |
 | Grade(s) | Nota · Notat | Average | Mesatarja |

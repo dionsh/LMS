@@ -297,6 +297,84 @@
     }
 
     /* ------------------------------------------------------------------
+     * File pickers: <label class="file-drop" data-file-drop> holding an
+     * <input type="file" multiple data-max-files data-max-bytes>, followed by
+     * <ul data-file-list>. Lists the chosen files (name and size), flags any
+     * that are too large or too many — the server checks again — and accepts
+     * files dropped onto the zone.
+     * ------------------------------------------------------------------ */
+    function initFilePickers() {
+        function size(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB';
+        }
+
+        document.querySelectorAll('[data-file-drop]').forEach(function (zone) {
+            const input = zone.querySelector('input[type="file"]');
+            const list = zone.parentElement.querySelector('[data-file-list]');
+            if (!input || !list) return;
+
+            const maxBytes = Number(input.getAttribute('data-max-bytes')) || 0;
+            const maxFiles = Number(input.getAttribute('data-max-files')) || 0;
+            const hint = zone.querySelector('[data-drop-hint]');
+            if (hint) hint.hidden = false;
+
+            function render() {
+                const files = Array.prototype.slice.call(input.files || []);
+                list.textContent = '';
+
+                files.forEach(function (file) {
+                    const tooLarge = maxBytes > 0 && file.size > maxBytes;
+                    const item = document.createElement('li');
+                    const row = document.createElement('span');
+                    const name = document.createElement('span');
+                    const meta = document.createElement('span');
+                    row.className = 'file-list__item' + (tooLarge ? ' is-invalid' : '');
+                    name.className = 'file-list__name';
+                    meta.className = 'file-list__meta';
+                    name.textContent = file.name;
+                    meta.textContent = size(file.size) + (tooLarge ? ' · shumë i madh' : '');
+                    row.appendChild(name);
+                    row.appendChild(meta);
+                    item.appendChild(row);
+                    list.appendChild(item);
+                });
+
+                if (maxFiles > 0 && files.length > maxFiles) {
+                    const item = document.createElement('li');
+                    const row = document.createElement('span');
+                    row.className = 'file-list__item is-invalid';
+                    row.textContent = 'Mund të shtoni edhe ' + maxFiles + (maxFiles === 1 ? ' skedar.' : ' skedarë.');
+                    item.appendChild(row);
+                    list.appendChild(item);
+                }
+
+                list.hidden = files.length === 0;
+            }
+
+            input.addEventListener('change', render);
+
+            ['dragenter', 'dragover'].forEach(function (type) {
+                zone.addEventListener(type, function (event) {
+                    event.preventDefault();
+                    zone.classList.add('is-dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (type) {
+                zone.addEventListener(type, function () { zone.classList.remove('is-dragover'); });
+            });
+            zone.addEventListener('drop', function (event) {
+                event.preventDefault();
+                if (event.dataTransfer && event.dataTransfer.files.length > 0) {
+                    input.files = event.dataTransfer.files;
+                    render();
+                }
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------
      * After a form comes back with errors, put the cursor in the first
      * field that needs attention
      * ------------------------------------------------------------------ */
@@ -308,6 +386,7 @@
     initToggles();
     initPrint();
     initSheetGrids();
+    initFilePickers();
     initFocusFirstError();
     initDropdowns();
     initTabs();
