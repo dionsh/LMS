@@ -10,7 +10,10 @@ use App\Core\Logger;
 use App\Core\Response;
 use App\Models\Assignment;
 use App\Models\AssignmentFile;
+use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Policies\AssignmentPolicy;
+use App\Policies\SubmissionPolicy;
 use App\Services\FileStorage;
 
 /**
@@ -18,7 +21,8 @@ use App\Services\FileStorage;
  * check as the page they belong to. Someone else's file is a 404, exactly
  * like a file that does not exist.
  *
- *   /skedari/detyre/12   material attached to an assignment
+ *   /skedari/detyre/12    material attached to an assignment
+ *   /skedari/dorezim/34   a file a student handed in
  */
 final class FileController extends PortalController
 {
@@ -26,9 +30,19 @@ final class FileController extends PortalController
     public function download(string $type, int $id): Response
     {
         return match ($type) {
-            'detyre' => $this->assignmentFile($id),
-            default  => throw new HttpException(404),
+            'detyre'  => $this->assignmentFile($id),
+            'dorezim' => $this->submissionFile($id),
+            default   => throw new HttpException(404),
         };
+    }
+
+    private function submissionFile(int $id): Response
+    {
+        $file = SubmissionFile::find($id);
+        $submission = $file !== null ? Submission::find((int) $file['submission_id']) : null;
+        SubmissionPolicy::authorize(SubmissionPolicy::views($this->user(), $submission));
+
+        return $this->stream('submissions', $file);
     }
 
     private function assignmentFile(int $id): Response

@@ -186,10 +186,12 @@ final class Assignment extends Model
         );
     }
 
-    /** Does the class-subject already have an assignment with this title? */
-    public static function existsIn(int $classSubjectId, string $title): bool
+    /** The class-subject's assignment with this title, if it has one (sample data is matched by title). */
+    public static function idIn(int $classSubjectId, string $title): ?int
     {
-        return self::fetchValue('SELECT 1 FROM assignments WHERE class_subject_id = ? AND title = ?', [$classSubjectId, $title]) !== null;
+        $id = self::fetchValue('SELECT id FROM assignments WHERE class_subject_id = ? AND title = ?', [$classSubjectId, $title]);
+
+        return $id !== null ? (int) $id : null;
     }
 
     /** Back to draft: students no longer see it. */

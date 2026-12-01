@@ -13,10 +13,12 @@ use App\Models\Assignment;
 use App\Models\AssignmentFile;
 use App\Models\ClassSubject;
 use App\Models\GradeType;
+use App\Models\Submission;
 use App\Policies\AssignmentPolicy;
 use App\Services\AssignmentForm;
 use App\Services\Assignments;
 use App\Services\FileStorage;
+use App\Support\AssignmentState;
 use App\Support\Clock;
 use App\Support\Format;
 use App\Support\Paginator;
@@ -97,16 +99,25 @@ final class AssignmentController extends PortalController
         return redirect('/mesimdhenesi/detyrat/' . $created['id']);
     }
 
-    /** GET /mesimdhenesi/detyrat/{id} */
+    /** GET /mesimdhenesi/detyrat/{id} — the assignment and every student of the class in one table */
     public function show(int $id): Response
     {
         $assignment = $this->findManaged($id);
+        $now = Clock::now();
+
+        $roster = [];
+        foreach (Submission::roster($id, (int) $assignment['class_id']) as $row) {
+            $row['state'] = AssignmentState::forStudent($assignment['due_at'], $row['status'], $row['submitted_at'], $now);
+            $roster[] = $row;
+        }
 
         return $this->page('teacher/assignment', [
             'title'      => $assignment['title'],
             'assignment' => $assignment,
             'files'      => AssignmentFile::forAssignment($id),
-            'now'        => Clock::now(),
+            'roster'     => $roster,
+            'tally'      => array_count_values(array_column($roster, 'state')),
+            'now'        => $now,
         ], 'assignments');
     }
 

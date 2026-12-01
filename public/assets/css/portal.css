@@ -610,10 +610,23 @@
     .detail-layout { grid-template-columns: minmax(0, 1fr) 22rem; }
 }
 
+.detail-main,
 .detail-side {
     display: grid;
     gap: var(--space-5);
+    min-width: 0;
 }
+
+/* The student's own submission: notes from the teacher, what was handed in, the form */
+.submission-note { margin-bottom: var(--space-5); }
+.submission-note .alert__body > * + * { margin-top: var(--space-2); }
+.submission-when { margin-bottom: var(--space-4); }
+.submission-body { margin-bottom: var(--space-5); }
+.submission-actions { margin-top: var(--space-5); }
+.submission-actions .meta { margin-top: var(--space-2); }
+
+/* The teacher's table of the class for one assignment */
+.submissions-progress { margin-bottom: var(--space-4); }
 
 .detail-side__note { margin-bottom: var(--space-4); }
 

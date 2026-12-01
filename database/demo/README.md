@@ -58,6 +58,7 @@ Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo stu
 - Deadlines are counted from the day the script runs: one has already passed, the others are ahead, and one is still a draft (*Skicë*).
 - *Ekuacionet kuadratike* (XII-1) has a short text file as material.
 - The class's students are notified about the assignments that are still open.
+- Some demo students have handed work in: Blend Hoxha and Diellza Morina (XII-1), Lorik Berisha, Erion Shala (XI-5) and Dea Hasani (X-13). Diellza's biology answers came in late. Ariana Gashi has handed in nothing, so every step can be tried with her account.
 
 It is safe to run again (an assignment with the same title in the same class and subject is left alone). The tests never depend on it.
 

@@ -443,6 +443,12 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
   - Each refused file is named in the message. When a form has errors nothing is stored, and the teacher is asked to choose the files again.
   - Files are stored in `storage/uploads/{assignments|submissions}/` under a random 32-character name without extension, so they never execute.
   - They are served only by `/skedari/{lloji}/{id}` after the page's own policy check, as a download (`Content-Disposition: attachment`, `nosniff`, `no-store`). The original name is kept in UTF-8, with a plain ASCII fallback (ë → e).
+- **Handing in** (built in T11, `Services/Submissions`): on the assignment's page (*Dorëzimi juaj*), text and/or up to five files, under the same file rules.
+  - The first time, while the deadline is ahead, or later when late work is accepted (the student is warned first, and it is marked *Me vonesë*).
+  - Changing it (*Ndrysho dorëzimin*): until the deadline, while it is not reviewed. A file can be taken off, others added, the text rewritten; there is still one submission.
+  - After it is returned: at any time, with the teacher's comment shown. After it is reviewed: never.
+  - One statement creates or updates the row (`INSERT … ON DUPLICATE KEY UPDATE`), so a double click cannot make two. The moment comes from `Support/Clock`, like the deadline check.
+- **The teacher's table** (on the assignment's page): every student of the class, plus anyone who handed in and has since left it, by surname: *Pa dorëzuar* (deadline ahead), *E dorëzuar*, *Me vonesë*, *Kthyer për përmirësim*, *E vlerësuar*, and after the deadline *Mungon*. A summary ("2 nga 4 nxënës e kanë dorëzuar · 1 me vonesë · 2 mungojnë") and a link to each student's work (`/mesimdhenesi/dorezimet/{id}`, with the previous and next student).
 - **Student-facing statuses:**
   - *E re* — not opened or not submitted yet
   - *E dorëzuar* — submitted
@@ -516,7 +522,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | GET | `/paneli` | redirects to the role's dashboard |
 | GET/POST | `/profili` | profile, avatar, password |
 | GET/POST | `/lajmerimet` | notifications, mark as read |
-| GET | `/skedari/{lloji}/{id}` | authorised file download: `detyre` (an assignment's material); `dorezim` (submitted work) from T11 |
+| GET | `/skedari/{lloji}/{id}` | authorised file download: `detyre` (an assignment's material), `dorezim` (a file a student handed in) |
 
 **Student — `/nxenesi`**
 
@@ -525,7 +531,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/nxenesi` | Paneli |
 | `/nxenesi/orari` (+ POST `/lexuar`) | Orari; dismiss the "timetable changed" note |
 | `/nxenesi/lendet` · `/nxenesi/lendet/{id}` | Lëndët · one subject (teacher, lessons in the week, homework; marks from T13) |
-| `/nxenesi/detyrat` · `/nxenesi/detyrat/{id}` (+ POST `/dorezo`) | Detyrat · detail & submit |
+| `/nxenesi/detyrat` · `/nxenesi/detyrat/{id}` (`?ndrysho=1`; + POST `/dorezo`) | Detyrat · detail & hand in (change it until the deadline; again after it is returned) |
 | `/nxenesi/vleresimet` | upcoming tests/exams |
 | `/nxenesi/notat` | Notat |
 | `/nxenesi/njoftimet` | Njoftimet |
@@ -539,8 +545,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/mesimdhenesi/klasat` · `/mesimdhenesi/klasat/{id}` | my class-subjects · one class-subject: its lessons and students |
 | `/mesimdhenesi/klasat/{id}/ditari` | grade book, manual marks, term grades |
 | `/mesimdhenesi/klasat/{id}/nxenesit/{studentId}` | one student's performance |
-| `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page (+ submissions table from T11), edit; publish, back to draft, delete |
-| `/mesimdhenesi/dorezimet/{id}` | review a submission |
+| `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page with the class's table of submissions, edit; publish, back to draft, delete |
+| `/mesimdhenesi/dorezimet/{id}` | what one student handed in (previous / next student); reviewing it from T12 |
 | `/mesimdhenesi/vleresimet` · `/krijo` · `/{id}/rezultatet` | tests + results grid |
 | `/mesimdhenesi/njoftimet` | class announcements |
 

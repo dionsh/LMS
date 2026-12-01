@@ -1,24 +1,34 @@
 <?php
 /**
- * One assignment, as a student of its class sees it.
+ * One assignment, as a student of its class sees it, with their own submission.
  *
  * @var array $assignment       Assignment::find()
- * @var list<array> $files
+ * @var list<array> $files      the assignment's materials
  * @var array|null $submission  the student's own submission
+ * @var list<array> $handedIn   the files of that submission
  * @var string $state           AssignmentState::forStudent()
+ * @var string|null $blocked    why work cannot be handed in (or changed) now, or null
+ * @var bool $showForm          show the hand-in form
+ * @var array $errors @var array $posted @var bool $filesLost
  * @var DateTimeImmutable $now
  */
 
 use App\Services\AssignmentForm;
+use App\Services\FileStorage;
+use App\Services\Submissions;
 use App\Support\AssignmentState;
 use App\Support\Format;
 use App\Support\PlainText;
 
+$id = (int) $assignment['id'];
 $due = new DateTimeImmutable($assignment['due_at']);
+$passed = $due < $now;
 $left = in_array($state, ['new', 'returned'], true) ? AssignmentState::remaining($due, $now) : '';
 $teacher = $assignment['teacher_first_name'] !== null
     ? Format::personName($assignment['teacher_title'], $assignment['teacher_first_name'], $assignment['teacher_last_name'])
     : null;
+$removing = $posted['remove'] ?? [];
+$late = $submission !== null && new DateTimeImmutable($submission['submitted_at']) > $due;
 ?>
 <header class="page-header">
     <div>
@@ -34,26 +44,138 @@ $teacher = $assignment['teacher_first_name'] !== null
 </header>
 
 <div class="detail-layout">
-    <article class="card">
-        <section class="detail-block" aria-labelledby="description-title">
-            <h2 class="kicker kicker--muted" id="description-title">Përshkrimi</h2>
-            <div class="text-body"><?= PlainText::toHtml($assignment['description']) ?></div>
+    <div class="detail-main">
+        <article class="card">
+            <section class="detail-block" aria-labelledby="description-title">
+                <h2 class="kicker kicker--muted" id="description-title">Përshkrimi</h2>
+                <div class="text-body"><?= PlainText::toHtml($assignment['description']) ?></div>
+            </section>
+
+            <?php if ($assignment['instructions'] !== null && trim($assignment['instructions']) !== ''): ?>
+                <section class="detail-block" aria-labelledby="instructions-title">
+                    <h2 class="kicker kicker--muted" id="instructions-title">Udhëzimet</h2>
+                    <div class="text-body"><?= PlainText::toHtml($assignment['instructions']) ?></div>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($files !== []): ?>
+                <section class="detail-block" aria-labelledby="files-title">
+                    <h2 class="kicker kicker--muted" id="files-title">Materialet</h2>
+                    <?= partial('partials/file-list', ['files' => $files, 'type' => 'detyre']) ?>
+                </section>
+            <?php endif; ?>
+        </article>
+
+        <section class="card" id="dorezimi" aria-labelledby="submission-title">
+            <header class="card__head">
+                <h2 class="card__title" id="submission-title">Dorëzimi juaj</h2>
+                <?= AssignmentState::badge($state) ?>
+            </header>
+
+            <?php if ($submission !== null && $submission['status'] === 'returned'): ?>
+                <div class="alert alert--warning submission-note" role="status">
+                    <?= icon('warning') ?>
+                    <div class="alert__body">
+                        <strong class="alert__title">Mësimdhënësi jua ktheu për përmirësim.</strong>
+                        <?php if ($submission['feedback'] !== null && trim($submission['feedback']) !== ''): ?>
+                            <div class="text-body"><?= PlainText::toHtml($submission['feedback']) ?></div>
+                        <?php endif; ?>
+                        <p>Përmirësojeni dhe dorëzojeni përsëri.</p>
+                    </div>
+                </div>
+            <?php elseif ($submission !== null && $submission['status'] === 'reviewed'): ?>
+                <div class="alert alert--success submission-note" role="status">
+                    <?= icon('check-circle') ?>
+                    <div class="alert__body">
+                        <strong class="alert__title">Mësimdhënësi e vlerësoi dorëzimin tuaj.</strong>
+                        <?php if ($submission['feedback'] !== null && trim($submission['feedback']) !== ''): ?>
+                            <div class="text-body"><?= PlainText::toHtml($submission['feedback']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($submission !== null && !$showForm): ?>
+                <p class="meta submission-when">
+                    E dorëzuat më <?= e(sq_date($submission['submitted_at'], 'datetime')) ?><?= $late ? ', pas afatit' : '' ?>.
+                </p>
+                <?php if ($submission['body'] !== null && trim($submission['body']) !== ''): ?>
+                    <div class="text-body submission-body"><?= PlainText::toHtml($submission['body']) ?></div>
+                <?php endif; ?>
+                <?= partial('partials/file-list', ['files' => $handedIn, 'type' => 'dorezim']) ?>
+
+                <?php if ($blocked === null): ?>
+                    <div class="submission-actions">
+                        <a class="btn btn--secondary" href="<?= e(url('/nxenesi/detyrat/' . $id, ['ndrysho' => 1])) ?>#dorezimi"><?= icon('pencil') ?>Ndrysho dorëzimin</a>
+                        <p class="meta">Mund ta ndryshoni deri në afat, derisa mësimdhënësi ta vlerësojë.</p>
+                    </div>
+                <?php elseif ($submission['status'] !== 'reviewed'): ?>
+                    <p class="meta submission-actions"><?= e($blocked) ?></p>
+                <?php endif; ?>
+            <?php elseif ($submission === null && $blocked !== null): ?>
+                <p class="meta"><?= e($blocked) ?></p>
+            <?php endif; ?>
+
+            <?php if ($showForm): ?>
+                <?php if ($passed && ($submission === null || $submission['status'] !== 'returned')): ?>
+                    <div class="alert alert--warning submission-note" role="status">
+                        <?= icon('warning') ?>
+                        <p class="alert__body">Afati ka kaluar. Mund ta dorëzoni ende, por do të shënohet “Me vonesë”.</p>
+                    </div>
+                <?php endif; ?>
+                <?php if ($errors !== []): ?>
+                    <div class="alert alert--danger submission-note" role="alert">
+                        <?= icon('alert') ?>
+                        <p class="alert__body">
+                            Dorëzimi nuk u ruajt. Shikoni fushat e shënuara më poshtë.
+                            <?php if ($filesLost): ?>Skedarët nuk u ruajtën: zgjidhini përsëri.<?php endif; ?>
+                        </p>
+                    </div>
+                <?php endif; ?>
+
+                <form class="form" method="post" action="<?= e(url('/nxenesi/detyrat/' . $id . '/dorezo')) ?>" enctype="multipart/form-data" novalidate>
+                    <?= csrf_field() ?>
+                    <div class="field">
+                        <label class="field__label" for="body">Përgjigja juaj</label>
+                        <textarea class="textarea" id="body" name="body" rows="6" maxlength="<?= e(Submissions::TEXT_MAX) ?>"
+                                  placeholder="Shkruani përgjigjen ose një shënim për mësimdhënësin…"
+                                  <?= field_invalid($errors, 'body', 'body-hint') ?: ' aria-describedby="body-hint"' ?>><?= e($posted['body'] ?? (string) ($submission['body'] ?? '')) ?></textarea>
+                        <p class="field__hint" id="body-hint">Mund të shkruani përgjigjen këtu, të bashkëngjitni skedarë, ose të dyja.</p>
+                        <?= field_error($errors, 'body') ?>
+                    </div>
+
+                    <?php if ($handedIn !== []): ?>
+                        <ul class="file-list" role="list">
+                            <?php foreach ($handedIn as $file): ?>
+                                <li>
+                                    <div class="file-list__item">
+                                        <?= icon('file') ?>
+                                        <a class="file-list__name" href="<?= e(url('/skedari/dorezim/' . $file['id'])) ?>" download><?= e($file['original_name']) ?></a>
+                                        <span class="file-list__meta"><?= e(Format::fileSize((int) $file['size_bytes'])) ?></span>
+                                        <label class="check"><input type="checkbox" name="remove_files[]" value="<?= e($file['id']) ?>"<?= in_array((int) $file['id'], $removing, true) ? ' checked' : '' ?>> Hiq<span class="visually-hidden"> skedarin <?= e($file['original_name']) ?></span></label>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+
+                    <?= partial('partials/file-picker', [
+                        'id'       => 'files',
+                        'name'     => 'files[]',
+                        'maxFiles' => max(0, FileStorage::MAX_FILES - count($handedIn) + count($removing)),
+                        'errors'   => $errors,
+                    ]) ?>
+
+                    <div class="form-actions">
+                        <button class="btn btn--primary" type="submit"><?= icon('upload') ?><?= $submission === null ? 'Dorëzo detyrën' : 'Dorëzo përsëri' ?></button>
+                        <?php if ($submission !== null && $submission['status'] !== 'returned'): ?>
+                            <a class="btn btn--quiet" href="<?= e(url('/nxenesi/detyrat/' . $id)) ?>#dorezimi">Anulo</a>
+                        <?php endif; ?>
+                    </div>
+                </form>
+            <?php endif; ?>
         </section>
-
-        <?php if ($assignment['instructions'] !== null && trim($assignment['instructions']) !== ''): ?>
-            <section class="detail-block" aria-labelledby="instructions-title">
-                <h2 class="kicker kicker--muted" id="instructions-title">Udhëzimet</h2>
-                <div class="text-body"><?= PlainText::toHtml($assignment['instructions']) ?></div>
-            </section>
-        <?php endif; ?>
-
-        <?php if ($files !== []): ?>
-            <section class="detail-block" aria-labelledby="files-title">
-                <h2 class="kicker kicker--muted" id="files-title">Materialet</h2>
-                <?= partial('partials/file-list', ['files' => $files, 'type' => 'detyre']) ?>
-            </section>
-        <?php endif; ?>
-    </article>
+    </div>
 
     <aside class="detail-side">
         <section class="card" aria-labelledby="due-title">

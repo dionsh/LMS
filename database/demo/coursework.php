@@ -10,7 +10,9 @@ declare(strict_types=1);
  *     Matematikë in all three);
  *   - deadlines counted from the day the script runs: one has passed, the
  *     others are ahead; one is still a draft; one has a short text file as material;
- *   - the class's students are notified about the ones still open.
+ *   - the class's students are notified about the ones still open;
+ *   - some demo students have handed work in (one of them late); Ariana
+ *     Gashi has not, so every step can be tried with her account.
  *
  *   php database/demo/coursework.php
  *
@@ -27,6 +29,9 @@ use App\Models\ClassSubject;
 use App\Models\GradeType;
 use App\Models\Notification;
 use App\Models\SchoolClass;
+use App\Models\Submission;
+use App\Models\SubmissionFile;
+use App\Models\User;
 use App\Services\Assignments;
 use App\Services\FileStorage;
 use App\Support\Format;
@@ -56,7 +61,7 @@ $samples = [
      null, 10, 'homework', null, false, null],
     [12, 1, 'Gjuhë shqipe', 'Ese: gjuha dhe identiteti',
      'Shkruani një ese prej 400–600 fjalësh me temë “Gjuha si shtëpia jonë e përbashkët”. Mbështetuni në të paktën dy vepra që kemi lexuar këtë gjysmëvjetor.',
-     'Ese e shtypur ose e shkruar me dorë dhe e fotografuar qartë.', 7, 'homework', null, true, null],
+     'Ese e shtypur ose e shkruar me dorë dhe e fotografuar qartë.', 4, 'homework', null, true, null],
     [12, 1, 'Fizikë', 'Raport laboratori: lavjerrësi',
      "Përdorni matjet që morëm në orë për lavjerrësin e thjeshtë.\n\nLlogaritni periodën për secilën gjatësi të fillit, ndërtoni grafikun T² ndaj l dhe nxirrni vlerën e nxitimit të rënies së lirë.",
      'Raporti: qëllimi, mjetet, matjet në tabelë, grafiku, përfundimi. Puna bëhet në grupe me nga tre nxënës.', 14, 'project', '30', true, null],
@@ -81,6 +86,7 @@ foreach (SchoolClass::optionsForYear((int) $year['id']) as $class) {
 }
 $types = array_column(GradeType::forAssignments(), 'id', 'code');
 $today = new DateTimeImmutable('today');
+$ids = [];
 $added = 0;
 $kept = 0;
 
@@ -98,7 +104,9 @@ foreach ($samples as [$grade, $section, $subjectName, $title, $description, $ins
         printf("  %-6s %-14s pa mësimdhënës: kapërcehet\n", $label, $subjectName);
         continue;
     }
-    if (Assignment::existsIn((int) $classSubject['id'], $title)) {
+    $existing = Assignment::idIn((int) $classSubject['id'], $title);
+    if ($existing !== null) {
+        $ids[$title] = $existing;
         $kept++;
         continue;
     }
@@ -106,7 +114,7 @@ foreach ($samples as [$grade, $section, $subjectName, $title, $description, $ins
     $due = $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->setTime(23, 59);
     $stored = $material !== null ? [FileStorage::put($material[1], $material[0], 'assignments')] : [];
 
-    Database::transaction(static function () use ($classSubject, $type, $types, $title, $description, $instructions, $due, $points, $published, $stored, $days): void {
+    $ids[$title] = Database::transaction(static function () use ($classSubject, $type, $types, $title, $description, $instructions, $due, $points, $published, $stored, $days): int {
         $id = Assignment::create([
             'class_subject_id' => (int) $classSubject['id'],
             'grade_type_id'    => (int) $types[$type],
@@ -138,6 +146,8 @@ foreach ($samples as [$grade, $section, $subjectName, $title, $description, $ins
                 );
             }
         }
+
+        return $id;
     });
 
     $added++;
@@ -145,3 +155,44 @@ foreach ($samples as [$grade, $section, $subjectName, $title, $description, $ins
 }
 
 printf("\nU shtuan %d detyra; %d ekzistonin tashmë.\n", $added, $kept);
+
+// ---------------------------------------------------------------------
+// Work the demo students handed in (T11): [assignment, student, answer,
+// days from today it was handed in (negative = before), time, a file]
+// Ariana Gashi hands in nothing here, so the test account can try it all.
+// ---------------------------------------------------------------------
+$handedIn = [
+    ['Ekuacionet kuadratike', 'blend.hoxha', 'Zgjidhjet janë në skedar. Te ushtrimi 9 diskriminanti doli negativ, prandaj nuk ka zgjidhje reale.', -1, '19:40',
+     ['zgjidhjet.txt', "1) x = 2, x = 3\n2) x = 1/2, x = -2\n3) D < 0: pa zgjidhje reale\n"]],
+    ['Ekuacionet kuadratike', 'diellza.morina', "Ushtrimet 1–12 i zgjidha të gjitha.\n\nTe ushtrimi 7 nuk jam e sigurt për shenjën e rrënjës së dytë.", 0, '08:15', null],
+    ['Ese: gjuha dhe identiteti', 'lorik.berisha', 'Gjuha nuk është vetëm mjet komunikimi; ajo mban kujtesën e një populli… (eseja e plotë, 520 fjalë)', -1, '21:05', null],
+    ['Pyetjet e kapitullit 4: qeliza', 'blend.hoxha', 'Përgjigjet e pyetjeve 1–8: 1) membrana qelizore kontrollon… 8) mitokondria prodhon energji.', -7, '17:30', null],
+    ['Pyetjet e kapitullit 4: qeliza', 'diellza.morina', 'Më vjen keq për vonesën. Përgjigjet 1–8 janë këtu.', -5, '09:10', null],
+    ['Progresionet aritmetike', 'erion.shala', 'Detyra 3: d = 4; detyra 5: a10 = 37; detyra 7: S20 = 610; detyra 9: diferenca gjendet nga a5 − a4 = 3.', -1, '16:20', null],
+    ['Bashkësitë dhe veprimet me to', 'dea.hasani', 'A ∪ B = {1, 2, 3, 4, 5}; A ∩ B = {3, 4}; A \\ B = {1, 2}; B \\ A = {5}. Diagramin e Venit e bashkëngjita në fletore.', 0, '07:45', null],
+];
+
+$submitted = 0;
+foreach ($handedIn as [$title, $username, $body, $days, $time, $file]) {
+    $assignmentId = $ids[$title] ?? null;
+    $student = User::findForLogin($username);
+
+    if ($assignmentId === null || $student === null || Submission::findFor($assignmentId, (int) $student['id']) !== null) {
+        continue;
+    }
+
+    [$hour, $minute] = array_map('intval', explode(':', $time));
+    $at = min(new DateTimeImmutable(), $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->setTime($hour, $minute));
+    $stored = $file !== null ? FileStorage::put($file[1], $file[0], 'submissions') : null;
+
+    Database::transaction(static function () use ($assignmentId, $student, $body, $at, $stored): void {
+        $id = Submission::handIn($assignmentId, (int) $student['id'], $body, $at);
+        if ($stored !== null) {
+            SubmissionFile::create($id, $stored);
+        }
+    });
+
+    $submitted++;
+}
+
+printf("U shtuan %d dorëzime.\n", $submitted);

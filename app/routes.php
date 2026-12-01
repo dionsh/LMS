@@ -42,6 +42,7 @@ use App\Controllers\Teacher\AssignmentController as TeacherAssignments;
 use App\Controllers\Teacher\ClassController as TeacherClasses;
 use App\Controllers\Teacher\DashboardController as TeacherDashboard;
 use App\Controllers\Teacher\ScheduleController as TeacherSchedule;
+use App\Controllers\Teacher\SubmissionController as TeacherSubmissions;
 use App\Core\Router;
 
 /** @var Router $router */
@@ -90,6 +91,7 @@ $router->group(['prefix' => '/nxenesi', 'middleware' => ['auth', 'password.chang
     $r->get('/lendet/{id:\d+}', [StudentSubjects::class, 'show'], 'student.subjects.show');
     $r->get('/detyrat', [StudentAssignments::class, 'index'], 'student.assignments');
     $r->get('/detyrat/{id:\d+}', [StudentAssignments::class, 'show'], 'student.assignments.show');
+    $r->post('/detyrat/{id:\d+}/dorezo', [StudentAssignments::class, 'submit'], 'student.assignments.submit');
 });
 
 $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.changed', 'role:teacher']], function (Router $r): void {
@@ -108,6 +110,9 @@ $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.
     $r->post('/detyrat/{id:\d+}/publiko', [TeacherAssignments::class, 'publish'], 'teacher.assignments.publish');
     $r->post('/detyrat/{id:\d+}/skice', [TeacherAssignments::class, 'unpublish'], 'teacher.assignments.unpublish');
     $r->post('/detyrat/{id:\d+}/fshij', [TeacherAssignments::class, 'destroy'], 'teacher.assignments.destroy');
+
+    // What one student handed in
+    $r->get('/dorezimet/{id:\d+}', [TeacherSubmissions::class, 'show'], 'teacher.submissions.show');
 });
 
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed', 'role:admin']], function (Router $r): void {

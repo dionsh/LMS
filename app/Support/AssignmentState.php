@@ -26,6 +26,20 @@ final class AssignmentState
         'missed'    => ['Afati ka kaluar', 'danger'],
     ];
 
+    /**
+     * A student's row in the teacher's table of the class (the same states as
+     * STUDENT, in the teacher's words): work waiting for review stands out, and
+     * after the deadline nothing handed in is "Mungon".
+     */
+    public const ROSTER = [
+        'new'       => ['Pa dorëzuar', ''],
+        'submitted' => ['E dorëzuar', 'info'],
+        'late'      => ['Me vonesë', 'warning'],
+        'returned'  => ['Kthyer për përmirësim', ''],
+        'reviewed'  => ['E vlerësuar', 'success'],
+        'missed'    => ['Mungon', 'danger'],
+    ];
+
     /** Teacher-facing: state => [label, badge variant]. A draft stands out: students cannot see it yet. */
     public const TEACHER = [
         'draft'  => ['Skicë', 'warning'],
@@ -94,7 +108,19 @@ final class AssignmentState
     /** <span class="badge …">label</span> for a state of either list. */
     public static function badge(string $state, bool $teacher = false): string
     {
-        [$label, $variant] = ($teacher ? self::TEACHER : self::STUDENT)[$state] ?? [$state, ''];
+        return self::badgeFrom(($teacher ? self::TEACHER : self::STUDENT)[$state] ?? [$state, '']);
+    }
+
+    /** The badge of a student's row in the teacher's table (ROSTER). */
+    public static function rosterBadge(string $state): string
+    {
+        return self::badgeFrom(self::ROSTER[$state] ?? [$state, '']);
+    }
+
+    /** @param array{0: string, 1: string} $labelAndVariant */
+    private static function badgeFrom(array $labelAndVariant): string
+    {
+        [$label, $variant] = $labelAndVariant;
 
         return '<span class="badge' . ($variant !== '' ? ' badge--' . e($variant) : '') . '">' . e($label) . '</span>';
     }

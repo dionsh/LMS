@@ -134,8 +134,8 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - a generated timetable for classes without one;
     - 10 student accounts in X-13, XI-5 and XII-1.
   - Timetable (T08): a clash-free demo week for every class.
-  - Sample homework (T10): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13.
-  - Still to come: sample submissions, tests and marks with T11–T13.
+  - Sample homework (T10) and submissions (T11): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13 and some of the work handed in.
+  - Still to come: sample reviews, tests and marks with T12–T13.
   - Deliverable: `database/demo/` with a realistic test school (a few classes, ~8 teachers, ~60 students, timetable, sample work) so every later task can be tested properly. Test logins are recorded there, not in chat.
 - ✅ **T08 · Timetable & bell schedule** — **done 27 Sep 2026**: `tests/timetable_test.sh` passes 78/78.
   - Verified:
@@ -216,7 +216,7 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - dashboards: the now/next card and today's lessons (the rest of the dashboards stays in T15)
     - admin: any teacher's week (`/admin/orari/mesimdhenesi/{id}`), linked from the teacher's page
     - moved to T10: the page for one subject (`/nxenesi/lendet/{id}`), because it holds homework and marks
-- ✅ **T10 · Assignments** — **done 1 Dec 2026**: `tests/assignments_test.sh` passes 159/159.
+- ✅ **T10 · Assignments** — **done 1 Dec 2026**: `tests/assignments_test.sh` passes 160/160.
   - Verified (with `?tani=` to set the moment, development only):
     - a teacher saves homework as a draft (*Skicë*) with materials, edits it (a file taken off is deleted from disk), and publishes it; every student of the class is notified once, and it is in the activity log;
     - the form refuses a deadline that has passed or falls after the school year, another teacher's class, a bad time or number of points; a `.php` file, a script named `.pdf`, a web page named `.txt`, an empty file, one over 10 MB and a sixth file are refused by name, and nothing is stored;
@@ -231,11 +231,20 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - student *Detyrat* (grouped by where each stands) and the assignment's page
     - secure file streaming, `/skedari/detyre/{id}` (`Services/FileStorage`: allow-list, content check, random names outside the web root)
     - sample homework for the demo classes: `php database/demo/coursework.php`
-- 🔜 **T11 · Submissions**
+- ✅ **T11 · Submissions** — **done 1 Dec 2026**: `tests/submissions_test.sh` passes 102/102.
+  - Verified (with `?tani=` to set the moment, development only):
+    - a student hands in text and files, and may change them (take a file off, add one, rewrite the text) until the deadline; nothing at all, a `.php` file, six files or an answer over 20 000 characters is refused and nothing is stored;
+    - after the deadline a submission can no longer be changed; a classmate may still hand in when late work is accepted, warned first and marked *Me vonesë* at the moment it came in; when it is not accepted, the page says so and handing in is refused;
+    - work returned for revision shows the teacher's comment and can be handed in again even after the deadline (marked late); reviewed work can no longer change;
+    - the teacher's table lists every student of the class: *E dorëzuar*, *Me vonesë*, *Pa dorëzuar*, and after the deadline *Mungon*, with "2 nga 4 nxënës e kanë dorëzuar · 1 me vonesë · 2 mungojnë";
+    - what a student handed in can be opened by them, by the teacher and by the administrator; a classmate, a student of another class and another teacher get 404; a teacher cannot hand in (403), a draft or another class's assignment is a 404;
+    - work handed in keeps the assignment; opening the pages changes nothing; nothing is left on disk after the test.
   - Deliverables:
-    - student submit/resubmit (text + files), late logic, status labels
-    - teacher's "all students in one table" view, including missing submissions
-- ⬜ **T12 · Reviewing & feedback**
+    - "Dorëzimi juaj" on the assignment's page: hand in, change until the deadline (*Ndrysho dorëzimin*), hand in late or again after it is returned, with the state, the time and the files
+    - the teacher's table of the class on each assignment (`Submission::roster`), and what one student handed in (`/mesimdhenesi/dorezimet/{id}`, with the previous and next student)
+    - `/skedari/dorezim/{id}` (`SubmissionPolicy`), files in `storage/uploads/submissions/`
+    - sample submissions in `database/demo/coursework.php` (one late; Ariana Gashi's left for trying)
+- 🔜 **T12 · Reviewing & feedback**
   - Deliverables:
     - teacher feedback + mark (points → suggested mark) or return for revision
     - student sees mark and feedback

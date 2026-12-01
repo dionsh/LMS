@@ -1,9 +1,11 @@
 <?php
 /**
- * One assignment, as its teacher sees it.
+ * One assignment, as its teacher sees it, with every student of the class.
  *
  * @var array $assignment  Assignment::find()
  * @var list<array> $files
+ * @var list<array> $roster        Submission::roster(), each with its 'state'
+ * @var array<string, int> $tally  how many students are in each state
  * @var DateTimeImmutable $now
  */
 
@@ -21,6 +23,18 @@ $left = AssignmentState::remaining($due, $now);
 $published = $assignment['status'] === 'published';
 $handedIn = (int) $assignment['submissions'] > 0 || (int) $assignment['grades'] > 0;
 $classLabel = Format::classLabel((int) $assignment['grade_level'], (int) $assignment['section']);
+$total = count($roster);
+$handed = count(array_filter($roster, static fn (array $row): bool => $row['submission_id'] !== null));
+$summary = [$handed . ' nga ' . $total . ' nxënës e kanë dorëzuar'];
+if (($tally['late'] ?? 0) > 0) {
+    $summary[] = $tally['late'] . ' me vonesë';
+}
+if (($tally['returned'] ?? 0) > 0) {
+    $summary[] = $tally['returned'] . ' të kthyer për përmirësim';
+}
+if (($tally['missed'] ?? 0) > 0) {
+    $summary[] = $tally['missed'] . ($tally['missed'] === 1 ? ' mungon' : ' mungojnë');
+}
 ?>
 <header class="page-header">
     <div>
@@ -124,3 +138,51 @@ $classLabel = Format::classLabel((int) $assignment['grade_level'], (int) $assign
         </section>
     </aside>
 </div>
+
+<section class="portal-section" aria-labelledby="submissions-title">
+    <header class="section-head">
+        <h2 class="section-head__title" id="submissions-title">Dorëzimet</h2>
+        <?php if ($published && $total > 0): ?><span class="meta"><?= e(implode(' · ', $summary)) ?></span><?php endif; ?>
+    </header>
+
+    <?php if (!$published): ?>
+        <p class="meta">Pasi ta publikoni, këtu shfaqen të gjithë nxënësit e klasës dhe çfarë ka dorëzuar secili.</p>
+    <?php elseif ($roster === []): ?>
+        <p class="meta">Klasa <?= e($classLabel) ?> nuk ka ende nxënës.</p>
+    <?php else: ?>
+        <progress class="progress submissions-progress" value="<?= e($handed) ?>" max="<?= e($total) ?>"><?= e($handed) ?> nga <?= e($total) ?></progress>
+        <div class="table-wrap">
+            <table class="table table--stack">
+                <thead>
+                    <tr>
+                        <th scope="col">Nxënësi</th>
+                        <th scope="col">Gjendja</th>
+                        <th scope="col">Dorëzuar</th>
+                        <th scope="col" class="num">Skedarë</th>
+                        <th scope="col"><span class="visually-hidden">Veprime</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($roster as $row): ?>
+                        <tr>
+                            <td data-label="Nxënësi">
+                                <span>
+                                    <span class="table__primary"><?= e($row['first_name'] . ' ' . $row['last_name']) ?></span>
+                                    <?php if ((int) $row['in_class'] === 0): ?><span class="table__secondary">Nuk është më në klasë</span><?php endif; ?>
+                                </span>
+                            </td>
+                            <td data-label="Gjendja"><?= AssignmentState::rosterBadge($row['state']) ?></td>
+                            <td data-label="Dorëzuar"><?= $row['submitted_at'] !== null ? e(sq_date($row['submitted_at'], 'datetime')) : '<span class="meta">—</span>' ?></td>
+                            <td data-label="Skedarë" class="num"><?= $row['submission_id'] !== null ? e($row['files']) : '<span class="meta">—</span>' ?></td>
+                            <td data-label="Veprime">
+                                <?php if ($row['submission_id'] !== null): ?>
+                                    <a class="btn btn--quiet btn--sm" href="<?= e(url('/mesimdhenesi/dorezimet/' . $row['submission_id'])) ?>">Hap<span class="visually-hidden"> dorëzimin e <?= e($row['first_name'] . ' ' . $row['last_name']) ?></span></a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</section>

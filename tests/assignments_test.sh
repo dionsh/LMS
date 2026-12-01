@@ -17,7 +17,8 @@ STORE=storage/uploads/assignments
 OTHER=""; OTHER_USER=""; CS=""; TEACHER=""
 
 restore() {
-  for f in $(SQL "SELECT af.stored_name FROM assignment_files af JOIN assignments a ON a.id = af.assignment_id WHERE a.title LIKE 'T10 %'"); do
+  # mysql.exe ends lines with \r\n: strip the \r, or every name but the last misses its file
+  for f in $(SQL "SELECT af.stored_name FROM assignment_files af JOIN assignments a ON a.id = af.assignment_id WHERE a.title LIKE 'T10 %'" | tr -d '\r'); do
     rm -f "$STORE/$f"
   done
   SQL "DELETE FROM notifications WHERE type = 'assignment.published' AND title LIKE '%T10 %';
@@ -33,6 +34,7 @@ restore() {
 }
 restore
 
+FILES_START=$(find "$STORE" -type f ! -name .gitkeep | wc -l | tr -d " ")
 T=$(mktemp -d); pass=0; fail=0
 check()    { if [ "$2" = "$3" ]; then pass=$((pass+1)); printf "PASS  %-62s %s\n" "$1" "$3";
              else fail=$((fail+1)); printf "FAIL  %-62s got '%s' expected '%s'\n" "$1" "$3" "$2"; fi; }
@@ -337,6 +339,7 @@ check "deleting a published one without work"               "302 /mesimdhenesi/d
 check "…takes its notifications with it"                     "0" "$(SQL "SELECT COUNT(*) FROM notifications WHERE url='/nxenesi/detyrat/$ID2'")"
 
 restore
+check "after the test nothing is left on disk"              "$FILES_START" "$(stored)"
 echo; echo "RESULT: $pass passed, $fail failed"
 rm -r "$T"
 [ "$fail" -eq 0 ]
