@@ -13,6 +13,7 @@
  * @var int        $withoutCredentials
  * @var list<array{0: string, 1: string, 2: bool, 3: ?string}> $setup  label, detail, done, page
  * @var list<array> $activity    ActivityLog::recent()
+ * @var list<array> $posts       Post::latest(): the news written for the public site, drafts too
  */
 
 use App\Support\Format;
@@ -24,6 +25,7 @@ $shortcuts = [
     ['Shto mësimdhënës', 'graduation', '/admin/mesimdhenesit/shto'],
     ['Klasë e re', 'layers', '/admin/klasat/shto'],
     ['Njoftim i ri', 'megaphone', '/admin/njoftimet/shto'],
+    ['Shkruaj lajm', 'newspaper', '/admin/lajmet/shto'],
     ['Orari i shkollës', 'calendar', '/admin/orari'],
 ];
 ?>
@@ -96,6 +98,39 @@ $shortcuts = [
                     </li>
                 <?php endforeach; ?>
             </ul>
+        </section>
+
+        <section class="card" aria-labelledby="posts-title">
+            <header class="card__head">
+                <h2 class="card__title" id="posts-title">Lajmet e fundit</h2>
+                <a class="link-arrow" href="<?= e(url('/admin/lajmet')) ?>">Të gjitha<span class="visually-hidden"> lajmet</span> <?= icon('arrow-right') ?></a>
+            </header>
+            <?php if ($posts === []): ?>
+                <?= partial('partials/module-empty', [
+                    'icon'   => 'newspaper',
+                    'title'  => 'Ende nuk ka lajme.',
+                    'text'   => 'Lajmet që publikoni shfaqen në faqen e shkollës.',
+                    'action' => ['Shkruaj lajm', '/admin/lajmet/shto'],
+                ]) ?>
+            <?php else: ?>
+                <ul class="item-list" role="list">
+                    <?php foreach ($posts as $item): ?>
+                        <li>
+                            <div>
+                                <span class="item__kicker"><?= $item['category_name'] !== null ? e($item['category_name']) . ' · ' : '' ?><?= e(Format::date($item['published_at'] ?? $item['created_at'], 'day_month')) ?></span>
+                                <a class="item__title" href="<?= e(url('/admin/lajmet/' . $item['id'])) ?>"><?= e($item['title']) ?></a>
+                            </div>
+                            <?php if ($item['status'] !== 'published'): ?>
+                                <span class="badge badge--warning">Skicë</span>
+                            <?php elseif ((int) $item['is_featured'] === 1): ?>
+                                <span class="badge badge--info">Në fokus</span>
+                            <?php else: ?>
+                                <span class="badge badge--success">E publikuar</span>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </section>
 
         <section class="card" aria-labelledby="setup-title">

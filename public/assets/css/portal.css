@@ -718,6 +718,132 @@
     white-space: nowrap;
 }
 
+/* ================================================================ news (the public site's posts) */
+
+/* A page whose own heading comes further down (a post's preview) */
+.page-header--tight { margin-bottom: var(--space-5); }
+
+/* A post as it will read: the article on a card, a note above it */
+.post-preview {
+    padding-block: var(--space-6) var(--space-8);
+}
+
+@media (min-width: 48rem) {
+    .post-preview { padding-inline: var(--space-7); }
+}
+
+.post-preview__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: var(--container-narrow);
+    margin: 0 auto var(--space-6);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--brand-tint);
+    color: var(--brand-deep);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.post-state { margin-block: var(--space-3) var(--space-4); }
+.post-state__note { margin-top: var(--space-4); }
+
+/* A post's address on the site (/lajme/…) */
+.post-address {
+    color: var(--ink-2);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* A row of the list: the cover small beside the title */
+.post-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.post-row__thumb {
+    width: 4rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    object-fit: cover;
+}
+
+/* The writing form */
+.post-body { min-height: 22rem; line-height: 1.6; }
+
+.post-cover-current { margin: 0; }
+
+.post-cover-current img {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    border-radius: var(--radius);
+    background: var(--paper-2);
+}
+
+.post-cover-current figcaption { margin-top: var(--space-2); }
+
+/* "Si shkruhet teksti": the markup, folded under the text */
+.markup-help { margin-top: var(--space-3); }
+
+.markup-help > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--brand-strong);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.markup-help__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: var(--text-sm);
+}
+
+.markup-help__list > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    gap: var(--space-3);
+}
+
+.markup-help__list dt {
+    color: var(--ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.markup-help__list dd {
+    margin: 0;
+    color: var(--ink-2);
+}
+
+/* The sections of the news, each changed in its own row */
+.category-list__item {
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.category-list__form { flex: 1 1 26rem; }
+
+.category-list__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: 2.75rem;
+}
+
 /* Development demo helpers (/_stilet/portali) */
 .portal-demo-note { margin-bottom: var(--space-6); }
 .portal-demo-note a[aria-current="page"] { color: var(--ink); font-weight: 700; text-decoration: none; }

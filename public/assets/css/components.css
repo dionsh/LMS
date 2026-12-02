@@ -1571,3 +1571,67 @@ a.grade:focus-visible {
     border-top: 1px solid var(--line);
     background: var(--paper);
 }
+
+/* ================================================================ article (a news post) */
+
+/* A narrow reading column: section and day, the title, the summary, a large
+   cover with its caption, then the text with the first letter dropped */
+.article {
+    max-width: var(--container-narrow);
+    margin-inline: auto;
+}
+
+.article__head { margin-bottom: var(--space-6); }
+
+.article__kicker a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.article__kicker a:hover { text-decoration: underline; }
+
+.article__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    overflow-wrap: anywhere;
+}
+
+.article__lead {
+    margin-top: var(--space-4);
+    color: var(--ink-2);
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.45;
+}
+
+.article__cover { margin: 0 0 var(--space-7); }
+
+.article__cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    background: var(--paper-2);
+}
+
+.article__cover figcaption {
+    margin-top: var(--space-2);
+    color: var(--ink-3);
+    font-size: var(--text-sm);
+}
+
+.article__body { overflow-wrap: anywhere; }
+
+.article__body > p:first-child::first-letter {
+    float: left;
+    margin: .06em .1em 0 0;
+    color: var(--brand-strong);
+    font-size: 3.6em;
+    font-weight: 500;
+    line-height: .82;
+}
+
+.article__body a { color: var(--brand-strong); }

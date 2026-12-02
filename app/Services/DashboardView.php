@@ -12,6 +12,7 @@ use App\Models\ClassSubject;
 use App\Models\Grade;
 use App\Models\GradeLevel;
 use App\Models\LessonPeriod;
+use App\Models\Post;
 use App\Models\SchoolClass;
 use App\Models\TeacherProfile;
 use App\Models\Term;
@@ -131,7 +132,8 @@ final class DashboardView
 
     /**
      * The school in four numbers, how far its setup has come (each step with
-     * the page where it is done), and the latest entries of the activity log.
+     * the page where it is done), the latest entries of the activity log, and
+     * the latest news written for the public site.
      */
     public static function forAdmin(?array $year): array
     {
@@ -166,6 +168,7 @@ final class DashboardView
                 ['Nxënësit', $users['student'] . ' nxënës', $users['student'] > 0, '/admin/nxenesit'],
             ],
             'activity'           => ActivityLog::recent(self::ACTIVITY),
+            'posts'              => Post::latest(self::ITEMS),
         ];
     }
 

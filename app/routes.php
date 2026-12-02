@@ -17,11 +17,13 @@ use App\Controllers\Account\NotificationController;
 use App\Controllers\Account\ProfileController;
 use App\Controllers\Admin\AnnouncementController as AdminAnnouncements;
 use App\Controllers\Admin\BellScheduleController as AdminBells;
+use App\Controllers\Admin\CategoryController as AdminCategories;
 use App\Controllers\Admin\ClassController as AdminClasses;
 use App\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Controllers\Admin\DutyController as AdminDuty;
 use App\Controllers\Admin\GradeController as AdminGrades;
 use App\Controllers\Admin\MarkController as AdminMarks;
+use App\Controllers\Admin\PostController as AdminPosts;
 use App\Controllers\Admin\RoomController as AdminRooms;
 use App\Controllers\Admin\ScheduleController as AdminSchedule;
 use App\Controllers\Admin\ScheduleSheetController as AdminScheduleSheet;
@@ -261,6 +263,21 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed
     $r->get('/njoftimet/{id:\d+}/ndrysho', [AdminAnnouncements::class, 'edit'], 'admin.announcements.edit');
     $r->post('/njoftimet/{id:\d+}/ndrysho', [AdminAnnouncements::class, 'update'], 'admin.announcements.update');
     $r->post('/njoftimet/{id:\d+}/fshij', [AdminAnnouncements::class, 'destroy'], 'admin.announcements.destroy');
+
+    // News for the public site: drafts, publishing, covers; and the sections they belong to
+    $r->get('/lajmet', [AdminPosts::class, 'index'], 'admin.posts');
+    $r->get('/lajmet/shto', [AdminPosts::class, 'create'], 'admin.posts.create');
+    $r->post('/lajmet/shto', [AdminPosts::class, 'store'], 'admin.posts.store');
+    $r->get('/lajmet/{id:\d+}', [AdminPosts::class, 'show'], 'admin.posts.show');
+    $r->get('/lajmet/{id:\d+}/ndrysho', [AdminPosts::class, 'edit'], 'admin.posts.edit');
+    $r->post('/lajmet/{id:\d+}/ndrysho', [AdminPosts::class, 'update'], 'admin.posts.update');
+    $r->post('/lajmet/{id:\d+}/publiko', [AdminPosts::class, 'publish'], 'admin.posts.publish');
+    $r->post('/lajmet/{id:\d+}/skice', [AdminPosts::class, 'unpublish'], 'admin.posts.unpublish');
+    $r->post('/lajmet/{id:\d+}/fshij', [AdminPosts::class, 'destroy'], 'admin.posts.destroy');
+    $r->get('/kategorite', [AdminCategories::class, 'index'], 'admin.categories');
+    $r->post('/kategorite/shto', [AdminCategories::class, 'store'], 'admin.categories.store');
+    $r->post('/kategorite/{id:\d+}', [AdminCategories::class, 'update'], 'admin.categories.update');
+    $r->post('/kategorite/{id:\d+}/fshij', [AdminCategories::class, 'destroy'], 'admin.categories.destroy');
 
     // Printable login slips (this admin's session only)
     $r->get('/fletet-e-hyrjes/{batch:[a-f0-9]+}', [AdminSlips::class, 'show'], 'admin.slips');

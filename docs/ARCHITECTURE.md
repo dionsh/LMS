@@ -477,10 +477,13 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 
 ### 9.4 Public posts
 
-- **Body format:** a small, safe markup covering paragraphs, `## headings`, **bold**, *italic*, lists, quotes and links. It is rendered by our own `PostFormatter`, which escapes everything first, so **no raw HTML is ever stored or echoed**.
-- **Cover image:** jpg / png / webp up to 5 MB, validated with `getimagesize()`, random filename.
-- **Slugs** are made from the title with Albanian transliteration (ë→e, ç→c), e.g. `/lajme/dy-nxenes-fitojne-hackathonin-kombetar`.
-- **Categories:** *Lajme · Arritje · Aktivitete · Shpallje*. The featured flag puts a post in "Në fokus".
+Built in T16 (`/admin/lajmet`, `Services/Posts`); the public pages that show them come in T17.
+
+- **Body format:** a small, safe markup covering paragraphs, `## headings` (`###` smaller), **bold**, *italic*, lists (`-` and `1.`), quotes (`>`) and links (`[text](https://…)`, or a bare `https://…`). It is rendered by our own `PostFormatter`, which escapes everything first, so **no raw HTML is ever stored or echoed**: the text is kept exactly as typed and anything else in it (`<script>` included) is shown as text. Links are only ever http(s) and open in a new tab. The form folds a short guide to the markup under the text (*Si shkruhet teksti*).
+- **Cover image:** jpg / png / webp up to 5 MB and at least 400 × 200 pixels, validated with `getimagesize()` and `finfo` against the extension (SVG never), stored in `public/uploads/posts/` under a random name (`Services/CoverImages`). Replacing or removing it, or deleting the post, deletes the file. An optional caption is shown under it.
+- **Slugs** are made from the title with Albanian transliteration (ë→e, ç→c), e.g. `/lajme/dy-nxenes-fitojne-hackathonin-kombetar` (`Services/Slugger`, `-2` when taken). A draft's address follows its title; from its first publishing it is fixed, so links keep working.
+- **Drafts and publishing:** a post is saved as a *Skicë* or published at once (Enter in a field only saves). The preview shows it as it will read. Taken back to a draft, it leaves the site and keeps its address and its first date for when it is published again. Every change is logged; saving it unchanged logs nothing.
+- **Categories** (*Kategoritë e lajmeve*, `/admin/kategorite`): *Lajme · Arritje · Aktivitete · Shpallje* to start with; added, renamed (the address follows), put in order, and deleted only while empty. The featured flag puts a post in "Në fokus".
 
 ### 9.5 Announcements & notifications
 
@@ -592,7 +595,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/admin/kujdestaria?ndrrimi=1\|2` (POST `/{shift}`; `/vendet/shto`, `/vendet/{id}`, `/vendet/{id}/fshij`) | daily duty roster per shift; duty posts |
 | `/admin/notat` (`?lista=gjysmevjetori&q=&klasa=&lenda=&gjysmevjetori=`) · `/admin/notat/{id}` · `/admin/notat/gjysmevjetori/{id}` | marks and term grades of the year; correcting one, with a reason and its history |
 | `/admin/detyrat` | oversight of assignments |
-| `/admin/lajmet` · `/admin/kategorite` | posts · categories |
+| `/admin/lajmet` (`?q=&kategoria=&gjendja=skicat\|te-publikuara\|ne-fokus`) · `/shto` (`?kategoria=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | posts: list, write, the preview as it will read, change; publish, back to a draft, delete |
+| `/admin/kategorite` (POST `/shto`, `/{id}`, `/{id}/fshij`) | the sections of the news: add, rename and order, delete while empty |
 | `/admin/njoftimet` (`?q=&per=&klasa=&gjendja=aktive\|skaduara`) · `/shto` · `/{id}/ndrysho` (+ POST `/{id}/fshij`) | every announcement, the teachers’ too: find, write (everyone, the students, the teachers or one class), change or delete any |
 | `/admin/mesazhet` | contact inbox |
 | `/admin/faqja` · `/admin/cilesimet` | school info, FAQ, links · platform settings & grade weights |

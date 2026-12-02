@@ -142,6 +142,7 @@ final class Labels
         'term_grades'   => 'chart',
         'announcement'  => 'megaphone',
         'post'          => 'newspaper',
+        'post_category' => 'newspaper',
     ];
 
     public static function activityIcon(string $action): string

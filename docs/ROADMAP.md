@@ -311,11 +311,25 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
 
 ## Phase 4 — Public website
 
-- 🔜 **T16 · News management**
+- ✅ **T16 · News management** — **done 2 Dec 2026**: `tests/news_test.sh` passes 168/168, running **W6 (news) end to end** up to the public pages.
+  - Verified:
+    - the form refuses no title, a title of signs only or over 220 characters, a section that does not exist, no text, a summary over 400 characters and a list where text belongs; the photo check refuses a script named .jpg, an SVG, a PNG named .jpg, one smaller than 400 × 200, a file over 5 MB and an empty one. Nothing is saved or stored, nothing is logged, and a good photo sent with a wrong form has to be chosen again;
+    - a draft from the title "Dy nxënës fitojnë Hackathonin Kombëtar!" gets the address `dy-nxenes-fitojne-hackathonin-kombetar` (and `-2` for the same title again); the text is kept as typed; the photo is stored under a random name, byte for byte, with its caption;
+    - the preview reads as the article will: section and day, title, summary, the photo with its size and caption; bold, italic, headings, both lists, quotations and links (opening apart) are shown, a `javascript:` link is not a link, `<script>` stays text;
+    - the photo is served as `image/jpeg` with `nosniff`, and a script put among the photos is never run (403);
+    - while a draft, the address follows the title ("Çeta e Ëndrrave" → `ceta-e-endrrave`); from the first publishing it stays, also when taken back to a draft and published again, which keeps the first moment; Enter in a field only saves; saving unchanged logs nothing;
+    - a new photo replaces the old one on disk, taking it off removes the file and the caption, deleting a post removes its photo; nothing is left on disk after the test;
+    - the list by state (*Skicat*, *Të publikuara*, *Në fokus*), section and word; odd addresses never fail; the dashboard's *Lajmet e fundit* and the "Shkruaj lajm" shortcut;
+    - sections: added (at the end of the order), renamed with their address, moved; a name already taken, none or an order of 100 refused (on its own row); one with posts is not deleted, an empty one is; all logged;
+    - teachers and students get 403, guests the sign-in page; GET on deleting is 405, a missing token 403, an unknown post 404.
   - Deliverables:
-    - posts CRUD, cover upload, categories, featured, drafts/publish, safe formatter, Albanian slugs
-    - on the administrator's dashboard: the latest posts, and "Shkruaj lajm" among the shortcuts
-- ⬜ **T17 · Public pages**
+    - *Lajmet* (`/admin/lajmet`): the list with its states, sections and search; write (as a draft or published at once), the preview as it will read, change, publish, take back to a draft, delete (`PostController`, `Services/Posts`, `PostForm`)
+    - `Services/PostFormatter`: the escape-first markup of §9.4 (paragraphs, headings, bold, italic, lists, quotations, http(s) links); `Services/Slugger`: addresses without diacritics (also used for usernames now)
+    - cover photos (`Services/CoverImages`): JPG/PNG/WebP up to 5 MB and at least 400 × 200, checked with `getimagesize()` and `finfo`, stored in `public/uploads/posts/` under random names
+    - *Kategoritë e lajmeve* (`/admin/kategorite`, `Services/PostCategories`)
+    - the article as it is read (`partials/article`, `.article` in `components.css`), ready for the public page in T17
+    - on the administrator's dashboard: *Lajmet e fundit*, and "Shkruaj lajm" among the shortcuts
+- 🔜 **T17 · Public pages**
   - Deliverables:
     - Ballina, Lajme (list / category / article), Rreth nesh, Programet, Stafi, Pyetje të shpeshta
     - Kontakti (form → admin inbox, honeypot, rate limit)
@@ -327,6 +341,7 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - FAQ and useful links
     - contact inbox, activity log, statistics
     - on the administrator's dashboard: new contact messages; *Aktiviteti i fundit* leads to the whole log
+    - *Detyrat* for the administrator (`/admin/detyrat`, already in the sidebar): every assignment of the year by class, subject and state, opening it read-only (oversight)
 
 ## Phase 5 — Quality & launch
 
