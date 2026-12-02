@@ -29,6 +29,27 @@ final class User extends Model
     }
 
     /**
+     * Names of the given students, by surname: [['id', 'first_name', 'last_name', 'status'], …]
+     * (e.g. those with marks in a class they have since left).
+     *
+     * @param list<int> $ids
+     */
+    public static function namesByIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        if ($ids === []) {
+            return [];
+        }
+
+        return self::fetchAll(
+            "SELECT id, first_name, last_name, status FROM users
+              WHERE role = 'student' AND id IN (" . implode(', ', array_fill(0, count($ids), '?')) . ')
+              ORDER BY last_name, first_name, id',
+            $ids
+        );
+    }
+
+    /**
      * The account for a login identifier, including its password hash.
      * Usernames never contain "@", so the identifier decides which column is searched.
      */

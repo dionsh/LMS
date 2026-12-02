@@ -374,6 +374,16 @@
         });
     }
 
+    /* The mark a share of the points suggests (GradeScale::suggest on the server):
+     * thresholds are the minimum percentages for 2, 3, 4 and 5. */
+    function suggestMark(percent, thresholds) {
+        let mark = 1;
+        thresholds.forEach(function (minimum, index) {
+            if (percent >= minimum) mark = index + 2;
+        });
+        return mark;
+    }
+
     /* ------------------------------------------------------------------
      * Points suggest a mark: <input data-points data-max="20"
      * data-thresholds="50,65,80,90"> in a form with radios name="grade" and an
@@ -409,15 +419,40 @@
                 }
 
                 const percent = points / max * 100;
-                let mark = 1;
-                thresholds.forEach(function (minimum, index) {
-                    if (percent >= minimum) mark = index + 2;
-                });
+                const mark = suggestMark(percent, thresholds);
 
                 const radio = radios.filter(function (r) { return r.value === String(mark); })[0];
                 const word = radio ? radio.closest('label').querySelector('[data-grade-word]') : null;
                 note.textContent = 'Sipas pikëve (' + Math.round(percent) + ' %): ' + mark + (word ? ' · ' + word.textContent : '');
                 if (!picked && radio) radio.checked = true;
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------
+     * The results of an assessment: <table data-results data-max="20"
+     * data-thresholds="50,65,80,90">, a row [data-result-row] per student
+     * with [data-result-points] and [data-result-grade]. While a mark is left
+     * empty, its placeholder shows the mark the points suggest: the one the
+     * server gives when the row is saved without a mark.
+     * ------------------------------------------------------------------ */
+    function initResultGrids() {
+        document.querySelectorAll('[data-results][data-max]').forEach(function (table) {
+            const max = Number(table.getAttribute('data-max'));
+            const thresholds = (table.getAttribute('data-thresholds') || '50,65,80,90').split(',').map(Number);
+            if (!(max > 0)) return;
+
+            table.addEventListener('input', function (event) {
+                const input = event.target.closest('[data-result-points]');
+                const row = input ? input.closest('[data-result-row]') : null;
+                const grade = row ? row.querySelector('[data-result-grade]') : null;
+                if (!grade) return;
+
+                const raw = input.value.trim().replace(',', '.');
+                const points = Number(raw);
+                grade.placeholder = raw === '' || isNaN(points) || points < 0 || points > max
+                    ? '–'
+                    : String(suggestMark(points / max * 100, thresholds));
             });
         });
     }
@@ -436,6 +471,7 @@
     initSheetGrids();
     initFilePickers();
     initGradeSuggestions();
+    initResultGrids();
     initFocusFirstError();
     initDropdowns();
     initTabs();

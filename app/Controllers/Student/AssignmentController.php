@@ -51,7 +51,7 @@ final class AssignmentController extends PortalController
     {
         $assignment = $this->findVisible($id);
 
-        return $this->detail($assignment, Submission::findFor($id, (int) Auth::id()), [], $this->request->query('ndrysho') === '1');
+        return $this->detail($assignment, Submission::findFor($id, (int) Auth::id()), [], $this->request->param('ndrysho') === '1');
     }
 
     /** POST /nxenesi/detyrat/{id}/dorezo — hand in (or again): text and/or files */

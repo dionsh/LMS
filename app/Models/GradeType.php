@@ -24,4 +24,27 @@ final class GradeType extends Model
             "SELECT id, code, name FROM grade_types WHERE code IN ('homework', 'project') ORDER BY sort_order"
         );
     }
+
+    /**
+     * The categories a mark given in class can be: a test, an exam, a project,
+     * an oral answer, work in class … — everything but homework, which comes
+     * through assignments.
+     *
+     * @return list<array{id: int, code: string, name: string, weight: string}>
+     */
+    public static function forAssessments(): array
+    {
+        return self::fetchAll("SELECT id, code, name, weight FROM grade_types WHERE code <> 'homework' ORDER BY sort_order");
+    }
+
+    /**
+     * Every category, for a mark entered by hand in the grade book: an oral
+     * answer, work in class, homework checked in the notebook …
+     *
+     * @return list<array{id: int, code: string, name: string, weight: string}>
+     */
+    public static function all(): array
+    {
+        return self::fetchAll('SELECT id, code, name, weight FROM grade_types ORDER BY sort_order');
+    }
 }

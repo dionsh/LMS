@@ -763,6 +763,136 @@
 /* "Nothing left today" instead of the now/next card */
 .now-note .meta { margin-top: var(--space-2); }
 
+/* ================================================================ marks */
+
+/* The grade book (Ditari i notave): a student's marks, the average, the term grade */
+.gradebook__average {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    white-space: nowrap;
+}
+
+.gradebook__term {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+/* Room for a few chips side by side before they wrap */
+.gradebook__marks { min-width: 8rem; }
+
+/* A student who has left the class: their marks stay, read-only */
+.gradebook__former { background: var(--paper); }
+
+/* A list of marks: the day on one line */
+.marks-table td:first-child { white-space: nowrap; }
+
+.card__lead { margin-bottom: var(--space-5); }
+
+/* The results of an assessment: one row per student, saved at once */
+.results-table__max {
+    color: var(--ink-3);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-5);
+}
+
+.results-actions .meta { flex: 1 1 20rem; }
+
+/* How the marks of an assessment were spread: each mark with how many got it */
+.grade-spread {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+}
+
+.grade-spread li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.grade-spread__count {
+    color: var(--ink-2);
+    font-weight: 700;
+}
+
+/* The student's Notat: a term grade with its word; the row a chip or a notification opened */
+.term-grade {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+}
+
+.grades-summary { margin-bottom: var(--space-6); }
+
+/* The word beside a number in a stat tile ("5 Shkëlqyeshëm") */
+.stat__unit {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.grades-note { margin-top: var(--space-4); }
+
+/* A term's heading on the subject page: its name, the average and the term grade */
+.marks-term {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+.grades-table tr[id],
+.marks-table tr[id] {
+    scroll-margin-top: calc(var(--topbar-height) + var(--space-5));
+}
+
+.grades-table tr:target,
+.marks-table tr:target {
+    background: var(--brand-tint);
+}
+
+.marks-table__comment { white-space: pre-line; }
+
+/* A student's homework in one subject, beside their marks (teacher);
+   the corrections of a mark, newest first (admin) */
+.homework-list,
+.history {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.homework-list__item,
+.history__item {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+}
+
+.homework-list__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
 /* ================================================================ bottom tab bar (phones) */
 
 .tabbar {

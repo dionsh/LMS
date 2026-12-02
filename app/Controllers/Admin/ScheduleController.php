@@ -32,9 +32,9 @@ final class ScheduleController extends AdminController
     /** GET /admin/orari?ndrrimi=1&shfaq=lendet|mesimdhenesit */
     public function index(): Response
     {
-        $shift = (int) $this->request->query('ndrrimi', '1');
+        $shift = (int) $this->request->param('ndrrimi', '1');
         $shift = isset(Labels::SHIFTS[$shift]) ? $shift : 1;
-        $mode = $this->request->query('shfaq') === 'mesimdhenesit' ? 'teachers' : 'subjects';
+        $mode = $this->request->param('shfaq') === 'mesimdhenesit' ? 'teachers' : 'subjects';
         $yearId = $this->yearId();
 
         $byGrade = [];

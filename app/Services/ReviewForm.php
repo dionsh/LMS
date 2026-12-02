@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Request;
 use App\Core\Validator;
 use App\Support\Format;
+use App\Support\Input;
 
 /**
  * Reads and checks the teacher's review of a submission:
@@ -33,7 +34,7 @@ final class ReviewForm
         return [
             'action'   => 'vlereso',
             'grade'    => $grade !== null ? (string) $grade['grade'] : '',
-            'points'   => $grade !== null && $grade['points'] !== null ? AssignmentForm::pointsText((string) $grade['points']) : '',
+            'points'   => $grade !== null && $grade['points'] !== null ? Format::points((string) $grade['points']) : '',
             'feedback' => (string) $feedback,
         ];
     }
@@ -55,7 +56,7 @@ final class ReviewForm
         // Points only count when the assignment has a points scale; wrong points are named on their own
         $pointsInvalid = $maxPoints !== null && $values['points'] !== '' && self::points($values['points'], $maxPoints) === null;
         if ($pointsInvalid) {
-            $v->rule('points', false, 'Shkruani pikët nga 0 deri në ' . AssignmentForm::pointsText($maxPoints) . ', p.sh. 17 ose 17,5.');
+            $v->rule('points', false, 'Shkruani pikët nga 0 deri në ' . Format::points($maxPoints) . ', p.sh. 17 ose 17,5.');
         }
 
         if (self::grade($values, $maxPoints) === null && !$pointsInvalid) {
@@ -77,15 +78,9 @@ final class ReviewForm
         return $values['grade'] === '' && $points !== null ? GradeScale::suggest((float) $points, (float) $maxPoints) : null;
     }
 
-    /** "17,5" → "17.50" when the assignment has a points scale and it is 0 … max; else null. */
+    /** "17,5" → "17.50" when there is a points scale and it is 0 … max; else null. */
     public static function points(string $value, ?string $maxPoints): ?string
     {
-        $value = str_replace(',', '.', trim($value));
-
-        if ($maxPoints === null || preg_match('/^\d{1,4}(\.\d{1,2})?$/', $value) !== 1 || (float) $value > (float) $maxPoints) {
-            return null;
-        }
-
-        return number_format((float) $value, 2, '.', '');
+        return $maxPoints !== null ? Input::decimal($value, 0, (float) $maxPoints) : null;
     }
 }

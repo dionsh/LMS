@@ -19,6 +19,7 @@ use App\Controllers\Admin\ClassController as AdminClasses;
 use App\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Controllers\Admin\DutyController as AdminDuty;
 use App\Controllers\Admin\GradeController as AdminGrades;
+use App\Controllers\Admin\MarkController as AdminMarks;
 use App\Controllers\Admin\RoomController as AdminRooms;
 use App\Controllers\Admin\ScheduleController as AdminSchedule;
 use App\Controllers\Admin\ScheduleSheetController as AdminScheduleSheet;
@@ -34,13 +35,18 @@ use App\Controllers\Dev\StyleGuideController;
 use App\Controllers\Dev\SystemController;
 use App\Controllers\FileController;
 use App\Controllers\Site\HomeController;
+use App\Controllers\Student\AssessmentController as StudentAssessments;
 use App\Controllers\Student\AssignmentController as StudentAssignments;
 use App\Controllers\Student\DashboardController as StudentDashboard;
+use App\Controllers\Student\GradeController as StudentGrades;
 use App\Controllers\Student\ScheduleController as StudentSchedule;
 use App\Controllers\Student\SubjectController as StudentSubjects;
+use App\Controllers\Teacher\AssessmentController as TeacherAssessments;
 use App\Controllers\Teacher\AssignmentController as TeacherAssignments;
 use App\Controllers\Teacher\ClassController as TeacherClasses;
 use App\Controllers\Teacher\DashboardController as TeacherDashboard;
+use App\Controllers\Teacher\GradeBookController as TeacherGradeBook;
+use App\Controllers\Teacher\MarkController as TeacherMarks;
 use App\Controllers\Teacher\ScheduleController as TeacherSchedule;
 use App\Controllers\Teacher\SubmissionController as TeacherSubmissions;
 use App\Core\Router;
@@ -92,6 +98,8 @@ $router->group(['prefix' => '/nxenesi', 'middleware' => ['auth', 'password.chang
     $r->get('/detyrat', [StudentAssignments::class, 'index'], 'student.assignments');
     $r->get('/detyrat/{id:\d+}', [StudentAssignments::class, 'show'], 'student.assignments.show');
     $r->post('/detyrat/{id:\d+}/dorezo', [StudentAssignments::class, 'submit'], 'student.assignments.submit');
+    $r->get('/vleresimet', [StudentAssessments::class, 'index'], 'student.assessments');
+    $r->get('/notat', [StudentGrades::class, 'index'], 'student.grades');
 });
 
 $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.changed', 'role:teacher']], function (Router $r): void {
@@ -114,6 +122,27 @@ $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.
     // What one student handed in, and the teacher's review: a mark with a comment, or back for revision
     $r->get('/dorezimet/{id:\d+}', [TeacherSubmissions::class, 'show'], 'teacher.submissions.show');
     $r->post('/dorezimet/{id:\d+}/vlereso', [TeacherSubmissions::class, 'review'], 'teacher.submissions.review');
+
+    // Tests and other assessments of the whole class: announced ahead, results in one grid
+    $r->get('/vleresimet', [TeacherAssessments::class, 'index'], 'teacher.assessments');
+    $r->get('/vleresimet/krijo', [TeacherAssessments::class, 'create'], 'teacher.assessments.create');
+    $r->post('/vleresimet/krijo', [TeacherAssessments::class, 'store'], 'teacher.assessments.store');
+    $r->get('/vleresimet/{id:\d+}', [TeacherAssessments::class, 'show'], 'teacher.assessments.show');
+    $r->get('/vleresimet/{id:\d+}/ndrysho', [TeacherAssessments::class, 'edit'], 'teacher.assessments.edit');
+    $r->post('/vleresimet/{id:\d+}/ndrysho', [TeacherAssessments::class, 'update'], 'teacher.assessments.update');
+    $r->post('/vleresimet/{id:\d+}/fshij', [TeacherAssessments::class, 'destroy'], 'teacher.assessments.destroy');
+    $r->post('/vleresimet/{id:\d+}/rezultatet', [TeacherAssessments::class, 'results'], 'teacher.assessments.results');
+
+    // The grade book of a class-subject: marks per term, averages, term grades; one student's marks
+    $r->get('/klasat/{id:\d+}/ditari', [TeacherGradeBook::class, 'show'], 'teacher.gradebook');
+    $r->post('/klasat/{id:\d+}/ditari/nota', [TeacherGradeBook::class, 'storeMark'], 'teacher.gradebook.mark');
+    $r->post('/klasat/{id:\d+}/ditari/gjysmevjetori', [TeacherGradeBook::class, 'saveTermGrades'], 'teacher.gradebook.term');
+    $r->get('/klasat/{id:\d+}/nxenesit/{studentId:\d+}', [TeacherGradeBook::class, 'student'], 'teacher.gradebook.student');
+
+    // A mark entered by hand: change or delete it
+    $r->get('/notat/{id:\d+}', [TeacherMarks::class, 'edit'], 'teacher.marks.edit');
+    $r->post('/notat/{id:\d+}', [TeacherMarks::class, 'update'], 'teacher.marks.update');
+    $r->post('/notat/{id:\d+}/fshij', [TeacherMarks::class, 'destroy'], 'teacher.marks.destroy');
 });
 
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed', 'role:admin']], function (Router $r): void {
@@ -199,6 +228,13 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed
     $r->post('/perdoruesit/{id:\d+}/ndrysho', [AdminUsers::class, 'update'], 'admin.users.update');
     $r->post('/perdoruesit/{id:\d+}/fleta', [AdminUsers::class, 'issue'], 'admin.users.slip');
     $r->post('/perdoruesit/{id:\d+}/statusi', [AdminUsers::class, 'status'], 'admin.users.status');
+
+    // Marks across the school, and corrections with a reason (logged)
+    $r->get('/notat', [AdminMarks::class, 'index'], 'admin.marks');
+    $r->get('/notat/{id:\d+}', [AdminMarks::class, 'edit'], 'admin.marks.edit');
+    $r->post('/notat/{id:\d+}', [AdminMarks::class, 'correct'], 'admin.marks.correct');
+    $r->get('/notat/gjysmevjetori/{id:\d+}', [AdminMarks::class, 'editTermGrade'], 'admin.marks.term');
+    $r->post('/notat/gjysmevjetori/{id:\d+}', [AdminMarks::class, 'correctTermGrade'], 'admin.marks.term.correct');
 
     // Printable login slips (this admin's session only)
     $r->get('/fletet-e-hyrjes/{batch:[a-f0-9]+}', [AdminSlips::class, 'show'], 'admin.slips');

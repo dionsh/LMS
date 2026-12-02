@@ -1,14 +1,20 @@
 <?php
 /**
- * One subject of the student's class: who teaches it, its lessons in the week, its homework.
+ * One subject of the student's class: who teaches it, the student's marks
+ * per term (each row an anchor #nota-{id} that the chips on Notat open), its
+ * lessons in the week, its homework.
  *
  * @var array $classSubject  ClassSubject::find()
  * @var array $class         SchoolClass::find()
  * @var list<array> $lessons ScheduleEntry::forClassSubject()
  * @var array{todo: list<array>, done: list<array>, missed: list<array>} $groups
+ * @var list<array> $terms               terms that have started or hold a mark
+ * @var array<int, list<array>> $byTerm  term id => the student's marks
+ * @var array<int, array> $termGrades    term id => term grade
  * @var DateTimeImmutable $now
  */
 
+use App\Services\GradeBook;
 use App\Support\Format;
 use App\Support\Labels;
 
@@ -32,23 +38,66 @@ $teacher = $classSubject['teacher_first_name'] !== null
 </header>
 
 <div class="detail-layout">
-    <section class="card" aria-labelledby="assignments-title">
-        <header class="card__head">
-            <h2 class="card__title" id="assignments-title">Detyrat</h2>
-            <?php if ($assignments !== []): ?>
-                <span class="meta"><?= e(count($groups['todo'])) ?> në pritje · <?= e(count($assignments)) ?> gjithsej</span>
+    <div class="detail-main">
+        <section class="card" id="notat" aria-labelledby="marks-title">
+            <header class="card__head">
+                <h2 class="card__title" id="marks-title">Notat</h2>
+                <a class="link-arrow" href="<?= e(url('/nxenesi/notat')) ?>">Të gjitha lëndët <?= icon('arrow-right') ?></a>
+            </header>
+            <?php if ($byTerm === []): ?>
+                <p class="meta">Ende nuk keni nota në këtë lëndë.</p>
             <?php endif; ?>
-        </header>
-        <?php if ($assignments === []): ?>
-            <p class="meta">Ende nuk ka detyra në këtë lëndë.</p>
-        <?php else: ?>
-            <ul class="item-list" role="list">
-                <?php foreach ($assignments as $item): ?>
-                    <?= partial('partials/assignment-item', ['item' => $item, 'now' => $now, 'showSubject' => false]) ?>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </section>
+            <?php foreach ($byTerm === [] ? [] : $terms as $term): ?>
+                <?php
+                $termId = (int) $term['id'];
+                $marks = $byTerm[$termId] ?? [];
+                $termGrade = $termGrades[$termId] ?? null;
+                $headingId = 'marks-term-' . $term['sort_order'];
+                ?>
+                <section class="detail-block" aria-labelledby="<?= e($headingId) ?>">
+                    <header class="marks-term">
+                        <h3 class="kicker kicker--muted" id="<?= e($headingId) ?>"><?= e(Labels::term((int) $term['sort_order'])) ?></h3>
+                        <p class="meta">
+                            Mesatarja <strong><?= e(Format::average(GradeBook::average($marks))) ?></strong>
+                            · Nota e gjysmëvjetorit:
+                            <?php if ($termGrade !== null): ?>
+                                <span class="grade grade--<?= e($termGrade['grade']) ?> grade--sm"><?= e($termGrade['grade']) ?></span> <?= e(Labels::grade((int) $termGrade['grade'])) ?>
+                            <?php else: ?>
+                                ende e pavendosur
+                            <?php endif; ?>
+                        </p>
+                    </header>
+                    <?php if ($marks === []): ?>
+                        <p class="meta">Pa nota në këtë gjysmëvjetor.</p>
+                    <?php else: ?>
+                        <?= partial('partials/marks-table', [
+                            'marks'   => $marks,
+                            'caption' => 'Notat e ' . Labels::termOf((int) $term['sort_order']) . ' në ' . $classSubject['subject_name'],
+                            'teacher' => false,
+                        ]) ?>
+                    <?php endif; ?>
+                </section>
+            <?php endforeach; ?>
+        </section>
+
+        <section class="card" aria-labelledby="assignments-title">
+            <header class="card__head">
+                <h2 class="card__title" id="assignments-title">Detyrat</h2>
+                <?php if ($assignments !== []): ?>
+                    <span class="meta"><?= e(count($groups['todo'])) ?> në pritje · <?= e(count($assignments)) ?> gjithsej</span>
+                <?php endif; ?>
+            </header>
+            <?php if ($assignments === []): ?>
+                <p class="meta">Ende nuk ka detyra në këtë lëndë.</p>
+            <?php else: ?>
+                <ul class="item-list" role="list">
+                    <?php foreach ($assignments as $item): ?>
+                        <?= partial('partials/assignment-item', ['item' => $item, 'now' => $now, 'showSubject' => false]) ?>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    </div>
 
     <aside class="detail-side">
         <section class="card" aria-labelledby="lessons-title">

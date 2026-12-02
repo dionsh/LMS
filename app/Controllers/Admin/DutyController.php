@@ -24,7 +24,7 @@ final class DutyController extends AdminController
     /** GET /admin/kujdestaria?ndrrimi=1 */
     public function index(): Response
     {
-        $shift = (int) $this->request->query('ndrrimi', '1');
+        $shift = (int) $this->request->param('ndrrimi', '1');
         $shift = isset(Labels::SHIFTS[$shift]) ? $shift : 1;
 
         $values = [];

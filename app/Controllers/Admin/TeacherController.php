@@ -15,7 +15,7 @@ final class TeacherController extends AccountController
     public function index(): Response
     {
         $filters = $this->listFilters() + ['role' => 'teacher'];
-        $access = (string) $this->request->query('llogaria', '');
+        $access = $this->request->param('llogaria');
         if ($access === 'pa-flete') {
             $filters['credentials'] = 'none';
         } elseif ($access === 'me-flete') {
@@ -30,7 +30,7 @@ final class TeacherController extends AccountController
             'paginator' => $paginator,
             'filters'   => $filters,
             'access'    => $access,
-            'query'     => array_filter(['q' => $filters['q'], 'gjendja' => $this->request->query('gjendja'), 'llogaria' => $access]),
+            'query'     => array_filter(['q' => $filters['q'], 'gjendja' => $this->request->param('gjendja'), 'llogaria' => $access]),
             'waiting'   => User::countSearch($this->yearId(), ['role' => 'teacher', 'status' => 'active', 'credentials' => 'none']),
         ], 'teachers');
     }

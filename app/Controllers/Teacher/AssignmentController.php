@@ -42,9 +42,9 @@ final class AssignmentController extends PortalController
         $teaching = $this->teaching();
         $now = Clock::now();
 
-        $lenda = (string) $this->request->query('lenda', '');
+        $lenda = $this->request->param('lenda');
         $csId = ctype_digit($lenda) && isset($teaching[(int) $lenda]) ? (int) $lenda : null;
-        $gjendja = (string) $this->request->query('gjendja', '');
+        $gjendja = $this->request->param('gjendja');
         $state = self::STATES[$gjendja] ?? null;
 
         $counts = Assignment::teacherCounts($teacherId, $this->yearId(), $csId, $now);
@@ -68,7 +68,7 @@ final class AssignmentController extends PortalController
     public function create(): Response
     {
         $teaching = $this->teaching();
-        $lenda = (string) $this->request->query('lenda', '');
+        $lenda = $this->request->param('lenda');
         $preselect = ctype_digit($lenda) && isset($teaching[(int) $lenda])
             ? (int) $lenda
             : (count($teaching) === 1 ? (int) array_key_first($teaching) : null);

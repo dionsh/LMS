@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Request;
 use App\Core\Validator;
 use App\Support\Format;
+use App\Support\Input;
 use DateTimeImmutable;
 use DateTimeInterface;
 
@@ -68,7 +69,7 @@ final class AssignmentForm
             'instructions'     => (string) $assignment['instructions'],
             'due_date'         => $due->format('Y-m-d'),
             'due_time'         => $due->format('H:i'),
-            'max_points'       => $assignment['max_points'] !== null ? self::pointsText((string) $assignment['max_points']) : '',
+            'max_points'       => $assignment['max_points'] !== null ? Format::points((string) $assignment['max_points']) : '',
             'allow_late'       => (int) $assignment['allow_late'] === 1 ? '1' : '',
         ];
     }
@@ -101,8 +102,8 @@ final class AssignmentForm
           ->maxLength('description', self::TEXT_MAX, 'Përshkrimi mund të ketë deri në ' . Format::number(self::TEXT_MAX) . ' karaktere.')
           ->maxLength('instructions', self::TEXT_MAX, 'Udhëzimet mund të kenë deri në ' . Format::number(self::TEXT_MAX) . ' karaktere.');
 
-        $date = self::date($values['due_date']);
-        $time = self::time($values['due_time']);
+        $date = Input::date($values['due_date']);
+        $time = Input::time($values['due_time']);
         $v->required('due_date', 'Zgjidhni datën e afatit.')
           ->rule('due_date', $values['due_date'] === '' || $date !== null, 'Shkruani datën si dd.mm.vvvv, p.sh. 15.12.2026.')
           ->required('due_time', 'Shkruani orën e afatit, p.sh. 23:59.')
@@ -142,54 +143,15 @@ final class AssignmentForm
             'title'            => $values['title'],
             'description'      => $values['description'],
             'instructions'     => $values['instructions'] !== '' ? $values['instructions'] : null,
-            'due_at'           => self::date($values['due_date']) . ' ' . self::time($values['due_time']) . ':00',
+            'due_at'           => Input::date($values['due_date']) . ' ' . Input::time($values['due_time']) . ':00',
             'max_points'       => self::points($values['max_points']),
             'allow_late'       => $values['allow_late'] === '1',
         ];
     }
 
-    /** "2026-12-15" (what <input type="date"> sends) or "15.12.2026" → "2026-12-15"; null when it is not a real date. */
-    private static function date(string $value): ?string
-    {
-        foreach (['!Y-m-d', '!d.m.Y', '!j.n.Y'] as $format) {
-            $date = DateTimeImmutable::createFromFormat($format, $value);
-            if ($date !== false && $date->format(substr($format, 1)) === $value) {
-                return $date->format('Y-m-d');
-            }
-        }
-
-        return null;
-    }
-
-    /** "23:59", "9:30" or "23.59" → "HH:MM" (24-hour); null when it is not a time of day. */
-    private static function time(string $value): ?string
-    {
-        if (preg_match('/^([01]?\d|2[0-3])[:.]([0-5]\d)$/', $value, $m) !== 1) {
-            return null;
-        }
-
-        return str_pad($m[1], 2, '0', STR_PAD_LEFT) . ':' . $m[2];
-    }
-
-    /** "12,5" or "12.5" → "12.50" (DECIMAL 6,2); null unless it is a number above 0 and up to 1000, with at most two decimals. */
+    /** "12,5" → "12.50"; null unless it is a number above 0 and up to 1000, with at most two decimals. */
     private static function points(string $value): ?string
     {
-        $value = str_replace(',', '.', trim($value));
-
-        if (preg_match('/^\d{1,4}(\.\d{1,2})?$/', $value) !== 1) {
-            return null;
-        }
-
-        $number = (float) $value;
-
-        return $number > 0 && $number <= self::POINTS_MAX ? number_format($number, 2, '.', '') : null;
-    }
-
-    /** "12.50" → "12,5"; "20.00" → "20" (as the teacher would type it). */
-    public static function pointsText(string $value): string
-    {
-        $text = rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
-
-        return $text === '' ? '0' : $text;
+        return Input::decimal($value, 0, self::POINTS_MAX, minIncluded: false);
     }
 }

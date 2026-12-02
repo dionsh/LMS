@@ -76,6 +76,19 @@ final class Notification extends Model
         );
     }
 
+    /**
+     * Remove a user's unread notification that still says exactly this (e.g.
+     * about a mark taken back before it was read). Read ones stay: they were
+     * seen. Returns how many went.
+     */
+    public static function deleteUnreadWith(int $userId, string $type, string $url, string $body): int
+    {
+        return self::execute(
+            'DELETE FROM notifications WHERE user_id = ? AND type = ? AND url = ? AND body = ? AND read_at IS NULL',
+            [$userId, $type, $url, $body]
+        );
+    }
+
     /** Remove every notification about something that can no longer be opened (an assignment taken back or deleted). */
     public static function deleteAbout(string $type, string $url): int
     {

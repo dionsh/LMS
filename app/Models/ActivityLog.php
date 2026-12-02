@@ -27,4 +27,19 @@ final class ActivityLog extends Model
             [$userId, $action, $subjectType, $subjectId, mb_substr($description, 0, 255), Request::current()?->ip()]
         );
     }
+
+    /** What was done to one record (e.g. the corrections of a mark), newest first, with who did it. */
+    public static function forSubject(string $subjectType, int $subjectId, int $limit = 20): array
+    {
+        return self::fetchAll(
+            'SELECT l.id, l.action, l.description, l.created_at,
+                    u.first_name AS user_first_name, u.last_name AS user_last_name
+               FROM activity_log l
+               LEFT JOIN users u ON u.id = l.user_id
+              WHERE l.subject_type = :type AND l.subject_id = :id
+              ORDER BY l.created_at DESC, l.id DESC
+              LIMIT :limit',
+            ['type' => $subjectType, 'id' => $subjectId, 'limit' => $limit]
+        );
+    }
 }

@@ -10,16 +10,19 @@ use App\Core\Response;
 use App\Models\AcademicYear;
 use App\Models\Assignment;
 use App\Models\ClassSubject;
+use App\Models\Grade;
 use App\Models\ScheduleEntry;
 use App\Models\SchoolClass;
+use App\Models\Term;
+use App\Models\TermGrade;
 use App\Policies\ClassSubjectPolicy;
 use App\Support\AssignmentState;
 use App\Support\Clock;
 
 /**
  * /nxenesi/lendet — the student's subjects this year, who teaches each one,
- * and on which days; and one subject's page (its teacher, its lessons in the
- * week and its homework; marks come with the grade book).
+ * and on which days; and one subject's page (its teacher, the student's marks
+ * per term, its lessons in the week and its homework).
  */
 final class SubjectController extends PortalController
 {
@@ -51,13 +54,28 @@ final class SubjectController extends PortalController
         ClassSubjectPolicy::authorize(ClassSubjectPolicy::studies($this->user(), $classSubject));
 
         $now = Clock::now();
+        $studentId = (int) Auth::id();
+        $today = $now->format('Y-m-d');
+
+        // Marks by term; a term is shown once it has started or holds a mark
+        $byTerm = [];
+        foreach (Grade::forStudentInClassSubject($studentId, $id) as $mark) {
+            $byTerm[(int) $mark['term_id']][] = $mark;
+        }
+        $terms = array_values(array_filter(
+            Term::forYear((int) $classSubject['academic_year_id']),
+            static fn (array $term): bool => $term['starts_on'] <= $today || isset($byTerm[(int) $term['id']])
+        ));
 
         return $this->page('student/subject', [
             'title'        => $classSubject['subject_name'],
             'classSubject' => $classSubject,
             'class'        => SchoolClass::find((int) $classSubject['class_id']),
             'lessons'      => ScheduleEntry::forClassSubject($id),
-            'groups'       => AssignmentState::groupForStudent(Assignment::forStudent((int) Auth::id(), (int) $classSubject['class_id'], $id), $now),
+            'groups'       => AssignmentState::groupForStudent(Assignment::forStudent($studentId, (int) $classSubject['class_id'], $id), $now),
+            'terms'        => $terms,
+            'byTerm'       => $byTerm,
+            'termGrades'   => TermGrade::forStudentInClassSubject($studentId, $id),
             'now'          => $now,
         ], 'subjects');
     }

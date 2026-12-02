@@ -1,21 +1,27 @@
 <?php
 /**
- * One class-subject the teacher teaches: its homework, its lessons in the week and its students.
+ * One class-subject the teacher teaches: its homework and assessments, its
+ * lessons in the week, its students — and the way to its grade book.
  *
  * @var array $classSubject  ClassSubject::find()
  * @var array $class         SchoolClass::find()
  * @var list<array> $lessons ScheduleEntry::forClassSubject()
  * @var list<array> $students
  * @var list<array> $assignments Assignment::forClassSubject()
+ * @var list<array> $assessments Assessment::forTeacher() for this class-subject: still to come first
  * @var DateTimeImmutable $now
  */
 
+use App\Services\Assessments;
 use App\Support\AssignmentState;
 use App\Support\Format;
 use App\Support\Labels;
 
+$csId = (int) $classSubject['id'];
 $label = Format::classLabel((int) $class['grade_level'], (int) $class['section']);
-$newAssignment = url('/mesimdhenesi/detyrat/krijo', ['lenda' => $classSubject['id']]);
+$newAssignment = url('/mesimdhenesi/detyrat/krijo', ['lenda' => $csId]);
+$newAssessment = url('/mesimdhenesi/vleresimet/krijo', ['lenda' => $csId]);
+$today = $now->format('Y-m-d');
 ?>
 <header class="page-header">
     <div>
@@ -30,7 +36,10 @@ $newAssignment = url('/mesimdhenesi/detyrat/krijo', ['lenda' => $classSubject['i
             <?= $class['room_name'] !== null ? ' · ' . e($class['room_name']) : '' ?>
         </p>
     </div>
-    <a class="btn btn--primary" href="<?= e($newAssignment) ?>"><?= icon('plus') ?>Detyrë e re</a>
+    <div class="detail-actions">
+        <a class="btn btn--secondary" href="<?= e(url('/mesimdhenesi/klasat/' . $csId . '/ditari')) ?>"><?= icon('chart') ?>Ditari i notave</a>
+        <a class="btn btn--primary" href="<?= e($newAssignment) ?>"><?= icon('plus') ?>Detyrë e re</a>
+    </div>
 </header>
 
 <div class="stack--lg">
@@ -58,18 +67,54 @@ $newAssignment = url('/mesimdhenesi/detyrat/krijo', ['lenda' => $classSubject['i
     <?php endif; ?>
 </section>
 
+<section class="card" aria-labelledby="assessments-title">
+    <header class="card__head">
+        <h2 class="card__title" id="assessments-title">Vlerësimet</h2>
+        <?php if ($assessments !== []): ?>
+            <a class="link-arrow" href="<?= e(url('/mesimdhenesi/vleresimet', ['lenda' => $csId])) ?>">Të gjitha <?= icon('arrow-right') ?></a>
+        <?php endif; ?>
+    </header>
+    <?php if ($assessments === []): ?>
+        <p class="meta">Ende nuk keni caktuar teste apo vlerësime të tjera në këtë klasë. <a href="<?= e($newAssessment) ?>">Caktoni të parin</a>.</p>
+    <?php else: ?>
+        <ul class="item-list" role="list">
+            <?php foreach (array_slice($assessments, 0, 4) as $item): ?>
+                <?php
+                $held = Assessments::isHeld($item, $today);
+                $soon = $held ? '' : Assessments::soon((string) $item['scheduled_on'], $today);
+                ?>
+                <li>
+                    <div>
+                        <a class="item__title" href="<?= e(url('/mesimdhenesi/vleresimet/' . $item['id'])) ?>"><?= e($item['title']) ?></a>
+                        <span class="item__meta"><?= e($item['type_name']) ?> · <?= e(sq_date($item['scheduled_on'], 'long')) ?><?= $soon !== '' ? ' · ' . e($soon) : '' ?></span>
+                    </div>
+                    <?php if (!$held): ?>
+                        <span class="badge">E caktuar</span>
+                    <?php elseif ((int) $item['results'] === 0): ?>
+                        <span class="badge badge--warning">Pa rezultate</span>
+                    <?php else: ?>
+                        <span class="badge badge--success">Mesatarja <?= e(Format::average((float) $item['average'])) ?></span>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
+
 <div class="class-columns">
     <section class="card" aria-labelledby="students-title">
         <header class="card__head">
-            <h2 class="card__title" id="students-title">Nxënësit</h2>
-            <span class="meta num"><?= e(count($students)) ?></span>
+            <h2 class="card__title" id="students-title">Nxënësit <span class="meta num"><?= e(count($students)) ?></span></h2>
+            <?php if ($students !== []): ?>
+                <a class="link-arrow" href="<?= e(url('/mesimdhenesi/klasat/' . $csId . '/ditari')) ?>">Ditari i notave <?= icon('arrow-right') ?></a>
+            <?php endif; ?>
         </header>
         <?php if ($students === []): ?>
             <p class="meta">Klasa nuk ka ende nxënës.</p>
         <?php else: ?>
             <ol class="roster">
                 <?php foreach ($students as $student): ?>
-                    <li><?= e($student['first_name'] . ' ' . $student['last_name']) ?></li>
+                    <li><a class="table__link" href="<?= e(url('/mesimdhenesi/klasat/' . $csId . '/nxenesit/' . $student['id'])) ?>"><?= e($student['first_name'] . ' ' . $student['last_name']) ?></a></li>
                 <?php endforeach; ?>
             </ol>
         <?php endif; ?>

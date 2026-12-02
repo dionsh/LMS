@@ -65,6 +65,14 @@ final class Format
         };
     }
 
+    /** Points as a teacher writes them: "12.50" → "12,5", "20.00" → "20". */
+    public static function points(string|float $value): string
+    {
+        $text = rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
+
+        return $text === '' ? '0' : $text;
+    }
+
     /** Average of marks with two decimals, or an em dash when there is none yet. */
     public static function average(float|int|null $value): string
     {
@@ -87,6 +95,12 @@ final class Format
     public static function classLabel(int $gradeLevel, int $section): string
     {
         return self::grade($gradeLevel) . '-' . $section;
+    }
+
+    /** "XII-1 · Matematikë", from any row with grade_level, section and subject_name. */
+    public static function classSubject(array $row): string
+    {
+        return self::classLabel((int) $row['grade_level'], (int) $row['section']) . ' · ' . $row['subject_name'];
     }
 
     /** Grade level as a Roman numeral: 10 → "X", 12 → "XII". Any grade the school adds works. */

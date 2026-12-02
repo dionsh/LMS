@@ -89,6 +89,9 @@ final class Labels
         2 => 'pasdites',
     ];
 
+    /** A term by its order: "Gjysmëvjetori i parë" (YearForm names them the same way). */
+    public const TERM_ORDINALS = [1 => "parë", 2 => "dytë", 3 => "tretë", 4 => "katërt"];
+
     /** School days shown in timetables (ISO numbers). */
     public const SCHOOL_DAYS = [1, 2, 3, 4, 5];
 
@@ -136,5 +139,17 @@ final class Labels
         $label = self::SHIFTS[$shift] ?? '';
 
         return $lowercase ? mb_strtolower($label) : $label;
+    }
+
+    /** "Gjysmëvjetori i parë" (a term by its order). */
+    public static function term(int $order): string
+    {
+        return "Gjysmëvjetori i " . (self::TERM_ORDINALS[$order] ?? (string) $order);
+    }
+
+    /** "gjysmëvjetorit të parë", as in "Nota e gjysmëvjetorit të parë". */
+    public static function termOf(int $order): string
+    {
+        return "gjysmëvjetorit të " . (self::TERM_ORDINALS[$order] ?? (string) $order);
     }
 }

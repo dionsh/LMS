@@ -21,7 +21,7 @@ final class Paginator
     public static function fromRequest(Request $request, int $total, int $perPage = 50): self
     {
         $pages = max(1, (int) ceil($total / $perPage));
-        $page = min($pages, max(1, (int) $request->query('faqja', 1)));
+        $page = min($pages, max(1, (int) $request->param('faqja', '1')));
 
         return new self($total, $page, $perPage);
     }

@@ -135,7 +135,7 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - 10 student accounts in X-13, XI-5 and XII-1.
   - Timetable (T08): a clash-free demo week for every class.
   - Sample homework (T10), submissions (T11) and reviews (T12): `database/demo/coursework.php`, a few assignments in XII-1, XI-5 and X-13, some of the work handed in, marked or returned.
-  - Still to come: sample tests and marks with T13.
+  - Sample tests and marks (T13), also in `coursework.php`: a test in XII-1 with its results, two tests ahead, one held that waits for its results, and a few marks entered by hand.
   - Deliverable: `database/demo/` with a realistic test school (a few classes, ~8 teachers, ~60 students, timetable, sample work) so every later task can be tested properly. Test logins are recorded there, not in chat.
 - ✅ **T08 · Timetable & bell schedule** — **done 27 Sep 2026**: `tests/timetable_test.sh` passes 78/78.
   - Verified:
@@ -259,13 +259,26 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - the student sees the mark and the comment on the assignment, and the mark on their lists; the teacher's table shows each mark
     - notifications `submission.reviewed` and `submission.returned` (the bell that shows them comes in T14)
     - sample reviews in `database/demo/coursework.php`
-- 🔜 **T13 · Assessments & grade book**
+- ✅ **T13 · Assessments & grade book** — **done 2 Dec 2026**: `tests/grades_test.sh` passes 221/221, running **W4 (a test) and W5 (closing a term) end to end**.
+  - Verified:
+    - the teacher schedules a test for one of their classes; another teacher's class, homework as a category, a day outside the school year or points that are not a number are refused. The class sees it among the coming tests ("Pas 6 ditësh", what it covers, the points), a student of another class does not, and results wait for its day;
+    - the whole class's results go in one grid: 17,5 points of 20 suggest a 4, a chosen mark wins over the points, an empty row is no result. Two wrong rows (25 of 20, a 7) save nothing and keep what was typed. The marks are filed under the test's category, day and term;
+    - each student with a new or changed mark is notified, one unread notification per subject ("Notë e re në Matematikë", then "Nota u ndryshua"); saving the grid unchanged notifies no one; emptying a row takes the mark off, with its unread notification;
+    - moving a test moves its marks to the new day, category and term (checked with the clock set in the second term). With results it cannot move into the future, lose its points or go below a result's points, and it cannot be deleted; one without results can;
+    - marks entered by hand need a student of the class, a mark 1–5 and a day of the school year that has come; from a student's page the teacher returns there. They are changed or deleted only on the mark's own page; a test's mark leads to its test (changing it there is a 404). A mark deleted before it was read takes its notification along, a newer mark's notification stays;
+    - the grade book shows each student's weighted average (with an exam counting double: 4,00 against a plain 3,75) and the mark it points to. Term grades are saved for the class's students only (a 9 saves nothing, a student of another class is ignored); unchanged ones are left alone, an emptied one is taken back, and each save that changes something is logged;
+    - the student's *Notat* shows per subject the marks as chips leading to the subject's page (`#nota-{id}`), the same weighted average and the term grade, and the overall average from the term grades (until there are any, from the subjects' averages); the subject's page lists the marks with the points and the teacher's comment;
+    - the administrator finds marks and term grades by class, subject, term and name, and corrects one only with a reason (none, the same mark or over 150 characters is refused). The correction is recorded as theirs, logged with both marks and the reason, shown in the mark's history and on the list, and the student is notified; the teacher's grid and the student's *Notat* show the corrected mark;
+    - another teacher gets 404 on the grade book, a student's page, the test and the marks; students and the administrator get 403 on the teacher's pages, teachers and students on the corrections; odd addresses (`?gjysmevjetori[]=`) never fail; GET changes nothing.
   - Deliverables:
-    - tests/exams/projects/oral; results-entry grid; manual marks
-    - *Ditari i notave* with weighted averages and term grades
-    - student *Notat* page
-    - admin corrections, logged
-- ⬜ **T14 · Announcements & notifications**
+    - *Vlerësimet* (tests, exams, projects, oral answers …): for the teacher a list, a new one, changes, deleting while it has no results, and a card on each class page; for the student the coming and the held ones, with their mark
+    - the results grid on `/mesimdhenesi/vleresimet/{id}`: points suggest the mark as they are typed, and every row is checked at once (`Services/AssessmentResults`)
+    - *Ditari i notave* (`/mesimdhenesi/klasat/{id}/ditari`): per term each student's marks as chips, the weighted average (`Services/GradeBook`, weights from `grade_types`), the term grade (`Services/TermGrades`) and a mark entered by hand; one student's marks and homework (`/mesimdhenesi/klasat/{id}/nxenesit/{student}`); a mark's own page (`/mesimdhenesi/notat/{id}`)
+    - the student's *Notat* (`/nxenesi/notat`) and the marks on the subject's page
+    - corrections (`/admin/notat`, marks and term grades): filters, pages, the reason and the history (`Services/Marks`, `activity_log`)
+    - notifications `grade.created` for a new, changed or corrected mark (the bell that shows them comes in T14)
+    - sample tests and marks in `database/demo/coursework.php`; `Request::param()` reads query strings safely (an array where text is expected counts as empty)
+- 🔜 **T14 · Announcements & notifications**
   - Deliverables:
     - announcement CRUD (admin: any audience; teacher: own classes), pinning, expiry
     - bell with unread count, mark as read

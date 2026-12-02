@@ -17,7 +17,7 @@ final class StudentController extends AccountController
     public function index(): Response
     {
         $filters = $this->listFilters() + ['role' => 'student'];
-        $classId = (string) $this->request->query('klasa', '');
+        $classId = $this->request->param('klasa');
         $class = ctype_digit($classId) ? SchoolClass::findInYear((int) $classId, $this->yearId()) : null;
 
         if ($class !== null) {
@@ -31,7 +31,7 @@ final class StudentController extends AccountController
             'students'  => User::search($this->yearId(), $filters, $paginator->perPage, $paginator->offset()),
             'paginator' => $paginator,
             'filters'   => $filters,
-            'query'     => array_filter(['q' => $filters['q'], 'klasa' => $class['id'] ?? null, 'gjendja' => $this->request->query('gjendja')]),
+            'query'     => array_filter(['q' => $filters['q'], 'klasa' => $class['id'] ?? null, 'gjendja' => $this->request->param('gjendja')]),
             'class'     => $class,
             'classes'   => $this->classOptions(),
             'waiting'   => $class !== null
@@ -44,7 +44,7 @@ final class StudentController extends AccountController
     public function create(): Response
     {
         $values = AccountForm::blank();
-        $classId = (string) $this->request->query('klasa', '');
+        $classId = $this->request->param('klasa');
         $values['class_id'] = ctype_digit($classId) ? $classId : '';
 
         return $this->createForm('student', $values);

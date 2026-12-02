@@ -52,7 +52,7 @@ final class ClassController extends AdminController
             return redirect('/admin/plani-mesimor');
         }
 
-        $requested = (string) $this->request->query('niveli', '');
+        $requested = $this->request->param('niveli');
         $grade = ctype_digit($requested) && isset($shifts[(int) $requested]) ? (int) $requested : (int) array_key_first($shifts);
 
         return $this->form(null, ClassForm::blank($grade, SchoolClass::nextSection($this->yearId(), $grade), $shifts[$grade]), []);

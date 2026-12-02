@@ -154,9 +154,9 @@ The user is re-loaded from the database on every request. Deactivating an accoun
 | Create / edit / publish assignments | — | own class-subjects | ✅ all (oversight) |
 | Submit / resubmit homework | own, while allowed | — | — |
 | View submissions | own | for own assignments | all |
-| Review: feedback, grade, return for revision | — | own assignments | ✅ |
-| Create assessments (tests, exams…) & enter results | — | own class-subjects | ✅ |
-| Enter manual marks, set term grades | — | own class-subjects | ✅ (logged) |
+| Review: feedback, grade, return for revision | — | own assignments | corrects the mark |
+| Create assessments (tests, exams…) & enter results | — | own class-subjects | corrects the marks |
+| Enter manual marks, set term grades | — | own class-subjects | corrects any, with a reason (logged) |
 | View grades & averages | own | own class-subjects | all |
 | Announcements | read (for their audience) | create for classes they teach | create for anyone |
 | Public posts / news | read (public site) | read | ✅ create / edit / delete |
@@ -352,9 +352,9 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 5. The student is notified and sees the mark and the feedback. The mark also appears in *Notat* and in the subject average.
 
 **W4 — Test**
-1. The teacher schedules an assessment (type, date, optional points). It appears in the students' *Vlerësimet e ardhshme* and on their dashboard.
-2. After the test, the teacher enters every result in one grid.
-3. Students are notified.
+1. The teacher schedules an assessment (type, date, optional points). It appears among the coming ones on the students' *Vlerësimet* and on their dashboard.
+2. From the day of the test, the teacher enters every result in one grid.
+3. Students are notified, and see the mark on *Vlerësimet* and *Notat*.
 
 **W5 — Closing a term.** The teacher opens the grade book (*Ditari i notave*) and sees the weighted average per student, then sets the term grades. Students see them on *Notat*, along with their overall average.
 
@@ -467,9 +467,13 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 ### 9.3 Grades (Notat)
 
 - **Scale:** 5 *Shkëlqyeshëm* · 4 *Shumë mirë* · 3 *Mirë* · 2 *Mjaftueshëm* · 1 *Pamjaftueshëm*.
-- **Student *Notat* page:** per subject, the marks as chips grouped by term (hover or tap shows what each mark was for), the weighted average (shown with a decimal comma, e.g. **4,25**), the term grade once set, and the overall average.
-- **Teacher grade book:** a students × marks grid for one class-subject, with the average column, term-grade entry and quick manual-mark entry (e.g. *Përgjigje me gojë*).
-- **Admin:** can correct any mark. Every correction records `updated_by` and writes an `activity_log` entry.
+- **Where marks come from** (all in `grades`, each in the term its day falls in, `Term::forDate`):
+  - homework, when the teacher reviews it (T12): the term of the deadline;
+  - assessments (*Vlerësimet*: tests, exams, projects, oral answers …), scheduled with a day and an optional points scale. Results are entered from that day on, the whole class in one grid; points suggest the mark and a chosen mark wins. Moving an assessment moves its marks (day, category, term). With results it cannot move into the future, lose its points or go below a result's points, and it cannot be deleted;
+  - marks the teacher enters by hand in the grade book (an oral answer, work in class …), on a day of the school year that has come. Only these are changed or deleted on their own page; the others are changed where they were given.
+- **Student *Notat* page:** per term and subject, the marks as chips (hover or tap shows what each was for; a chip opens it on the subject's page), the weighted average (shown with a decimal comma, e.g. **4,25**), the term grade once set, and the overall average: the mean of the term grades decided so far, or, while there are none, of the subjects' averages. The subject's page lists its marks with points and the teacher's comment.
+- **Teacher grade book (*Ditari i notave*):** per term, each student's marks as chips, the weighted average and the mark it points to (*Sipas mesatares: 4*), and the term grade the teacher decides; choosing "—" takes a decided one back. Each save that changes something writes one `term_grades.updated` line in the activity log. Below it, a mark entered by hand; each student's own page shows their marks in every term and their homework.
+- **Admin corrections (`/admin/notat`):** marks and term grades of the year, found by class, subject, term and name. A correction needs a reason (up to 150 characters). It records the administrator in `updated_by` / `decided_by`, writes `grade.corrected` / `term_grade.corrected` to the activity log with the old and the new mark and the reason (shown as the mark's history), and notifies the student.
 
 ### 9.4 Public posts
 
@@ -488,7 +492,7 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 |---|---|
 | Assignment published (`assignment.published`, T10) | students of that class |
 | Submission reviewed or returned (`submission.reviewed`, `submission.returned`, T12) | the student |
-| New mark (test or manual) | the student |
+| New, changed or corrected mark: a test's result, a mark entered by hand, an administrator's correction (`grade.created`, T13). One unread notification per subject, kept up to date; it goes when its mark is taken back before it is read | the student |
 | Timetable changed (by the admin) | students of that class |
 
 Unread counts appear in the top bar. Contact-form messages show as a count on the admin dashboard rather than as notifications.
@@ -536,10 +540,10 @@ URLs are Albanian (without diacritics); code identifiers are English.
 |---|---|
 | `/nxenesi` | Paneli |
 | `/nxenesi/orari` (+ POST `/lexuar`) | Orari; dismiss the "timetable changed" note |
-| `/nxenesi/lendet` · `/nxenesi/lendet/{id}` | Lëndët · one subject (teacher, lessons in the week, homework; marks from T13) |
+| `/nxenesi/lendet` · `/nxenesi/lendet/{id}` | Lëndët · one subject (teacher, lessons in the week, homework, marks) |
 | `/nxenesi/detyrat` · `/nxenesi/detyrat/{id}` (`?ndrysho=1`; + POST `/dorezo`) | Detyrat · detail & hand in (change it until the deadline; again after it is returned) |
-| `/nxenesi/vleresimet` | upcoming tests/exams |
-| `/nxenesi/notat` | Notat |
+| `/nxenesi/vleresimet` | Vlerësimet: tests, exams … coming and held, with the student's mark |
+| `/nxenesi/notat` (`?gjysmevjetori=1\|2`) | Notat: marks per subject, averages, term grades, the overall average |
 | `/nxenesi/njoftimet` | Njoftimet |
 
 **Teacher — `/mesimdhenesi`**
@@ -549,11 +553,12 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/mesimdhenesi` | Paneli |
 | `/mesimdhenesi/orari` | Orari (read-only) |
 | `/mesimdhenesi/klasat` · `/mesimdhenesi/klasat/{id}` | my class-subjects · one class-subject: its lessons and students |
-| `/mesimdhenesi/klasat/{id}/ditari` | grade book, manual marks, term grades |
-| `/mesimdhenesi/klasat/{id}/nxenesit/{studentId}` | one student's performance |
+| `/mesimdhenesi/klasat/{id}/ditari` (`?gjysmevjetori=1\|2`; + POST `/nota`, `/gjysmevjetori`) | Ditari i notave: marks, weighted averages and term grades; a mark entered by hand |
+| `/mesimdhenesi/klasat/{id}/nxenesit/{studentId}` | one student in the subject: marks in every term, homework, a new mark |
+| `/mesimdhenesi/notat/{id}` (+ POST `/fshij`) | a mark entered by hand: change or delete it (any other mark leads to where it was given) |
 | `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page with the class's table of submissions, edit; publish, back to draft, delete |
 | `/mesimdhenesi/dorezimet/{id}` (+ POST `/vlereso`) | what one student handed in (previous / next student), and the review: a mark with a comment, or back for revision |
-| `/mesimdhenesi/vleresimet` · `/krijo` · `/{id}/rezultatet` | tests + results grid |
+| `/mesimdhenesi/vleresimet` (`?lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/rezultatet`, `/{id}/fshij`) | Vlerësimet: list, new, the results grid, edit; delete while it has no results |
 | `/mesimdhenesi/njoftimet` | class announcements |
 
 **Admin — `/admin`**
@@ -579,7 +584,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/admin/orari/mesimdhenesi/{id}` | one teacher's week, as the teacher sees it |
 | `/admin/orari/numrat?ndrrimi=1\|2` (POST `/{shift}`, `/{shift}/apliko`) | the timetable in numbers per shift: typed as printed, checked, applied to the classes |
 | `/admin/kujdestaria?ndrrimi=1\|2` (POST `/{shift}`; `/vendet/shto`, `/vendet/{id}`, `/vendet/{id}/fshij`) | daily duty roster per shift; duty posts |
-| `/admin/detyrat` · `/admin/notat` | oversight of assignments · marks |
+| `/admin/notat` (`?lista=gjysmevjetori&q=&klasa=&lenda=&gjysmevjetori=`) · `/admin/notat/{id}` · `/admin/notat/gjysmevjetori/{id}` | marks and term grades of the year; correcting one, with a reason and its history |
+| `/admin/detyrat` | oversight of assignments |
 | `/admin/lajmet` · `/admin/kategorite` | posts · categories |
 | `/admin/njoftimet` · `/admin/mesazhet` | announcements · contact inbox |
 | `/admin/faqja` · `/admin/cilesimet` | school info, FAQ, links · platform settings & grade weights |
@@ -748,6 +754,7 @@ Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni de
 | Assessment (test, exam…) | Vlerësimi · Vlerësimet | Test · Exam · Project · Oral | Test · Provim · Projekt · Përgjigje me gojë |
 | Grade(s) | Nota · Notat | Average | Mesatarja |
 | Term · Term grade | Gjysmëvjetori · Nota e gjysmëvjetorit | Grade book | Ditari i notave |
+| Results (of an assessment) · Points | Rezultatet · Pikët | Correct (a mark) · Reason | Korrigjo · Arsyeja |
 | Teacher's feedback | Komenti i mësimdhënësit | Returned for revision | Kthyer për përmirësim |
 | Announcements | **Njoftimet** | Notifications (bell) | **Lajmërimet** |
 | Achievements | Arritjet | Programmes | Programet |

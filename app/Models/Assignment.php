@@ -135,7 +135,7 @@ final class Assignment extends Model
         $sql = "SELECT a.id, a.title, a.due_at, a.allow_late, a.max_points, a.published_at, a.class_subject_id,
                        s.name AS subject_name, gt.name AS type_name,
                        (SELECT COUNT(*) FROM assignment_files f WHERE f.assignment_id = a.id) AS files,
-                       sb.status AS submission_status, sb.submitted_at, g.grade
+                       sb.id AS submission_id, sb.status AS submission_status, sb.submitted_at, g.grade
                   FROM assignments a
                   JOIN class_subjects cs ON cs.id = a.class_subject_id
                   JOIN subjects s ON s.id = cs.subject_id

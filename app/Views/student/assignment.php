@@ -14,7 +14,6 @@
  * @var DateTimeImmutable $now
  */
 
-use App\Services\AssignmentForm;
 use App\Services\FileStorage;
 use App\Services\Submissions;
 use App\Support\AssignmentState;
@@ -93,7 +92,7 @@ $late = $submission !== null && new DateTimeImmutable($submission['submitted_at'
                             <span>
                                 <span class="mark__word"><?= e(Labels::grade((int) $grade['grade'])) ?></span>
                                 <span class="mark__meta">
-                                    Nota<?php if ($grade['points'] !== null && $assignment['max_points'] !== null): ?> · <?= e(AssignmentForm::pointsText((string) $grade['points'])) ?> nga <?= e(AssignmentForm::pointsText((string) $assignment['max_points'])) ?> pikë<?php endif; ?>
+                                    Nota<?php if ($grade['points'] !== null && $assignment['max_points'] !== null): ?> · <?= e(Format::points((string) $grade['points'])) ?> nga <?= e(Format::points((string) $assignment['max_points'])) ?> pikë<?php endif; ?>
                                 </span>
                             </span>
                         </div>
@@ -201,7 +200,7 @@ $late = $submission !== null && new DateTimeImmutable($submission['submitted_at'
                 <div><dt>Gjendja</dt><dd><?= AssignmentState::badge($state) ?></dd></div>
                 <div><dt>Pas afatit</dt><dd><?= (int) $assignment['allow_late'] === 1 ? 'Pranohet, si “Me vonesë”' : 'Nuk pranohet' ?></dd></div>
                 <?php if ($assignment['max_points'] !== null): ?>
-                    <div><dt>Pikët</dt><dd><?= e(AssignmentForm::pointsText((string) $assignment['max_points'])) ?></dd></div>
+                    <div><dt>Pikët</dt><dd><?= e(Format::points((string) $assignment['max_points'])) ?></dd></div>
                 <?php endif; ?>
                 <div><dt>Publikuar</dt><dd><?= e(sq_date($assignment['published_at'], 'datetime')) ?></dd></div>
             </dl>

@@ -13,7 +13,6 @@
  * @var DateTimeImmutable $now
  */
 
-use App\Services\AssignmentForm;
 use App\Services\GradeScale;
 use App\Services\ReviewForm;
 use App\Support\AssignmentState;
@@ -99,7 +98,7 @@ $suggested = $maxPoints !== null && ReviewForm::points($values['points'], $maxPo
                             <input class="input input--short num" id="points" name="points" value="<?= e($values['points']) ?>" inputmode="decimal" maxlength="7" autocomplete="off"
                                    data-points data-max="<?= e((float) $maxPoints) ?>" data-thresholds="<?= e(implode(',', $thresholds)) ?>"
                                    <?= field_invalid($errors, 'points', 'points-hint') ?: ' aria-describedby="points-hint"' ?>>
-                            <span class="meta">nga <?= e(AssignmentForm::pointsText($maxPoints)) ?></span>
+                            <span class="meta">nga <?= e(Format::points($maxPoints)) ?></span>
                         </div>
                         <p class="field__hint" id="points-hint" data-grade-suggestion data-idle="Pikët sugjerojnë notën; nota është vendimi juaj." aria-live="polite"><?= $suggested !== null
                             ? 'Sipas pikëve: ' . e(GradeScale::label($suggested))
@@ -152,7 +151,7 @@ $suggested = $maxPoints !== null && ReviewForm::points($values['points'], $maxPo
                 <?php if ($grade !== null): ?>
                     <div><dt>Nota</dt><dd><span class="grade grade--<?= e($grade['grade']) ?>"><?= e($grade['grade']) ?></span> <?= e(Labels::grade((int) $grade['grade'])) ?></dd></div>
                     <?php if ($grade['points'] !== null && $maxPoints !== null): ?>
-                        <div><dt>Pikët</dt><dd><?= e(AssignmentForm::pointsText((string) $grade['points'])) ?> nga <?= e(AssignmentForm::pointsText($maxPoints)) ?></dd></div>
+                        <div><dt>Pikët</dt><dd><?= e(Format::points((string) $grade['points'])) ?> nga <?= e(Format::points($maxPoints)) ?></dd></div>
                     <?php endif; ?>
                 <?php endif; ?>
                 <div><dt>Afati</dt><dd><?= e(sq_date($due, 'deadline')) ?></dd></div>

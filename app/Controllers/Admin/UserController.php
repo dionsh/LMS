@@ -25,7 +25,7 @@ final class UserController extends AccountController
     public function index(): Response
     {
         $filters = $this->listFilters();
-        $role = (string) $this->request->query('roli', '');
+        $role = $this->request->param('roli');
         $roles = ['nxenes' => 'student', 'mesimdhenes' => 'teacher', 'administrator' => 'admin'];
         if (isset($roles[$role])) {
             $filters['role'] = $roles[$role];
@@ -39,7 +39,7 @@ final class UserController extends AccountController
             'paginator' => $paginator,
             'filters'   => $filters,
             'role'      => $role,
-            'query'     => array_filter(['q' => $filters['q'], 'roli' => $role, 'gjendja' => $this->request->query('gjendja')]),
+            'query'     => array_filter(['q' => $filters['q'], 'roli' => $role, 'gjendja' => $this->request->param('gjendja')]),
         ], 'users');
     }
 

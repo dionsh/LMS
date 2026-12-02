@@ -28,7 +28,7 @@ final class ScheduleSheetController extends AdminController
     /** GET /admin/orari/numrat?ndrrimi=1 */
     public function index(): Response
     {
-        $shift = (int) $this->request->query('ndrrimi', '1');
+        $shift = (int) $this->request->param('ndrrimi', '1');
 
         return $this->sheet(isset(Labels::SHIFTS[$shift]) ? $shift : 1);
     }

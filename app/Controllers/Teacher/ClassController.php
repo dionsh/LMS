@@ -8,6 +8,7 @@ use App\Controllers\PortalController;
 use App\Core\Auth;
 use App\Core\Response;
 use App\Models\AcademicYear;
+use App\Models\Assessment;
 use App\Models\Assignment;
 use App\Models\ClassSubject;
 use App\Models\ScheduleEntry;
@@ -17,7 +18,8 @@ use App\Support\Clock;
 
 /**
  * /mesimdhenesi/klasat — the subjects a teacher teaches in each class this
- * year, and one class-subject's page (its homework, lessons in the week and students).
+ * year, and one class-subject's page (its homework, assessments, lessons in
+ * the week and students, with the way to its grade book).
  */
 final class ClassController extends PortalController
 {
@@ -41,6 +43,7 @@ final class ClassController extends PortalController
         ClassSubjectPolicy::authorize(ClassSubjectPolicy::teaches($this->user(), $classSubject));
 
         $class = SchoolClass::find((int) $classSubject['class_id']);
+        $now = Clock::now();
 
         return $this->page('teacher/class', [
             'title'        => $classSubject['subject_name'],
@@ -49,7 +52,8 @@ final class ClassController extends PortalController
             'lessons'      => ScheduleEntry::forClassSubject($id),
             'students'     => SchoolClass::students((int) $class['id']),
             'assignments'  => Assignment::forClassSubject($id),
-            'now'          => Clock::now(),
+            'assessments'  => Assessment::forTeacher((int) Auth::id(), (int) $classSubject['academic_year_id'], $id, $now->format('Y-m-d')),
+            'now'          => $now,
         ], 'classes');
     }
 }

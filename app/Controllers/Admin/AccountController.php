@@ -78,10 +78,10 @@ abstract class AccountController extends AdminController
     /** Filters from the query string, only known values. */
     protected function listFilters(): array
     {
-        $status = (string) $this->request->query('gjendja', '');
+        $status = $this->request->param('gjendja');
 
         return [
-            'q'      => mb_substr(trim((string) $this->request->query('q', '')), 0, 100),
+            'q'      => mb_substr($this->request->param('q'), 0, 100),
             'status' => match ($status) { 'aktiv' => 'active', 'joaktiv' => 'inactive', default => null },
         ];
     }

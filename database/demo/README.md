@@ -52,7 +52,7 @@ Loads the 2026/2027 structure from `school-data.php`. It is safe to run again; n
 | `leart.krasniqi` | Leart Krasniqi | X-13 |
 | `albiona.rexhepi` | Albiona Rexhepi | X-13 |
 
-## Sample homework (`php database/demo/coursework.php`)
+## Sample homework, tests and marks (`php database/demo/coursework.php`)
 
 Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo students) a few assignments in several subjects, each set by that subject's teacher in the class: `prove.mesimdhenes` has Matematikë in all three.
 - Deadlines are counted from the day the script runs: one has already passed, the others are ahead, and one is still a draft (*Skicë*).
@@ -60,8 +60,10 @@ Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo stu
 - The class's students are notified about the assignments that are still open.
 - Some demo students have handed work in: Blend Hoxha and Diellza Morina (XII-1), Lorik Berisha, Erion Shala (XI-5) and Dea Hasani (X-13). Diellza's biology answers came in late. Ariana Gashi has handed in nothing, so every step can be tried with her account.
 - The teachers have answered some of it: Blend's *Ekuacionet kuadratike* got 17 of 20 points and a 4, both biology answers are marked (5 and 3), and Diellza's *Ekuacionet kuadratike* was sent back for revision with a comment.
+- Tests (T13): *Testi i kapitullit 2: funksionet* in XII-1 was held 8 days before the script ran, and its results are in (Ariana 15, Blend 18, Diellza 13 and Lorik 11 points of 20, each with the mark the points suggest). The half-year exam in XII-1 (in 9 days) and a test in XI-5 (in 2 days) are ahead. *Testi: bashkësitë* in X-13 was held 3 days before and waits for its results, so the results grid can be tried there.
+- Marks entered by hand in the grade book: oral answers of Ariana and Lorik and Diellza's work in class (XII-1), and Era's oral answer (XI-5). The students are notified about their marks. No term grades are set, so closing a term can be tried from the start.
 
-It is safe to run again (an assignment with the same title in the same class and subject is left alone). The tests never depend on it.
+It is safe to run again (an assignment, test or hand-entered mark with the same title in the same class and subject is left alone). The tests never depend on it.
 
 Rebuild everything from scratch (development only):
 

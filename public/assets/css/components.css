@@ -390,6 +390,9 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
     resize: vertical;
 }
 
+/* A line or two (a comment beside a mark) */
+.textarea--short { min-height: 4.5rem; }
+
 .select {
     padding-right: 2.75rem;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E727B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -401,6 +404,15 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-2); }
 
 /* Narrow inputs for short numbers (class section, teacher number, weekly hours) */
 .input--short { max-width: 8rem; }
+
+/* A mark chosen in a table row ("4 · Shumë mirë"): as wide as its words, row height */
+.select--grade {
+    width: auto;
+    min-width: 11rem;
+    min-height: 2.5rem;
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+}
 
 .input--hours {
     width: 4.5rem;
@@ -794,9 +806,17 @@ a.item__title:hover { color: var(--brand-strong); }
         text-align: right;
     }
 
+    /* A row header (<th scope="row">, e.g. the student or the subject) heads its block */
+    .table--stack tbody th {
+        display: block;
+        padding: 0 0 var(--space-2);
+        border: 0;
+    }
+
     .table--stack td::before {
         content: attr(data-label);
         color: var(--ink-3);
+        font-family: var(--font-sans);
         font-size: var(--text-xs);
         font-weight: 700;
         letter-spacing: .06em;
@@ -864,6 +884,27 @@ a.item__title:hover { color: var(--brand-strong); }
     width: 3rem;
     height: 3rem;
     font-size: 1.625rem;
+}
+
+/* Inside a line of text (a term grade beside its label, a homework row) */
+.grade--sm {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: .9375rem;
+    vertical-align: middle;
+}
+
+/* A mark that opens what it was given for (the grade book) */
+a.grade {
+    text-decoration: none;
+    transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+a.grade:hover { box-shadow: inset 0 0 0 2px currentColor; }
+
+a.grade:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
 }
 
 .grades {

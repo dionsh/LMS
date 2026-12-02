@@ -9,7 +9,6 @@
  * @var DateTimeImmutable $now
  */
 
-use App\Services\AssignmentForm;
 use App\Services\Assignments;
 use App\Support\AssignmentState;
 use App\Support\Format;
@@ -100,7 +99,7 @@ if (($tally['missed'] ?? 0) > 0) {
                 <div><dt>Gjendja</dt><dd><?= AssignmentState::badge($state, true) ?></dd></div>
                 <div><dt>Pas afatit</dt><dd><?= (int) $assignment['allow_late'] === 1 ? 'Pranohet, si “Me vonesë”' : 'Nuk pranohet' ?></dd></div>
                 <?php if ($assignment['max_points'] !== null): ?>
-                    <div><dt>Pikët</dt><dd><?= e(AssignmentForm::pointsText((string) $assignment['max_points'])) ?></dd></div>
+                    <div><dt>Pikët</dt><dd><?= e(Format::points((string) $assignment['max_points'])) ?></dd></div>
                 <?php endif; ?>
                 <?php if ($published): ?>
                     <div><dt>Publikuar</dt><dd><?= e(sq_date($assignment['published_at'], 'datetime')) ?></dd></div>

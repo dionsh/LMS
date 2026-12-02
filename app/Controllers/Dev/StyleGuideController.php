@@ -35,7 +35,7 @@ final class StyleGuideController extends Controller
     /** The portal shell with a sample student dashboard. ?roli=nxenes|mesimdhenes|admin switches the navigation. */
     public function portal(): Response
     {
-        $roleParam = (string) $this->request->query('roli', 'nxenes');
+        $roleParam = $this->request->param('roli', 'nxenes');
         $role = self::ROLES[$roleParam] ?? 'student';
 
         return $this->view('dev/portal-demo', [

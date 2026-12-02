@@ -102,10 +102,24 @@ final class Request
         return $this->trailingSlash;
     }
 
-    /** A value from the query string (?key=value). */
+    /**
+     * A value from the query string (?key=value) as given: a string, or an
+     * array for ?key[]=… — pages read filters with param() instead.
+     */
     public function query(string $key, mixed $default = null): mixed
     {
         return $this->query[$key] ?? $default;
+    }
+
+    /**
+     * A query-string value as a trimmed string: $default when it is missing
+     * or not a string (?lenda[]=1 is not a filter, and must not break the page).
+     */
+    public function param(string $key, string $default = ''): string
+    {
+        $value = $this->query[$key] ?? null;
+
+        return is_string($value) ? trim($value) : $default;
     }
 
     public function queryString(): string

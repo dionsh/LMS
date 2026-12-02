@@ -13,7 +13,10 @@ declare(strict_types=1);
  *   - the class's students are notified about the ones still open;
  *   - some demo students have handed work in (one of them late); Ariana
  *     Gashi has not, so every step can be tried with her account;
- *   - the teachers have marked some of it and returned one for revision.
+ *   - the teachers have marked some of it and returned one for revision;
+ *   - tests: one held with its results, one held and waiting for them, two
+ *     ahead; and a few marks entered by hand in the grade book (an oral
+ *     answer, work in class).
  *
  *   php database/demo/coursework.php
  *
@@ -24,17 +27,23 @@ declare(strict_types=1);
 
 use App\Core\Database;
 use App\Models\AcademicYear;
+use App\Models\Assessment;
 use App\Models\Assignment;
 use App\Models\AssignmentFile;
 use App\Models\ClassSubject;
+use App\Models\Grade;
 use App\Models\GradeType;
 use App\Models\Notification;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Models\Term;
 use App\Models\User;
+use App\Services\AssessmentResults;
+use App\Services\Assessments;
 use App\Services\Assignments;
 use App\Services\FileStorage;
+use App\Services\Marks;
 use App\Services\Reviews;
 use App\Support\Format;
 
@@ -234,3 +243,95 @@ foreach ($answers as [$title, $username, $mark, $points, $comment]) {
 }
 
 printf("U vlerësuan ose u kthyen %d dorëzime.\n", $reviewed);
+
+// ---------------------------------------------------------------------
+// Tests and marks in the grade book (T13). Assessments: [grade, section,
+// subject, title, description, days from today, type, points, results
+// (username => points)]. One was held and has its results, one was held and
+// waits for them, the others are ahead. The students are notified of their marks.
+// ---------------------------------------------------------------------
+$tests = [
+    [12, 1, 'Matematikë', 'Testi i kapitullit 2: funksionet', 'Funksioni linear dhe ai kuadratik: grafikët, zerot, monotonia.', -8, 'test', '20',
+     ['ariana.gashi' => '15', 'blend.hoxha' => '18', 'diellza.morina' => '13', 'lorik.berisha' => '11']],
+    [12, 1, 'Matematikë', 'Provimi i gjysmëvjetorit', 'E gjithë lënda e gjysmëvjetorit të parë. Sillni kalkulatorin.', 9, 'exam', '50', []],
+    [11, 5, 'Matematikë', 'Kontroll: progresionet', 'Progresionet aritmetike: termi i n-të dhe shuma e n termave të parë.', 2, 'test', null, []],
+    [10, 13, 'Matematikë', 'Testi: bashkësitë', 'Veprimet me bashkësi dhe diagramet e Venit.', -3, 'test', '25', []],
+];
+
+$gradeTypes = array_column(GradeType::all(), null, 'code');
+$classSubjectOf = static function (int $grade, int $section, string $subjectName) use ($classes): ?array {
+    foreach (isset($classes[$grade . '-' . $section]) ? ClassSubject::forClass($classes[$grade . '-' . $section]) : [] as $row) {
+        if ($row['subject_name'] === $subjectName && $row['teacher_id'] !== null) {
+            return $row;
+        }
+    }
+
+    return null;
+};
+
+$scheduled = 0;
+foreach ($tests as [$grade, $section, $subjectName, $title, $description, $days, $type, $points, $results]) {
+    $classSubject = $classSubjectOf($grade, $section, $subjectName);
+    if ($classSubject === null || Assessment::idIn((int) $classSubject['id'], $title) !== null) {
+        continue;
+    }
+
+    $date = $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->format('Y-m-d');
+    $teacherId = (int) $classSubject['teacher_id'];
+    $id = Assessments::create([
+        'class_subject_id' => (int) $classSubject['id'],
+        'term_id'          => (int) (Term::forDate((int) $year['id'], $date)['id'] ?? 0),
+        'grade_type_id'    => (int) $gradeTypes[$type]['id'],
+        'title'            => $title,
+        'description'      => $description,
+        'scheduled_on'     => $date,
+        'max_points'       => $points !== null ? number_format((float) $points, 2, '.', '') : null,
+    ], $teacherId);
+    $scheduled++;
+
+    if ($results !== []) {
+        $assessment = Assessment::find($id);
+        $byStudent = [];
+        foreach ($results as $username => $score) {
+            $student = User::findForLogin($username);
+            if ($student !== null) {
+                $byStudent[(int) $student['id']] = $score;
+            }
+        }
+        [$rows] = AssessmentResults::read($assessment, array_keys($byStudent), [], $byStudent);
+        AssessmentResults::save($assessment, $rows, $teacherId);
+    }
+}
+
+printf("U caktuan %d vlerësime.\n", $scheduled);
+
+// Marks entered by hand: [grade, section, subject, username, mark, type, for what, comment, days from today]
+$manual = [
+    [12, 1, 'Matematikë', 'ariana.gashi', 4, 'oral', 'Funksioni linear', null, -5],
+    [12, 1, 'Matematikë', 'lorik.berisha', 3, 'oral', 'Funksioni linear', 'Përgjigje e saktë, por pa i shpjeguar hapat.', -4],
+    [12, 1, 'Matematikë', 'diellza.morina', 5, 'classwork', 'Puna në grupe: grafikët', null, -2],
+    [11, 5, 'Matematikë', 'era.kelmendi', 5, 'oral', 'Progresionet aritmetike', null, -1],
+];
+
+$marked = 0;
+foreach ($manual as [$grade, $section, $subjectName, $username, $mark, $type, $title, $comment, $days]) {
+    $classSubject = $classSubjectOf($grade, $section, $subjectName);
+    $student = User::findForLogin($username);
+    if ($classSubject === null || $student === null || Grade::manualIdIn((int) $classSubject['id'], (int) $student['id'], $title) !== null) {
+        continue;
+    }
+
+    $date = $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->format('Y-m-d');
+    Marks::addManual($classSubject, [
+        'student_id'    => (int) $student['id'],
+        'term_id'       => (int) (Term::forDate((int) $year['id'], $date)['id'] ?? 0),
+        'grade_type_id' => (int) $gradeTypes[$type]['id'],
+        'grade'         => $mark,
+        'title'         => $title,
+        'comment'       => $comment,
+        'graded_on'     => $date,
+    ], $gradeTypes[$type]['name'], (int) $classSubject['teacher_id']);
+    $marked++;
+}
+
+printf("U shtuan %d nota në ditar.\n", $marked);
