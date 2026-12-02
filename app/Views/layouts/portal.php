@@ -84,7 +84,8 @@ $context = $context ?? Format::ucfirst(Format::date(new DateTimeImmutable(), 'lo
                 <p class="topbar__context"><?= e($context) ?></p>
 
                 <div class="topbar__actions">
-                    <a class="icon-btn" href="<?= e(url('/lajmerimet')) ?>" aria-label="Lajmërimet<?= $unread > 0 ? ' (' . e($unread) . ' të palexuara)' : '' ?>">
+                    <a class="icon-btn" href="<?= e(url('/lajmerimet')) ?>"<?= $active === 'notifications' ? ' aria-current="page"' : '' ?>
+                       aria-label="Lajmërimet<?= $unread === 1 ? ' (1 i palexuar)' : ($unread > 1 ? ' (' . e($unread) . ' të palexuara)' : '') ?>">
                         <?= icon('bell') ?>
                         <?php if ($unread > 0): ?>
                             <span class="count-badge" aria-hidden="true"><?= e($unread > 9 ? '9+' : $unread) ?></span>

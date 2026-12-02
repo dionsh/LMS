@@ -95,6 +95,23 @@ final class Labels
     /** School days shown in timetables (ISO numbers). */
     public const SCHOOL_DAYS = [1, 2, 3, 4, 5];
 
+    /** Notifications by type: what they are about, and their icon. */
+    public const NOTIFICATIONS = [
+        'assignment.published' => ['Detyrë e re', 'clipboard'],
+        'submission.reviewed'  => ['Detyrë e vlerësuar', 'check-circle'],
+        'submission.returned'  => ['Kthyer për përmirësim', 'pencil'],
+        'grade.created'        => ['Notat', 'chart'],
+        'schedule.changed'     => ['Orari', 'calendar'],
+    ];
+
+    /** Who an announcement is for, as its badge says it ("Për klasën XII-1" is made by audience()). */
+    public const AUDIENCES = [
+        'everyone' => 'Për të gjithë',
+        'students' => 'Për nxënësit',
+        'teachers' => 'Për mësimdhënësit',
+        'class'    => 'Për një klasë',
+    ];
+
     /** Error pages: status => [heading, explanation]. */
     public const HTTP_ERRORS = [
         403 => ['Nuk keni qasje', 'Kjo faqe nuk është e hapur për llogarinë tuaj. Nëse mendoni se është gabim, kontaktoni administratën e shkollës.'],
@@ -106,6 +123,22 @@ final class Labels
         500 => ['Diçka shkoi keq', 'Ndodhi një gabim i papritur. Ju lutemi provoni përsëri më vonë.'],
         503 => ['Platforma është përkohësisht jashtë funksionit', 'Po punojmë për ta rikthyer sa më shpejt. Ju lutemi provoni përsëri më vonë.'],
     ];
+
+    /** @return array{0: string, 1: string} [label, icon] of a notification type; unknown ones get the bell */
+    public static function notification(string $type): array
+    {
+        return self::NOTIFICATIONS[$type] ?? ['Lajmërim', 'bell'];
+    }
+
+    /** "Për të gjithë" · "Për nxënësit" · "Për mësimdhënësit" · "Për klasën XII-1" */
+    public static function audience(string $audience, ?int $gradeLevel = null, ?int $section = null): string
+    {
+        if ($audience === 'class' && $gradeLevel !== null && $section !== null) {
+            return 'Për klasën ' . Format::classLabel($gradeLevel, $section);
+        }
+
+        return self::AUDIENCES[$audience] ?? '';
+    }
 
     /** @return array{0: string, 1: string} */
     public static function httpError(int $status): array

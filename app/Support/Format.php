@@ -49,6 +49,30 @@ final class Format
         };
     }
 
+    /**
+     * When something happened, as a list of recent things says it:
+     * "Sot, 08:50" · "Dje, 14:10" · "2 dhjetor, 10:00" · "2 dhjetor 2025, 10:00".
+     */
+    public static function moment(DateTimeInterface|string|null $value, ?DateTimeInterface $now = null): string
+    {
+        $date = self::toDate($value);
+
+        if ($date === null) {
+            return '';
+        }
+
+        $now ??= new DateTimeImmutable();
+        $day = $date->format('Y-m-d');
+        $time = $date->format('H:i');
+
+        return match (true) {
+            $day === $now->format('Y-m-d')                                     => 'Sot, ' . $time,
+            $day === (new DateTimeImmutable($now->format('Y-m-d')))->modify('-1 day')->format('Y-m-d') => 'Dje, ' . $time,
+            $date->format('Y') === $now->format('Y')                           => self::date($date, 'day_month') . ', ' . $time,
+            default                                                            => self::date($date, 'datetime'),
+        };
+    }
+
     /** 4.25 → "4,25"; 1234 → "1 234" (non-breaking space). */
     public static function number(float|int $value, int $decimals = 0): string
     {

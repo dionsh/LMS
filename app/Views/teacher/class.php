@@ -38,6 +38,7 @@ $today = $now->format('Y-m-d');
     </div>
     <div class="detail-actions">
         <a class="btn btn--secondary" href="<?= e(url('/mesimdhenesi/klasat/' . $csId . '/ditari')) ?>"><?= icon('chart') ?>Ditari i notave</a>
+        <a class="btn btn--secondary" href="<?= e(url('/mesimdhenesi/njoftimet/krijo', ['klasa' => $class['id']])) ?>"><?= icon('megaphone') ?>Njoftim për klasën</a>
         <a class="btn btn--primary" href="<?= e($newAssignment) ?>"><?= icon('plus') ?>Detyrë e re</a>
     </div>
 </header>

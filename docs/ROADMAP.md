@@ -278,11 +278,21 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - corrections (`/admin/notat`, marks and term grades): filters, pages, the reason and the history (`Services/Marks`, `activity_log`)
     - notifications `grade.created` for a new, changed or corrected mark (the bell that shows them comes in T14)
     - sample tests and marks in `database/demo/coursework.php`; `Request::param()` reads query strings safely (an array where text is expected counts as empty)
-- 🔜 **T14 · Announcements & notifications**
+- ✅ **T14 · Announcements & notifications** — **done 2 Dec 2026**: `tests/announcements_test.sh` passes 265/265, running **W7 (announcements) end to end** with the bell.
+  - Verified:
+    - the bell counts the unread on every portal page ("1 i palexuar", "9+" above nine); *Lajmërimet* lists them newest first ("Sot, 08:50", "Dje, 14:10"), 20 a page, their text escaped. Opening one marks it as read and leads to its page; an address on another site, `//…` or none leads to the list instead. Someone else's is a 404; GET and a missing token change nothing. Marking all as read touches only the user's own, and says so ("Nuk kishit…" the second time);
+    - the administrator's form refuses a missing title or text, an audience that does not exist, a class missing or unknown, a last day that has passed or does not exist (31.02.), a title over 200 or a text over 5 000 characters and a list where text belongs, saving nothing. Saved: for everyone (a class sent along is dropped), the students, the teachers or XII-1, the last day written as 15.12.2026 too and shown to its end (23:59:59), each logged with for whom it is. The list finds them by audience, class, word and state; odd addresses never fail;
+    - a XII-1 student reads those for everyone, the students and XII-1, not the teachers' or another class's; a XI-5 student not XII-1's; the teacher of XII-1 those for everyone, the teachers and XII-1, not the students'. Pinned first (an older one pinned moves above the newer), then the newest; paragraphs and links shown, `<script>` only as text;
+    - on its last evening it shows, the morning after it does not (checked with `?tani=`); the administrator finds it among the expired, and it keeps its day when only its text changes, but another day already gone is refused. Nothing published later than "now" shows;
+    - saving unchanged logs nothing; a change keeps the moment it was published; a class for the teachers' one and back (the class dropped); a wrong change saves nothing; deleting is logged and the readers no longer see it. GET on deleting is 405, a missing token 403;
+    - a teacher writes only to a class they teach (sent "for everyone", it still goes to the class; another class or none is refused), from the class page with the class chosen; students of that class see it signed with the teacher's name, other classes do not. They change it (pinned, a last day), see it marked expired in their own list, and keep a class they no longer teach; another teacher's and the administrator's are 404. The administrator changes a teacher's (logged as the administrator's, still the teacher's); the teacher deletes their own;
+    - students and the administrator get 403 on the teacher's pages, teachers and students on the administrator's; signed out → sign in; odd addresses never fail; every notification is put back exactly.
   - Deliverables:
-    - announcement CRUD (admin: any audience; teacher: own classes), pinning, expiry
-    - bell with unread count, mark as read
-- ⬜ **T15 · Dashboards**
+    - *Lajmërimet* (`/lajmerimet`): the bell's list with pages; open one (POST, marked as read, internal paths only); mark all as read (`NotificationController`, `NotificationPolicy`); the bell's count in the top bar on every portal page
+    - *Njoftimet* for the student (`/nxenesi/njoftimet`) and the teacher (`/mesimdhenesi/njoftimet`: "Për ju" and "Të shkruara nga ju"), a card per announcement (`partials/announcement-item`) with for whom, when, the text and who wrote it
+    - writing, changing and deleting: the administrator for anyone (`/admin/njoftimet`, with filters and pages), a teacher for the classes they teach or lead (`/mesimdhenesi/njoftimet/krijo`, also from a class page); one shared form (`Services/AnnouncementForm`), pinning (*I fiksuar*), the last day (*Shfaqet deri më*), the activity log (`Services/Announcements`, `AnnouncementPolicy`)
+    - sample announcements in `database/demo/announcements.php`; a `pin` icon; a field shown only for one choice of a radio group (`data-shown-for`, works without JavaScript too)
+- 🔜 **T15 · Dashboards**
   - Deliverable: student, teacher and admin dashboards as specified in §11.7, fed by real data, with designed empty states.
 
 ## Phase 4 — Public website

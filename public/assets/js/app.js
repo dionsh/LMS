@@ -466,12 +466,42 @@
         if (invalid && !document.querySelector('[autofocus]')) invalid.focus();
     }
 
+    /* ------------------------------------------------------------------
+     * A field needed for one choice only:
+     *   <div class="field" data-shown-for="audience" data-shown-value="class">
+     * is shown while the radio named "audience" with the value "class" is
+     * checked. Without JavaScript it simply stays visible (the server
+     * ignores it for the other choices).
+     * ------------------------------------------------------------------ */
+    function initShownFor() {
+        document.querySelectorAll('[data-shown-for]').forEach(function (field) {
+            const form = field.closest('form');
+            if (!form) return;
+
+            const name = field.getAttribute('data-shown-for');
+            const value = field.getAttribute('data-shown-value');
+            const radios = Array.prototype.filter.call(form.elements, function (element) {
+                return element.type === 'radio' && element.name === name;
+            });
+            if (radios.length === 0) return;
+
+            function update() {
+                const checked = radios.filter(function (radio) { return radio.checked; })[0];
+                field.hidden = !checked || checked.value !== value;
+            }
+
+            radios.forEach(function (radio) { radio.addEventListener('change', update); });
+            update();
+        });
+    }
+
     initToggles();
     initPrint();
     initSheetGrids();
     initFilePickers();
     initGradeSuggestions();
     initResultGrids();
+    initShownFor();
     initFocusFirstError();
     initDropdowns();
     initTabs();

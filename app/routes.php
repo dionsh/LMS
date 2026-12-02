@@ -13,7 +13,9 @@ declare(strict_types=1);
  * - All POST routes are CSRF-protected automatically by the router.
  */
 
+use App\Controllers\Account\NotificationController;
 use App\Controllers\Account\ProfileController;
+use App\Controllers\Admin\AnnouncementController as AdminAnnouncements;
 use App\Controllers\Admin\BellScheduleController as AdminBells;
 use App\Controllers\Admin\ClassController as AdminClasses;
 use App\Controllers\Admin\DashboardController as AdminDashboard;
@@ -35,12 +37,14 @@ use App\Controllers\Dev\StyleGuideController;
 use App\Controllers\Dev\SystemController;
 use App\Controllers\FileController;
 use App\Controllers\Site\HomeController;
+use App\Controllers\Student\AnnouncementController as StudentAnnouncements;
 use App\Controllers\Student\AssessmentController as StudentAssessments;
 use App\Controllers\Student\AssignmentController as StudentAssignments;
 use App\Controllers\Student\DashboardController as StudentDashboard;
 use App\Controllers\Student\GradeController as StudentGrades;
 use App\Controllers\Student\ScheduleController as StudentSchedule;
 use App\Controllers\Student\SubjectController as StudentSubjects;
+use App\Controllers\Teacher\AnnouncementController as TeacherAnnouncements;
 use App\Controllers\Teacher\AssessmentController as TeacherAssessments;
 use App\Controllers\Teacher\AssignmentController as TeacherAssignments;
 use App\Controllers\Teacher\ClassController as TeacherClasses;
@@ -84,6 +88,11 @@ $router->group(['middleware' => ['auth', 'password.changed']], function (Router 
 
     // Private files (homework materials …), streamed after the same policy check as their page
     $r->get('/skedari/{type:[a-z]+}/{id:\d+}', [FileController::class, 'download'], 'file');
+
+    // Notifications (the bell): the list; opening one marks it as read; all as read
+    $r->get('/lajmerimet', [NotificationController::class, 'index'], 'notifications');
+    $r->post('/lajmerimet/lexuar', [NotificationController::class, 'readAll'], 'notifications.read');
+    $r->post('/lajmerimet/{id:\d+}', [NotificationController::class, 'open'], 'notifications.open');
 });
 
 // ---------------------------------------------------------------------
@@ -100,6 +109,7 @@ $router->group(['prefix' => '/nxenesi', 'middleware' => ['auth', 'password.chang
     $r->post('/detyrat/{id:\d+}/dorezo', [StudentAssignments::class, 'submit'], 'student.assignments.submit');
     $r->get('/vleresimet', [StudentAssessments::class, 'index'], 'student.assessments');
     $r->get('/notat', [StudentGrades::class, 'index'], 'student.grades');
+    $r->get('/njoftimet', [StudentAnnouncements::class, 'index'], 'student.announcements');
 });
 
 $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.changed', 'role:teacher']], function (Router $r): void {
@@ -143,6 +153,14 @@ $router->group(['prefix' => '/mesimdhenesi', 'middleware' => ['auth', 'password.
     $r->get('/notat/{id:\d+}', [TeacherMarks::class, 'edit'], 'teacher.marks.edit');
     $r->post('/notat/{id:\d+}', [TeacherMarks::class, 'update'], 'teacher.marks.update');
     $r->post('/notat/{id:\d+}/fshij', [TeacherMarks::class, 'destroy'], 'teacher.marks.destroy');
+
+    // Announcements: what is for them, and their own for the classes they teach or lead
+    $r->get('/njoftimet', [TeacherAnnouncements::class, 'index'], 'teacher.announcements');
+    $r->get('/njoftimet/krijo', [TeacherAnnouncements::class, 'create'], 'teacher.announcements.create');
+    $r->post('/njoftimet/krijo', [TeacherAnnouncements::class, 'store'], 'teacher.announcements.store');
+    $r->get('/njoftimet/{id:\d+}/ndrysho', [TeacherAnnouncements::class, 'edit'], 'teacher.announcements.edit');
+    $r->post('/njoftimet/{id:\d+}/ndrysho', [TeacherAnnouncements::class, 'update'], 'teacher.announcements.update');
+    $r->post('/njoftimet/{id:\d+}/fshij', [TeacherAnnouncements::class, 'destroy'], 'teacher.announcements.destroy');
 });
 
 $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed', 'role:admin']], function (Router $r): void {
@@ -235,6 +253,14 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed
     $r->post('/notat/{id:\d+}', [AdminMarks::class, 'correct'], 'admin.marks.correct');
     $r->get('/notat/gjysmevjetori/{id:\d+}', [AdminMarks::class, 'editTermGrade'], 'admin.marks.term');
     $r->post('/notat/gjysmevjetori/{id:\d+}', [AdminMarks::class, 'correctTermGrade'], 'admin.marks.term.correct');
+
+    // Announcements for everyone, the students, the teachers or one class; any of them changed or deleted
+    $r->get('/njoftimet', [AdminAnnouncements::class, 'index'], 'admin.announcements');
+    $r->get('/njoftimet/shto', [AdminAnnouncements::class, 'create'], 'admin.announcements.create');
+    $r->post('/njoftimet/shto', [AdminAnnouncements::class, 'store'], 'admin.announcements.store');
+    $r->get('/njoftimet/{id:\d+}/ndrysho', [AdminAnnouncements::class, 'edit'], 'admin.announcements.edit');
+    $r->post('/njoftimet/{id:\d+}/ndrysho', [AdminAnnouncements::class, 'update'], 'admin.announcements.update');
+    $r->post('/njoftimet/{id:\d+}/fshij', [AdminAnnouncements::class, 'destroy'], 'admin.announcements.destroy');
 
     // Printable login slips (this admin's session only)
     $r->get('/fletet-e-hyrjes/{batch:[a-f0-9]+}', [AdminSlips::class, 'show'], 'admin.slips');

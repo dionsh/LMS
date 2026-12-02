@@ -65,6 +65,14 @@ Run after `school.php`. It gives XII-1, XI-5 and X-13 (the classes with demo stu
 
 It is safe to run again (an assignment, test or hand-entered mark with the same title in the same class and subject is left alone). The tests never depend on it.
 
+## Sample announcements (`php database/demo/announcements.php`)
+
+Run after `test-accounts.php` and `school.php`. Times are counted from the day the script runs.
+- From the administration (`prove.admin`, shown to readers as *Administrata e shkollës*): a pinned welcome for everyone, *Mbledhja me prindër* for the students (shown for 9 more days), *Mbledhja e këshillit të mësimdhënësve* for the teachers, and *Regjistrimi për garat e matematikës* for the students, whose last day has passed: only the administrator's list shows it (*Të skaduara*).
+- From `prove.mesimdhenes`: one for XII-1 and one for XI-5 that shows for 4 more days. So the demo students of XII-1 and XI-5 each see their class's, X-13's students see none for their class, and the teacher can try changing their own.
+
+It is safe to run again (an announcement its author already has, with the same title, is left alone). The tests never depend on it.
+
 Rebuild everything from scratch (development only):
 
 ```
@@ -73,6 +81,7 @@ C:\xampp_ick\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 kuvendi
 C:\xampp_ick\php\php.exe database/demo/test-accounts.php
 C:\xampp_ick\php\php.exe database/demo/school.php
 C:\xampp_ick\php\php.exe database/demo/coursework.php
+C:\xampp_ick\php\php.exe database/demo/announcements.php
 ```
 
 The school's real first administrator is created with `php database/create-admin.php` instead. That script generates a username and a one-time temporary password.

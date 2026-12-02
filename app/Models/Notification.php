@@ -113,4 +113,44 @@ final class Notification extends Model
             [$userId, $type]
         );
     }
+
+    /** How many notifications the user has not read (the number on the bell). */
+    public static function unreadCount(int $userId): int
+    {
+        return (int) self::fetchValue('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [$userId]);
+    }
+
+    /** A page of the user's notifications, the newest (or the latest brought up to date) first. */
+    public static function forUser(int $userId, int $limit, int $offset): array
+    {
+        return self::fetchAll(
+            'SELECT id, type, title, body, url, read_at, created_at FROM notifications
+              WHERE user_id = :user
+              ORDER BY created_at DESC, id DESC
+              LIMIT :limit OFFSET :offset',
+            ['user' => $userId, 'limit' => $limit, 'offset' => $offset]
+        );
+    }
+
+    public static function countForUser(int $userId): int
+    {
+        return (int) self::fetchValue('SELECT COUNT(*) FROM notifications WHERE user_id = ?', [$userId]);
+    }
+
+    public static function find(int $id): ?array
+    {
+        return self::fetchOne('SELECT id, user_id, type, title, body, url, read_at, created_at FROM notifications WHERE id = ?', [$id]);
+    }
+
+    /** Mark one as read (once: the first time it was opened is kept). */
+    public static function markRead(int $id): void
+    {
+        self::execute('UPDATE notifications SET read_at = NOW() WHERE id = ? AND read_at IS NULL', [$id]);
+    }
+
+    /** Mark all of a user's notifications as read; returns how many were unread. */
+    public static function markAllRead(int $userId): int
+    {
+        return self::execute('UPDATE notifications SET read_at = NOW() WHERE user_id = ? AND read_at IS NULL', [$userId]);
+    }
 }

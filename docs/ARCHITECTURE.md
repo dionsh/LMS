@@ -158,7 +158,7 @@ The user is re-loaded from the database on every request. Deactivating an accoun
 | Create assessments (tests, exams…) & enter results | — | own class-subjects | corrects the marks |
 | Enter manual marks, set term grades | — | own class-subjects | corrects any, with a reason (logged) |
 | View grades & averages | own | own class-subjects | all |
-| Announcements | read (for their audience) | create for classes they teach | create for anyone |
+| Announcements | read (for their audience) | read (for their audience); write to classes they teach or lead, change or delete their own | write for anyone; change or delete any (logged) |
 | Public posts / news | read (public site) | read | ✅ create / edit / delete |
 | Manage users, roles, status, passwords | — | — | ✅ |
 | Manage years, terms, subjects, rooms, classes, enrollments | — | — | ✅ |
@@ -486,6 +486,12 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 
 **Announcements** (*Njoftime*) are posts inside the portal, targeted by audience (everyone, students, teachers or a single class).
 
+- **Who writes.** The administrator, for anyone: everyone, the students, the teachers or one class of the year (`/admin/njoftimet`), and changes or deletes any of them, the teachers’ too. A teacher writes to one class they teach or lead (from the class page too) and changes or deletes only their own; anyone else’s is a 404. A teacher’s announcement for a class they no longer teach keeps that class when it is changed.
+- **Who reads.** A student: those for everyone, for the students and for their class this year. A teacher: those for everyone, for the teachers and for the classes they teach or lead (“Për ju”), and their own in every state (“Të shkruara nga ju”). The administrator’s list holds all of them, the expired ones too (*Të skaduara*).
+- **When.** It is published the moment it is saved and keeps that moment when it is changed. *Shfaqet deri më* (optional) is its last day: it shows to the end of that day, then only in the administrator’s and the author’s lists, marked *Ka skaduar*; without a day it shows until it is deleted. A day that has passed is refused, except the one it already has. Pinned ones (*I fiksuar*) come first, then the newest.
+- **Text.** Plain text, shown through `PlainText` (paragraphs, line breaks, links); markup is shown as text, never run.
+- **Log.** Every new one, change and deletion is in the activity log with for whom it is; saving one unchanged logs nothing. Announcements do not ring the bell: they are on *Njoftimet* and on the dashboards (T15).
+
 **Notifications** (*Lajmërime*, the bell) are personal. They are created for these events:
 
 | Event | Who is notified |
@@ -495,7 +501,7 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 | New, changed or corrected mark: a test's result, a mark entered by hand, an administrator's correction (`grade.created`, T13). One unread notification per subject, kept up to date; it goes when its mark is taken back before it is read | the student |
 | Timetable changed (by the admin) | students of that class |
 
-Unread counts appear in the top bar. Contact-form messages show as a count on the admin dashboard rather than as notifications.
+Unread counts appear in the top bar (the bell, “9+” above nine). *Lajmërimet* (`/lajmerimet`) lists them newest first, 20 a page. Opening one is a POST: it is marked as read and leads to its page — only a path inside the application; another site, `//…` or none leads back to the list. All can be marked as read at once. Someone else’s notification is a 404. Contact-form messages show as a count on the admin dashboard rather than as notifications.
 
 ### 9.6 Public website pages
 
@@ -531,7 +537,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | GET/POST | `/ndrysho-fjalekalimin` | forced password change |
 | GET | `/paneli` | redirects to the role's dashboard |
 | GET/POST | `/profili` | profile, avatar, password |
-| GET/POST | `/lajmerimet` | notifications, mark as read |
+| GET | `/lajmerimet` (`?faqja=`; + POST `/{id}`, `/lexuar`) | Lajmërimet (the bell): newest first; opening one marks it as read and leads to its page (internal paths only); all as read |
 | GET | `/skedari/{lloji}/{id}` | authorised file download: `detyre` (an assignment's material), `dorezim` (a file a student handed in) |
 
 **Student — `/nxenesi`**
@@ -544,7 +550,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/nxenesi/detyrat` · `/nxenesi/detyrat/{id}` (`?ndrysho=1`; + POST `/dorezo`) | Detyrat · detail & hand in (change it until the deadline; again after it is returned) |
 | `/nxenesi/vleresimet` | Vlerësimet: tests, exams … coming and held, with the student's mark |
 | `/nxenesi/notat` (`?gjysmevjetori=1\|2`) | Notat: marks per subject, averages, term grades, the overall average |
-| `/nxenesi/njoftimet` | Njoftimet |
+| `/nxenesi/njoftimet` (`?faqja=`) | Njoftimet: for everyone, the students and the student’s class, while they show; pinned first |
 
 **Teacher — `/mesimdhenesi`**
 
@@ -559,7 +565,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/mesimdhenesi/detyrat` (`?gjendja=aktive\|skicat\|te-kaluara&lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | assignments: list, new, its page with the class's table of submissions, edit; publish, back to draft, delete |
 | `/mesimdhenesi/dorezimet/{id}` (+ POST `/vlereso`) | what one student handed in (previous / next student), and the review: a mark with a comment, or back for revision |
 | `/mesimdhenesi/vleresimet` (`?lenda=`) · `/krijo` (`?lenda=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/rezultatet`, `/{id}/fshij`) | Vlerësimet: list, new, the results grid, edit; delete while it has no results |
-| `/mesimdhenesi/njoftimet` | class announcements |
+| `/mesimdhenesi/njoftimet` (`?lista=tuajat`) · `/krijo` (`?klasa=`) · `/{id}/ndrysho` (+ POST `/{id}/fshij`) | Njoftimet: “Për ju” (everyone, the teachers, the classes they teach or lead) and their own; a new one for one of their classes; change or delete their own |
 
 **Admin — `/admin`**
 
@@ -587,7 +593,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/admin/notat` (`?lista=gjysmevjetori&q=&klasa=&lenda=&gjysmevjetori=`) · `/admin/notat/{id}` · `/admin/notat/gjysmevjetori/{id}` | marks and term grades of the year; correcting one, with a reason and its history |
 | `/admin/detyrat` | oversight of assignments |
 | `/admin/lajmet` · `/admin/kategorite` | posts · categories |
-| `/admin/njoftimet` · `/admin/mesazhet` | announcements · contact inbox |
+| `/admin/njoftimet` (`?q=&per=&klasa=&gjendja=aktive\|skaduara`) · `/shto` · `/{id}/ndrysho` (+ POST `/{id}/fshij`) | every announcement, the teachers’ too: find, write (everyone, the students, the teachers or one class), change or delete any |
+| `/admin/mesazhet` | contact inbox |
 | `/admin/faqja` · `/admin/cilesimet` | school info, FAQ, links · platform settings & grade weights |
 | `/admin/aktiviteti` | activity log |
 
@@ -757,6 +764,7 @@ Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni de
 | Results (of an assessment) · Points | Rezultatet · Pikët | Correct (a mark) · Reason | Korrigjo · Arsyeja |
 | Teacher's feedback | Komenti i mësimdhënësit | Returned for revision | Kthyer për përmirësim |
 | Announcements | **Njoftimet** | Notifications (bell) | **Lajmërimet** |
+| Pinned (announcement) | I fiksuar (*Fiksoje në krye të njoftimeve*) | Shown until · Expired | Shfaqet deri më · Ka skaduar |
 | Achievements | Arritjet | Programmes | Programet |
 | Save · Cancel · Edit · Delete | Ruaj · Anulo · Ndrysho · Fshij | Upload · Download | Ngarko · Shkarko |
 | Active · Inactive | Aktiv · Joaktiv | Search | Kërko |
