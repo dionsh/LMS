@@ -28,6 +28,28 @@ final class PlainText
         return $html;
     }
 
+    /**
+     * The beginning of a text on one line, for a short list (the dashboard's
+     * announcements): whitespace collapsed, cut at a word, "…" when shortened.
+     * Plain text — escape it with e() like any other.
+     */
+    public static function excerpt(?string $text, int $max = 140): string
+    {
+        $line = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
+
+        if (mb_strlen($line) <= $max) {
+            return $line;
+        }
+
+        $cut = mb_substr($line, 0, $max);
+        $space = mb_strrpos($cut, ' ');
+        if ($space !== false && $space > (int) ($max * 0.6)) {
+            $cut = mb_substr($cut, 0, $space);
+        }
+
+        return preg_replace('/[\s,.;:–-]+$/u', '', $cut) . '…';
+    }
+
     /** Escapes the text and turns http(s) addresses into links that open in a new tab. */
     private static function linkify(string $raw): string
     {

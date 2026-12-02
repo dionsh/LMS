@@ -64,6 +64,26 @@ final class Grade extends Model
         );
     }
 
+    /**
+     * A student's latest marks this school year, in every subject: the most
+     * recently given or changed first (as the notifications announced them),
+     * each with its subject and class.
+     */
+    public static function recentForStudent(int $studentId, int $academicYearId, int $limit): array
+    {
+        return self::fetchAll(
+            'SELECT ' . self::MARK_COLUMNS . ', s.name AS subject_name, cs.class_id
+               FROM grades g ' . self::MARK_JOINS . '
+               JOIN class_subjects cs ON cs.id = g.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+               JOIN subjects s ON s.id = cs.subject_id
+              WHERE g.student_id = :student AND c.academic_year_id = :year
+              ORDER BY COALESCE(g.updated_at, g.created_at) DESC, g.id DESC
+              LIMIT :limit',
+            ['student' => $studentId, 'year' => $academicYearId, 'limit' => $limit]
+        );
+    }
+
     /** Does the student have any mark in the class-subject (e.g. one who has since left the class)? */
     public static function studentHasAny(int $studentId, int $classSubjectId): bool
     {

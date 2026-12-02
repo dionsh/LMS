@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Database;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
+use App\Support\Format;
 use App\Support\Labels;
 use DateTimeInterface;
 use LogicException;
@@ -76,6 +77,20 @@ final class Announcements
             $announcement['grade_level'] !== null ? (int) $announcement['grade_level'] : null,
             $announcement['section'] !== null ? (int) $announcement['section'] : null,
         ));
+    }
+
+    /**
+     * Who signs it for its readers: a teacher by name ("Prof. Enver Bajrami"),
+     * the administrators as "Administrata e shkollës"; null when the author's
+     * account is gone.
+     */
+    public static function author(array $announcement): ?string
+    {
+        return match ($announcement['author_role']) {
+            'teacher' => Format::personName($announcement['author_title'], (string) $announcement['author_first_name'], (string) $announcement['author_last_name']),
+            'admin'   => 'Administrata e shkollës',
+            default   => null,
+        };
     }
 
     /** Whether it has expired by $now (Y-m-d H:i:s): its last day is over. */

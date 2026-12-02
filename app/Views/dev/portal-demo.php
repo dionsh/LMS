@@ -1,7 +1,8 @@
 <?php
 /**
- * SAMPLE student dashboard inside the real portal layout (development only).
- * The real dashboards are built on live data in T15.
+ * SAMPLE student dashboard inside the real portal layout (development only),
+ * drawn in T03 before the real ones; those (student/, teacher/ and
+ * admin/dashboard.php) run on live data since T15. Kept as a style reference.
  *
  * @var array $user @var string $roleParam @var array $periods @var array $week
  * @var array $homework @var array $grades @var array $announcements

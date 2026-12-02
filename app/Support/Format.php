@@ -19,6 +19,7 @@ final class Format
      *   'long'      e premte, 2 tetor 2026
      *   'datetime'  2 tetor 2026, 08:50
      *   'deadline'  e premte, 2 tetor, 23:59
+     *   'day'       e premte, 2 tetor
      *   'day_month' 2 tetor
      *   'short'     02.10.2026
      *   'time'      08:50
@@ -41,6 +42,7 @@ final class Format
             'long'      => "{$weekday}, {$day} {$month} {$year}",
             'datetime'  => "{$day} {$month} {$year}, " . $date->format('H:i'),
             'deadline'  => "{$weekday}, {$day} {$month}, " . $date->format('H:i'),
+            'day'       => "{$weekday}, {$day} {$month}",
             'day_month' => "{$day} {$month}",
             'short'     => $date->format('d.m.Y'),
             'time'      => $date->format('H:i'),

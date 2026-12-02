@@ -32,6 +32,14 @@ final class TeacherProfile extends Model
         );
     }
 
+    /** The teacher's title ("Prof."), or null when they have none. */
+    public static function title(int $userId): ?string
+    {
+        $title = self::fetchValue('SELECT title FROM teacher_profiles WHERE user_id = ?', [$userId]);
+
+        return is_string($title) && trim($title) !== '' ? trim($title) : null;
+    }
+
     /** The teacher (user id) with this number on the printed timetable, or null. */
     public static function teacherByNumber(int $number): ?int
     {

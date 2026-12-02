@@ -361,6 +361,8 @@
     .filters__actions {
         grid-column: auto;
     }
+
+    .filters--three { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; }
 }
 
 .filters__actions {
@@ -585,6 +587,41 @@
     color: var(--success);
 }
 
+/* The steps, folded away once every one is done */
+.setup-details { margin-top: var(--space-3); }
+
+.setup-details > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    color: var(--brand-strong);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.setup-details > summary::-webkit-details-marker { display: none; }
+
+.setup-details > summary::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    margin-top: -.2rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.setup-details[open] > summary::after {
+    margin-top: .2rem;
+    transform: rotate(-135deg);
+}
+
+.setup-details .setup-list { margin-top: var(--space-2); }
+
 /* Coursework: assignments and their pages */
 
 /* Filter tabs and a filter form above a list, side by side when there is room */
@@ -762,6 +799,267 @@
 
 /* "Nothing left today" instead of the now/next card */
 .now-note .meta { margin-top: var(--space-2); }
+
+/* Several modules stacked in one column of the dashboard grid */
+.dashboard__stack {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+}
+
+/* How many a module holds, beside its title ("Detyrat në pritje 3") */
+.card__count {
+    display: inline-block;
+    min-width: 1.625rem;
+    margin-left: var(--space-1);
+    padding: .1rem .5rem;
+    border-radius: var(--radius-pill);
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    line-height: 1.5;
+    text-align: center;
+    vertical-align: .3em;
+}
+
+/* A module with nothing to show says so in a sentence, never a blank box */
+.module-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+.module-empty__icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--brand-tint);
+    color: var(--brand-deep);
+}
+
+.module-empty__title {
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.module-empty__text {
+    margin-top: .15rem;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.module-empty__action { margin-top: var(--space-2); }
+
+/* A line under a module's list: more of it elsewhere, drafts waiting, late work still accepted */
+.module-note {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.module-note > .icon {
+    flex: none;
+    align-self: flex-start;
+    margin-top: .2em;
+    color: var(--brand-strong);
+}
+
+/* A figure leading a module: the term's overall average */
+.module-figure {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+}
+
+.module-figure__value {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1;
+}
+
+.module-figure__label {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.module-figure__basis {
+    display: block;
+    color: var(--ink-3);
+    font-weight: 500;
+}
+
+/* A mark beside its subject and what it was for */
+.mark-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.mark-line__text { min-width: 0; }
+
+/* A short date on the right of a list row stays on one line */
+.item__date {
+    flex: none;
+    white-space: nowrap;
+}
+
+/* An announcement in brief: who and when, the title, the start of the text */
+.brief { min-width: 0; }
+
+.brief__pin {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    color: var(--brand-deep);
+}
+
+.brief__text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* An assignment with how many of the class have handed it in */
+.handin { min-width: 0; flex: 1; }
+
+.handin__bar {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 24rem;
+    margin-top: var(--space-3);
+}
+
+.handin__count {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* The administrator's shortcuts: a tile per everyday task, as many side by side as fit their labels */
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shortcut {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 3.25rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.shortcut:hover {
+    border-color: var(--brand-strong);
+    background: var(--brand-tint);
+}
+
+.shortcut__icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    place-items: center;
+    border-radius: var(--radius);
+    background: var(--brand-tint);
+    color: var(--brand-deep);
+    transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.shortcut:hover .shortcut__icon { background: var(--surface); }
+
+/* The latest entries of the activity log: what was done, by whom, when */
+.activity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+}
+
+.activity__item:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.activity__item:last-child { padding-bottom: 0; }
+
+.activity__icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--paper-2);
+    color: var(--ink-2);
+}
+
+.activity__text {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* A stat tile that opens its list */
+.stat--link {
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.stat--link:hover { border-color: var(--ink-3); }
+.stat--link:hover .stat__label { color: var(--brand-strong); }
+
+/* A heading that a link elsewhere jumps to, clear of the sticky top bar */
+.section-head__title[id] { scroll-margin-top: calc(var(--topbar-height) + var(--space-5)); }
 
 /* ================================================================ marks */
 

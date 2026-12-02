@@ -292,23 +292,41 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - *Njoftimet* for the student (`/nxenesi/njoftimet`) and the teacher (`/mesimdhenesi/njoftimet`: "Për ju" and "Të shkruara nga ju"), a card per announcement (`partials/announcement-item`) with for whom, when, the text and who wrote it
     - writing, changing and deleting: the administrator for anyone (`/admin/njoftimet`, with filters and pages), a teacher for the classes they teach or lead (`/mesimdhenesi/njoftimet/krijo`, also from a class page); one shared form (`Services/AnnouncementForm`), pinning (*I fiksuar*), the last day (*Shfaqet deri më*), the activity log (`Services/Announcements`, `AnnouncementPolicy`)
     - sample announcements in `database/demo/announcements.php`; a `pin` icon; a field shown only for one choice of a radio group (`data-shown-for`, works without JavaScript too)
-- 🔜 **T15 · Dashboards**
-  - Deliverable: student, teacher and admin dashboards as specified in §11.7, fed by real data, with designed empty states.
+- ✅ **T15 · Dashboards** — **done 2 Dec 2026**: `tests/dashboards_test.sh` passes 148/148, with the moment fixed on a Wednesday of the second term (`?tani=`).
+  - Verified:
+    - every module agrees with its full page: the homework still to do with *Detyrat* (how many, the same order, as many accepted late), the assessments ahead with *Vlerësimet*, the overall average with *Notat* (from the subjects' averages, then from a term grade once decided), the announcements with *Njoftimet* (as many, the same first three), the teacher's drafts with *Detyrat*, the accounts never signed into with *Llogaritë*;
+    - the student's *Detyrat në pritje*: the four soonest ("Sot, deri në 11:10", "Nesër", "Edhe 2 ditë"), one returned for revision marked, "Edhe 1 detyrë tjetër", late work still accepted pointed out; nothing handed in, no draft, no other class's;
+    - *Vlerësimet e ardhshme*: "Sot", "Nesër", "Pas 5 ditësh", with the day and the points; none held already or of another class;
+    - *Notat e fundit*: the newest first, what each was for, its chip opening it on the subject's page (said in words for screen readers);
+    - announcements: pinned first, who wrote each and when ("Sot, 08:10"), the start of the text with markup shown as text;
+    - the teacher's *Për t’u vlerësuar*: a test held without results and work handed in (how many, since when, how many late), whatever has waited longest first; each review or result entered takes its item off; the seventh and later are pointed to; *Detyrat e fundit* with how many of the class handed each in; the greeting "Prof. Prova" with a title, the first name without;
+    - the administrator's four numbers equal the database and open their lists; the activity log newest first, escaped, with who ("Sistemi" when no account) and when; the setup checklist folded once complete and open again when a step is missing;
+    - empty states for every module: no class, no marks, nothing to do at the end of the year, no announcements on the first day, a teacher without classes, a teacher with a class and nothing in it;
+    - opening a dashboard marks nothing as read; roles cannot open each other's dashboards.
+  - Deliverables:
+    - `Services/DashboardView` (one builder per role); `Assignment::awaitingReview`, `Assessment::upcomingForTeacher` / `awaitingResults`, `Grade::recentForStudent`, `ActivityLog::recent`
+    - the student's, teacher's and administrator's dashboards (§11.7), each module with its count, its "Të gjitha" link and a designed empty state (`partials/module-empty`); announcements in brief (`partials/announcement-brief`, `PlainText::excerpt`)
+    - *Llogaritë* filtered to those who have never signed in (`?hyrja=asnjehere`), opened from the administrator's fourth number
+    - left for the pages they lead to: the line of school news on the student's dashboard (T17), recent posts and "Shkruaj lajm" on the administrator's (T16), new contact messages and the whole activity log (T18)
 
 ## Phase 4 — Public website
 
-- ⬜ **T16 · News management**
-  - Deliverable: posts CRUD, cover upload, categories, featured, drafts/publish, safe formatter, Albanian slugs.
+- 🔜 **T16 · News management**
+  - Deliverables:
+    - posts CRUD, cover upload, categories, featured, drafts/publish, safe formatter, Albanian slugs
+    - on the administrator's dashboard: the latest posts, and "Shkruaj lajm" among the shortcuts
 - ⬜ **T17 · Public pages**
   - Deliverables:
     - Ballina, Lajme (list / category / article), Rreth nesh, Programet, Stafi, Pyetje të shpeshta
     - Kontakti (form → admin inbox, honeypot, rate limit)
     - footer driven by settings
+    - on the student's dashboard: one line of school news, leading to the article
 - ⬜ **T18 · Admin: school content & insight**
   - Deliverables:
     - school-information and platform-settings editor (incl. grade weights)
     - FAQ and useful links
     - contact inbox, activity log, statistics
+    - on the administrator's dashboard: new contact messages; *Aktiviteti i fundit* leads to the whole log
 
 ## Phase 5 — Quality & launch
 

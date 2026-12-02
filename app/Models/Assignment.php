@@ -154,6 +154,30 @@ final class Assignment extends Model
     }
 
     /**
+     * The teacher's assignments with work waiting for their review — handed in,
+     * or handed in again after it was returned — one row per assignment, the
+     * one waiting longest first: how many wait, how many of those came in
+     * late, and since when (the teacher's dashboard).
+     */
+    public static function awaitingReview(int $teacherId, int $academicYearId): array
+    {
+        return self::fetchAll(
+            "SELECT a.id, a.title, a.due_at, c.grade_level, c.section, s.name AS subject_name,
+                    COUNT(*) AS waiting, COALESCE(SUM(sb.submitted_at > a.due_at), 0) AS late, MIN(sb.submitted_at) AS since
+               FROM submissions sb
+               JOIN assignments a ON a.id = sb.assignment_id
+               JOIN class_subjects cs ON cs.id = a.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+               JOIN subjects s ON s.id = cs.subject_id
+              WHERE cs.teacher_id = :teacher AND c.academic_year_id = :year
+                AND a.status = 'published' AND sb.status = 'submitted'
+              GROUP BY a.id, a.title, a.due_at, c.grade_level, c.section, s.name
+              ORDER BY since, a.id",
+            ['teacher' => $teacherId, 'year' => $academicYearId]
+        );
+    }
+
+    /**
      * @param array{class_subject_id: int, grade_type_id: int, title: string, description: string, instructions: ?string,
      *              due_at: string, max_points: ?string, allow_late: bool} $data
      */

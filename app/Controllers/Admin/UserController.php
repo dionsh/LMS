@@ -30,6 +30,9 @@ final class UserController extends AccountController
         if (isset($roles[$role])) {
             $filters['role'] = $roles[$role];
         }
+        // ?hyrja=asnjehere: those who have never signed in (no slip yet, or a slip not used yet)
+        $neverSigned = $this->request->param('hyrja') === 'asnjehere';
+        $filters['never_signed_in'] = $neverSigned;
 
         $paginator = Paginator::fromRequest($this->request, User::countSearch($this->yearId(), $filters));
 
@@ -39,7 +42,9 @@ final class UserController extends AccountController
             'paginator' => $paginator,
             'filters'   => $filters,
             'role'      => $role,
-            'query'     => array_filter(['q' => $filters['q'], 'roli' => $role, 'gjendja' => $this->request->param('gjendja')]),
+            'query'     => array_filter([
+                'q' => $filters['q'], 'roli' => $role, 'gjendja' => $this->request->param('gjendja'), 'hyrja' => $neverSigned ? 'asnjehere' : null,
+            ]),
         ], 'users');
     }
 

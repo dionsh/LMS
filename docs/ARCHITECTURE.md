@@ -572,7 +572,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | Path | Page |
 |---|---|
 | `/admin` | Paneli |
-| `/admin/perdoruesit` (+ `/krijo`, `/{id}/ndrysho`) | all users, status, roles, new temporary password |
+| `/admin/perdoruesit` (`?q=&roli=&gjendja=&hyrja=asnjehere`; + `/krijo`, `/{id}/ndrysho`) | all users, status, roles, new temporary password; those who have never signed in |
 | `/admin/nxenesit` · `/admin/mesimdhenesit` | role-filtered views |
 | `/admin/nxenesit/shto` · `/admin/mesimdhenesit/shto` · `/admin/perdoruesit/shto` | add a student · teacher · administrator |
 | `/admin/perdoruesit/{id}/ndrysho` | edit any account; issue a login slip; activate/deactivate |
@@ -685,17 +685,18 @@ It is recognisably *this school's* and not a stock gradient or blob. It is used 
 - Desktop: a deep-ink sidebar (logo mark, role navigation) and a light top bar (page title, bell, avatar menu), with content on paper.
 - Phone (**students**): a bottom tab bar — *Paneli · Orari · Detyrat · Notat · Më shumë* — because students mostly use phones.
 
-**Dashboards.** At most five modules each, and every module answers a real question.
+**Dashboards** (built in T15, `Services/DashboardView`). At most five modules each, and every module answers a real question. Each shows a few items with their count and a *Të gjitha* link to its full page, and agrees with that page (the same items, in the same order, by the same rules).
 
 | Nxënës | Mësimdhënës | Admin |
 |---|---|---|
-| **"Mirëmëngjes, Arta."** + date, class, homeroom teacher | **"Mirëdita, Prof. Krasniqi."** | Four live numbers: active students, teachers, classes, accounts never signed into (slips not yet used) |
-| *Tani / Në vazhdim*: current & next lesson | Today's lessons (timeline) | Shortcuts: add student / teacher, new class, write news, timetable |
-| *Detyrat në pritje*, sorted by deadline, with countdown | *Për t'u vlerësuar*: submissions awaiting review, per assignment | Recent activity (log) |
-| *Notat e fundit* | Recent assignments with submitted / total | Recent posts + new contact messages |
-| *Njoftimet* + one line of school news | Upcoming tests | — |
+| **"Mirëmëngjes, Arta."** + date, class, homeroom teacher | **"Mirëdita, Prof. Krasniqi."** (title and surname; the first name when there is no title) + lessons a week; the day's duty when they have it | Four live numbers, each opening its list: active students, teachers, classes, accounts never signed into (*Llogaritë* `?hyrja=asnjehere`) |
+| *Tani / Në vazhdim* and today's lessons | The same across both shifts; a day without lessons is said once | *Aktiviteti i fundit*: the latest eight entries of the log, by whom and when |
+| *Detyrat në pritje*: still to do (new or returned), soonest deadline first, with how long is left; late work still accepted is pointed out | *Për t'u vlerësuar*: work handed in per assignment (how many, since when, how many late) and tests held without results, whatever has waited longest first | *Veprime të shpejta*: add a student / teacher, a new class, a new announcement, the timetable (writing news joins in T16) |
+| *Vlerësimet e ardhshme*: "Sot", "Nesër", "Pas 5 ditësh" | *Vlerësimet e ardhshme* in all their classes | *Përgatitja e shkollës*: the setup checklist, folded away once every step is done |
+| *Notat e fundit*, with the term's overall average as *Notat* works it out | *Detyrat e fundit*: the open assignments, then the latest past ones, with how many of the class handed each in; drafts not yet published pointed out | Recent posts (T16) and new contact messages (T18) |
+| *Njoftimet*: pinned first, who wrote each and the start of its text; one line of school news (T17) | *Njoftimet* for them | — |
 
-Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni detyra në pritje."* — rather than a blank box.
+Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni detyra në pritje."*, *"Asgjë nuk pret vlerësimin tuaj."* — rather than a blank box, with the way forward where there is one (*Detyrë e re*, *Vlerësim i ri*). Opening a dashboard changes nothing.
 
 ### 11.8 Responsive & accessibility
 

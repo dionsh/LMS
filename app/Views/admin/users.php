@@ -17,7 +17,7 @@ use App\Support\Labels;
     <a class="btn btn--primary" href="<?= e(url('/admin/perdoruesit/shto')) ?>"><?= icon('plus') ?>Shto administrator</a>
 </header>
 
-<form class="filters" method="get" action="<?= e(url('/admin/perdoruesit')) ?>" role="search">
+<form class="filters filters--three" method="get" action="<?= e(url('/admin/perdoruesit')) ?>" role="search">
     <div class="field filters__search">
         <label class="field__label" for="q">Kërko</label>
         <input class="input" id="q" name="q" type="search" value="<?= e($filters['q']) ?>" placeholder="Emri, përdoruesi ose email-i">
@@ -37,6 +37,13 @@ use App\Support\Labels;
             <option value="">Të gjitha</option>
             <option value="aktiv"<?= $filters['status'] === 'active' ? ' selected' : '' ?>>Aktiv</option>
             <option value="joaktiv"<?= $filters['status'] === 'inactive' ? ' selected' : '' ?>>Joaktiv</option>
+        </select>
+    </div>
+    <div class="field">
+        <label class="field__label" for="hyrja">Hyrja</label>
+        <select class="select" id="hyrja" name="hyrja">
+            <option value="">Të gjitha</option>
+            <option value="asnjehere"<?= $filters['never_signed_in'] ? ' selected' : '' ?>>Pa hyrë asnjëherë</option>
         </select>
     </div>
     <div class="filters__actions">

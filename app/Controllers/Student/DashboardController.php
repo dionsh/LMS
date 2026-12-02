@@ -8,23 +8,19 @@ use App\Controllers\PortalController;
 use App\Core\Auth;
 use App\Core\Response;
 use App\Models\AcademicYear;
-use App\Models\SchoolClass;
-use App\Services\TimetableView;
+use App\Services\DashboardView;
 use App\Support\Clock;
 
 final class DashboardController extends PortalController
 {
-    /** GET /nxenesi — today's lessons now; the full dashboard is built on live data in T15 */
+    /** GET /nxenesi — the day, homework still to do, tests ahead, the latest marks, announcements */
     public function index(): Response
     {
-        $year = AcademicYear::current();
-        $class = $year !== null ? SchoolClass::forStudent((int) Auth::id(), (int) $year['id']) : null;
+        $now = Clock::now();
 
         return $this->page('student/dashboard', [
             'title' => 'Paneli',
-            'class' => $class,
-            'view'  => $class !== null ? TimetableView::forClass($class, Clock::now()) : null,
-            'now'   => Clock::now(),
-        ], 'dashboard');
+            'now'   => $now,
+        ] + DashboardView::forStudent((int) Auth::id(), AcademicYear::current(), $now), 'dashboard');
     }
 }

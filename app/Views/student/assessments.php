@@ -8,19 +8,11 @@
  * @var DateTimeImmutable $now
  */
 
+use App\Services\Assessments;
 use App\Support\Format;
 use App\Support\Labels;
 
-$when = static function (string $date) use ($now): string {
-    $days = (int) (new DateTimeImmutable($now->format('Y-m-d')))->diff(new DateTimeImmutable($date))->days;
-
-    return match (true) {
-        $days === 0 => 'Sot',
-        $days === 1 => 'Nesër',
-        $days <= 13 => 'Pas ' . $days . ' ditësh',
-        default     => '',
-    };
-};
+$when = static fn (string $date): string => Assessments::soon($date, $now->format('Y-m-d'));
 ?>
 <header class="page-header">
     <div>

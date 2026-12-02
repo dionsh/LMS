@@ -57,6 +57,41 @@ final class Assessment extends Model
         );
     }
 
+    /** What every short list of assessments shows: what, when, where, and the points. */
+    private const BRIEF = 'SELECT x.id, x.title, x.scheduled_on, x.max_points, gt.name AS type_name,
+                    c.grade_level, c.section, s.name AS subject_name
+               FROM assessments x
+               JOIN class_subjects cs ON cs.id = x.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+               JOIN subjects s ON s.id = cs.subject_id
+               JOIN grade_types gt ON gt.id = x.grade_type_id';
+
+    /** The teacher's assessments from today on, the soonest first (the dashboard). */
+    public static function upcomingForTeacher(int $teacherId, int $academicYearId, string $today, int $limit): array
+    {
+        return self::fetchAll(
+            self::BRIEF . ' WHERE cs.teacher_id = :teacher AND c.academic_year_id = :year AND x.scheduled_on >= :today
+              ORDER BY x.scheduled_on, x.id
+              LIMIT :limit',
+            ['teacher' => $teacherId, 'year' => $academicYearId, 'today' => $today, 'limit' => $limit]
+        );
+    }
+
+    /**
+     * The teacher's assessments that have been held (before today) and still
+     * have no result at all, in a class that has students: the oldest first.
+     */
+    public static function awaitingResults(int $teacherId, int $academicYearId, string $today): array
+    {
+        return self::fetchAll(
+            self::BRIEF . ' WHERE cs.teacher_id = :teacher AND c.academic_year_id = :year AND x.scheduled_on < :today
+                AND NOT EXISTS (SELECT 1 FROM grades g WHERE g.assessment_id = x.id)
+                AND EXISTS (SELECT 1 FROM enrollments en WHERE en.class_id = cs.class_id)
+              ORDER BY x.scheduled_on, x.id',
+            ['teacher' => $teacherId, 'year' => $academicYearId, 'today' => $today]
+        );
+    }
+
     /**
      * A class's assessments, with one student's mark: still to come (from
      * $from on, soonest first), or already held (before $from, latest first).

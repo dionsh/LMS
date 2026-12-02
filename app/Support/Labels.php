@@ -124,6 +124,31 @@ final class Labels
         503 => ['Platforma është përkohësisht jashtë funksionit', 'Po punojmë për ta rikthyer sa më shpejt. Ju lutemi provoni përsëri më vonë.'],
     ];
 
+    /** The icon of an activity-log entry, by the area its action belongs to ("schedule.updated" → calendar). */
+    public const ACTIVITY_ICONS = [
+        'user'          => 'user',
+        'auth'          => 'lock',
+        'year'          => 'calendar',
+        'curriculum'    => 'book',
+        'subject'       => 'book',
+        'room'          => 'door',
+        'class'         => 'layers',
+        'schedule'      => 'calendar',
+        'bells'         => 'clock',
+        'duty'          => 'shield',
+        'assignment'    => 'clipboard',
+        'grade'         => 'chart',
+        'term_grade'    => 'chart',
+        'term_grades'   => 'chart',
+        'announcement'  => 'megaphone',
+        'post'          => 'newspaper',
+    ];
+
+    public static function activityIcon(string $action): string
+    {
+        return self::ACTIVITY_ICONS[strstr($action, '.', true) ?: $action] ?? 'activity';
+    }
+
     /** @return array{0: string, 1: string} [label, icon] of a notification type; unknown ones get the bell */
     public static function notification(string $type): array
     {

@@ -9,6 +9,7 @@
  * @var string|null $editPath      where its author changes it, when it is theirs
  */
 
+use App\Services\Announcements;
 use App\Support\Format;
 use App\Support\Labels;
 use App\Support\PlainText;
@@ -16,11 +17,7 @@ use App\Support\PlainText;
 $editPath ??= null;
 $id = (int) $announcement['id'];
 $pinned = (int) $announcement['is_pinned'] === 1;
-$author = match ($announcement['author_role']) {
-    'teacher' => Format::personName($announcement['author_title'], (string) $announcement['author_first_name'], (string) $announcement['author_last_name']),
-    'admin'   => 'Administrata e shkollës',
-    default   => null,
-};
+$author = Announcements::author($announcement);
 ?>
 <article class="card announcement<?= $pinned ? ' announcement--pinned' : '' ?>" id="njoftimi-<?= e($id) ?>" aria-labelledby="njoftimi-<?= e($id) ?>-titulli">
     <p class="announcement__meta">

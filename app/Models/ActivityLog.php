@@ -28,6 +28,20 @@ final class ActivityLog extends Model
         );
     }
 
+    /** The latest entries, newest first, with who made them (the administrator's dashboard). */
+    public static function recent(int $limit): array
+    {
+        return self::fetchAll(
+            'SELECT l.id, l.action, l.subject_type, l.subject_id, l.description, l.created_at,
+                    u.first_name AS user_first_name, u.last_name AS user_last_name, u.role AS user_role
+               FROM activity_log l
+               LEFT JOIN users u ON u.id = l.user_id
+              ORDER BY l.created_at DESC, l.id DESC
+              LIMIT :limit',
+            ['limit' => $limit]
+        );
+    }
+
     /** What was done to one record (e.g. the corrections of a mark), newest first, with who did it. */
     public static function forSubject(string $subjectType, int $subjectId, int $limit = 20): array
     {
