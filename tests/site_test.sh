@@ -236,7 +236,7 @@ contains "…is shown back as text"                            "$T/body" 'value=
 check "…nothing stored by any of them"                       "0" "$(SQL "SELECT COUNT(*) FROM contact_messages WHERE subject LIKE 'T17 %' OR email LIKE '%@t17.test'")"
 check "a message"                                            "302 /kontakti" "$(post $G /kontakti /kontakti --data-urlencode 'name=T17 Prind' --data-urlencode email=prind@t17.test --data-urlencode 'subject=T17 Tema' --data-urlencode 'message=T17 Pershendetje')"
 code $G /kontakti >/dev/null
-contains "…thanked for"                                      "$T/body" "Faleminderit! Mesazhi juaj u dërgua"
+contains "…thanked for"                                      "$T/body" "Faleminderit. Mesazhi juaj u dërgua"
 check "…stored for the inbox"                                "T17 Prind prind@t17.test T17 Tema" "$(SQL "SELECT CONCAT_WS(' ', name, email, subject) FROM contact_messages WHERE email='prind@t17.test'")"
 IP=$(SQL "SELECT ip_address FROM contact_messages WHERE email='prind@t17.test'")
 check "…with the sender's network"                           "1" "$([ -n "$IP" ] && echo 1 || echo 0)"

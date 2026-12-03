@@ -56,7 +56,7 @@ final class PasswordController extends Controller
 
         Session::regenerate();
         Auth::refresh();
-        Session::flash('success', 'Fjalëkalimi u ruajt. Mirë se vini në portal!');
+        Session::flash('success', 'Fjalëkalimi u ruajt. Mirë se vini në portal.');
 
         return redirect(Auth::homePath());
     }

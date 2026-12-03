@@ -35,7 +35,7 @@ $hours = array_unique(array_column($programmes, 'hours'));
         <?php else: ?>
             <div class="curricula">
                 <?php foreach ($programmes as $programme): ?>
-                    <section class="curriculum" aria-labelledby="klasa-<?= e($programme['level']) ?>">
+                    <section class="curriculum" aria-labelledby="klasa-<?= e($programme['level']) ?>" data-reveal>
                         <header class="curriculum__head">
                             <h2 class="curriculum__title" id="klasa-<?= e($programme['level']) ?>">Klasa <span><?= e($programme['label']) ?></span></h2>
                             <p class="meta">

@@ -49,7 +49,7 @@ final class ContactController extends Controller
         return redirect('/kontakti');
     }
 
-    private const THANKS = 'Faleminderit! Mesazhi juaj u dërgua dhe administrata e shkollës do t’ju përgjigjet sa më shpejt.';
+    private const THANKS = 'Faleminderit. Mesazhi juaj u dërgua dhe administrata e shkollës do t’ju përgjigjet sa më shpejt.';
 
     private function page(array $values, array $errors, int $status = 200): Response
     {

@@ -367,9 +367,16 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
 
 ## Phase 5 — Quality & launch
 
-- 🔜 **T19 · UI refinement**
-  - Deliverable: editorial polish, motion, empty states, and a full review of the Albanian copy against the glossary.
-- ⬜ **T20 · End-to-end testing**
+- ✅ **T19 · UI refinement** — **done 3 Dec 2026**: `php tests/copy_test.php` reads 261 files with 0 problems; every suite passes.
+  - Verified:
+    - the copy: every text the code writes (the templates' visible text and the string literals of views, controllers, services and labels) has no exclamation mark, no emoji or arrow standing in for an icon, no "...", no English UI word, no word outside the glossary, no "Ju lutem" without -i, no straight quotes in visible text and no space before punctuation; the four it found are fixed ("Mirupafshim.", "Mirë se vini në portal.", "Faleminderit." on Kontakti, "Kthehu lart" with its icon). The main pages of each role were also read by hand (headings, leads, labels, buttons, placeholders, flash messages): the glossary's words, buttons in the singular imperative, sentences with *ju*;
+    - empty states: a student in no class and a teacher with no class see on every page what is missing and who sets it up (Paneli, Orari, Lëndët, Detyrat, Vlerësimet, Notat, Klasat, the forms for a new assignment, assessment and announcement); every list and dashboard module has its own (T15–T18);
+    - motion: the public site's blocks — "Në fokus", the stories, the numbers, the programmes, the principal's word, the portal band, Rreth nesh, Programet, Stafi — fade in as they scroll into view (only those below the fold at load, never without JavaScript, and not with `prefers-reduced-motion`); every duration is a token (`--dur-zoom` added for a photo's slow zoom);
+    - on a phone (375 px): no page of the student's or of the public site scrolls sideways; two long choices (*Gjysmëvjetori i parë · i dytë*) share one row.
+  - Deliverables:
+    - `tests/copy_test.php`: the style of ARCHITECTURE §12, checked on every run
+    - the copy fixes above; `[data-reveal]` on the public site; the `arrow-up` icon; `--dur-zoom`
+- 🔜 **T20 · End-to-end testing**
   - Deliverables:
     - `docs/TESTING.md` checklist per role, covering both workflows from the brief plus W4–W7
     - every item executed and the bugs fixed

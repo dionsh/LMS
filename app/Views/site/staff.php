@@ -51,7 +51,7 @@ foreach ($teachers as $teacher) {
                 </nav>
             <?php endif; ?>
             <?php foreach ($byLetter as $letter => $people): ?>
-                <section class="staff-group" aria-labelledby="shkronja-<?= e(rawurlencode((string) $letter)) ?>">
+                <section class="staff-group" aria-labelledby="shkronja-<?= e(rawurlencode((string) $letter)) ?>" data-reveal>
                     <h3 class="staff-group__letter" id="shkronja-<?= e(rawurlencode((string) $letter)) ?>"><?= e($letter) ?></h3>
                     <ul class="staff" role="list">
                         <?php foreach ($people as $teacher): ?>

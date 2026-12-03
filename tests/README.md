@@ -5,6 +5,7 @@ Run them from the project folder (Git Bash on Windows). They use the **local dev
 | Command | What it proves |
 |---|---|
 | `php tests/router_test.php` | URL matching, `{id:\d+}` parameters, route groups, 404/405, trailing-slash redirects, automatic CSRF on POST, `route()` URLs |
+| `php tests/copy_test.php` | **the copy (T19)**: every text the code writes — templates and string literals, not people's content, comments or developer messages — against ARCHITECTURE §12: no exclamation marks, emoji or arrows for icons, "...", English UI words, words outside the glossary, "Ju lutem" without -i, straight quotes in visible text, or spaces before punctuation |
 | `bash tests/database_test.sh` | the schema's foreign keys, unique keys and CHECK constraints reject bad data (29 cases: marks, enrollments, timetable slots, grades that do not exist, curriculum hours, duplicate timetable numbers, teaching norms, the duty roster, the timetable in numbers, electives…) and accept valid data. It uses a throwaway database |
 | `bash tests/auth_test.sh` | signing in and out, role isolation, throttling, deactivation, temporary passwords, profile — 71 checks over real HTTP with the test accounts |
 | `bash tests/users_test.sh` | user management — lists, search, filters and pages; adding and editing students, teachers and admins; login slips (single, per class, all teachers) and signing in with them; activation and safeguards (61 checks, restores the demo data afterwards) |

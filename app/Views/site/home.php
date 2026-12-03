@@ -55,7 +55,7 @@ $message = setting('principal_message');
     $link = url('/lajme/' . $featured['slug']);
     ?>
     <section class="section feature" aria-labelledby="feature-title">
-        <div class="container feature__inner">
+        <div class="container feature__inner" data-reveal>
             <div class="feature__media<?= $cover === null ? ' feature__media--placeholder' : '' ?>">
                 <?php if ($cover !== null): ?><img src="<?= e($cover) ?>" alt="" loading="lazy"><?php endif; ?>
             </div>
@@ -98,7 +98,7 @@ $message = setting('principal_message');
                 <h2 class="section-head__title" id="numbers-title">Shkolla në numra</h2>
                 <a class="link-arrow" href="<?= e(url('/rreth-nesh')) ?>">Rreth nesh <?= icon('arrow-right') ?></a>
             </header>
-            <dl class="numbers">
+            <dl class="numbers" data-reveal>
                 <?php foreach ($numbers as [$label, $value]): ?>
                     <div><dt><?= e($label) ?></dt><dd><?= e(sq_number($value)) ?></dd></div>
                 <?php endforeach; ?>
@@ -116,7 +116,7 @@ $message = setting('principal_message');
             </header>
             <ul class="programmes" role="list">
                 <?php foreach ($programmes as $programme): ?>
-                    <li class="programme">
+                    <li class="programme" data-reveal>
                         <p class="programme__grade">Klasa <span><?= e($programme['label']) ?></span></p>
                         <p class="programme__meta">
                             <?= $programme['classes'] > 0 ? e($programme['classes']) . ' ' . ($programme['classes'] === 1 ? 'klasë' : 'klasa') . ($programme['shift'] !== null ? ', ' . e($programme['shift']) : '') : '' ?>
@@ -150,7 +150,7 @@ $message = setting('principal_message');
     <section class="section" aria-labelledby="principal-title">
         <div class="container">
             <h2 class="visually-hidden" id="principal-title">Fjala e drejtorit</h2>
-            <figure class="pull-quote">
+            <figure class="pull-quote" data-reveal>
                 <blockquote class="pull-quote__text"><?= e(PlainText::excerpt($message, 320)) ?></blockquote>
                 <figcaption class="pull-quote__by"><?= $principal !== '' ? e($principal) . ', drejtor i shkollës' : 'Drejtori i shkollës' ?></figcaption>
                 <a class="link-arrow" href="<?= e(url('/rreth-nesh') . '#drejtori') ?>">Fjala e plotë <?= icon('arrow-right') ?></a>
@@ -161,7 +161,7 @@ $message = setting('principal_message');
 
 <section class="portal-band" aria-labelledby="portal-title">
     <div class="portal-band__lines motif" aria-hidden="true"></div>
-    <div class="container portal-band__inner">
+    <div class="container portal-band__inner" data-reveal>
         <div>
             <p class="kicker kicker--on-ink">Portali mësimor</p>
             <h2 class="portal-band__title" id="portal-title">Orari, detyrat, notat dhe njoftimet, në një vend.</h2>

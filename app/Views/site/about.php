@@ -45,7 +45,7 @@ $founded = setting('school_founded_year');
             <?php endif; ?>
 
             <?php if ($numbers !== []): ?>
-                <section class="about__block" aria-labelledby="today-title">
+                <section class="about__block" aria-labelledby="today-title" data-reveal>
                     <h2 class="about__heading" id="today-title">Shkolla sot<?= $year !== null ? ' <span class="about__year">· Viti shkollor ' . e($year['name']) . '</span>' : '' ?></h2>
                     <dl class="numbers">
                         <?php foreach ($numbers as [$label, $value]): ?>
@@ -56,7 +56,7 @@ $founded = setting('school_founded_year');
             <?php endif; ?>
 
             <?php if ($shifts !== []): ?>
-                <section class="about__block" aria-labelledby="shifts-title">
+                <section class="about__block" aria-labelledby="shifts-title" data-reveal>
                     <h2 class="about__heading" id="shifts-title">Mësimi</h2>
                     <ul class="shifts" role="list">
                         <?php foreach ($shifts as $shift): ?>
@@ -75,7 +75,7 @@ $founded = setting('school_founded_year');
             <?php endif; ?>
 
             <?php if ($principal !== '' || $message !== ''): ?>
-                <section class="about__block" aria-labelledby="drejtori">
+                <section class="about__block" aria-labelledby="drejtori" data-reveal>
                     <h2 class="about__heading" id="drejtori">Drejtoria</h2>
                     <?php if ($principal !== ''): ?><p class="about__principal">Drejtor i shkollës: <strong><?= e($principal) ?></strong></p><?php endif; ?>
                     <?php if ($message !== ''): ?>

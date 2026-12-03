@@ -105,6 +105,7 @@
     --dur-fast: 140ms;
     --dur: 220ms;
     --dur-slow: 700ms;
+    --dur-zoom: 900ms;         /* a photo zooming slowly on hover */
 
     /* Layers */
     --z-sticky: 10;

@@ -73,7 +73,7 @@ $links = UsefulLink::all();
 
         <div class="site-footer__bottom">
             <span>© <?= e(date('Y')) ?> <?= e($schoolName) ?>. Të gjitha të drejtat e rezervuara.</span>
-            <a href="#main">Kthehu lart ↑</a>
+            <a class="site-footer__top" href="#main">Kthehu lart <?= icon('arrow-up', 'icon--sm') ?></a>
         </div>
     </div>
 </footer>

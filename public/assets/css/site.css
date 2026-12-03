@@ -326,6 +326,12 @@ html.has-overlay {
     font-size: .8125rem;
 }
 
+.site-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
 /* ================================================================ hero */
 
 .hero {
@@ -437,7 +443,7 @@ html.has-overlay {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 900ms var(--ease-out);
+    transition: transform var(--dur-zoom) var(--ease-out);
 }
 
 .story:hover .story__media img {
@@ -458,7 +464,7 @@ html.has-overlay {
     background-color: currentColor;
     -webkit-mask: url("../img/brand/lines.svg") center / cover no-repeat;
     mask: url("../img/brand/lines.svg") center / cover no-repeat;
-    transition: transform 900ms var(--ease-out);
+    transition: transform var(--dur-zoom) var(--ease-out);
 }
 
 .story:hover .story__media--placeholder::after {

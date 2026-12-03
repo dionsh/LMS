@@ -20,7 +20,7 @@ $heading = ($heading ?? 'h3') === 'h2' ? 'h2' : 'h3';
 $cover = CoverImages::url($post['cover_image']);
 $text = $post['excerpt'] !== null && $post['excerpt'] !== '' ? (string) $post['excerpt'] : PostFormatter::excerpt($post['body'], $lead ? 220 : 140);
 ?>
-<article class="story<?= $lead ? ' story--lead' : '' ?>">
+<article class="story<?= $lead ? ' story--lead' : '' ?>" data-reveal>
     <?php if ($cover !== null): ?>
         <div class="story__media"><img src="<?= e($cover) ?>" alt="" loading="lazy"></div>
     <?php else: ?>

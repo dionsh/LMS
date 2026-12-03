@@ -1133,6 +1133,11 @@ a.grade:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
+/* On a phone two long choices ("Gjysmëvjetori i parë · i dytë") still share one row */
+@media (max-width: 30rem) {
+    .segmented__item { padding-inline: var(--space-3); }
+}
+
 /* ================================================================ timetable */
 
 /* One day as a list: time · period · subject · teacher · room */

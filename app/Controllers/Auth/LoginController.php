@@ -60,7 +60,7 @@ final class LoginController extends Controller
         Auth::logout();
 
         if ($wasSignedIn) {
-            Session::flash('success', 'Dolët nga llogaria juaj. Mirupafshim!');
+            Session::flash('success', 'Dolët nga llogaria juaj. Mirupafshim.');
         }
 
         return redirect('/hyr');

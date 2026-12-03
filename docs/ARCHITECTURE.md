@@ -151,7 +151,7 @@ The user is re-loaded from the database on every request. Deactivating an accoun
 | Edit timetable & bell schedule | — | — | ✅ all |
 | View class subjects & teachers | own class | classes they teach | all |
 | See student lists | — | classes they teach | all |
-| Create / edit / publish assignments | — | own class-subjects | ✅ all (oversight) |
+| Create / edit / publish assignments | — | own class-subjects | sees all, read-only (oversight) |
 | Submit / resubmit homework | own, while allowed | — | — |
 | View submissions | own | for own assignments | all |
 | Review: feedback, grade, return for revision | — | own assignments | corrects the mark |
@@ -669,7 +669,7 @@ It is recognisably *this school's* and not a stock gradient or blob. It is used 
 - **Grid.** 12 columns, 1280 px max width, generous margins (24 px on phones, 48 px on desktop), and a 4 px spacing base.
 - **Shape.** Crisp editorial edges: radius 2–6 px (not bubbly 16 px cards), **hairline borders instead of heavy shadows**, and a single soft shadow reserved for floating elements (menus, dialogs).
 - **Components** (built once, used everywhere): buttons (primary / secondary / quiet / danger), inputs with inline Albanian validation messages, selects, file drop zone, cards, data tables (sticky header, stacked on mobile), status badges, grade chips, tabs, flash messages, confirm dialog, pagination, empty states, and the timetable grid.
-- **Motion.** 150–250 ms ease-out. Content reveals gently on scroll on the public site, and images zoom slowly on hover. Everything respects `prefers-reduced-motion`.
+- **Motion.** 150–250 ms ease-out. Content reveals gently on scroll on the public site (`data-reveal`: only what starts below the fold, and nothing is hidden without JavaScript), and images zoom slowly on hover (`--dur-zoom`). Every duration is a token. Everything respects `prefers-reduced-motion`.
 
 ### 11.6 Public website composition
 
