@@ -653,6 +653,19 @@ a.file-list__item:hover {
 
 a.item__title:hover { color: var(--brand-strong); }
 
+/* A title that opens its item with a POST (a message, marked read as it opens) */
+.item__title--button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.item__title--button:hover { color: var(--brand-strong); }
+
 .item__meta {
     display: block;
     margin-top: .15rem;
@@ -689,6 +702,12 @@ a.item__title:hover { color: var(--brand-strong); }
     margin: 0;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+/* In a narrow column: the label above its value, so a long value (an e-mail) keeps the width */
+.details--stacked > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
 }
 
 /* ================================================================ headings for sections & pages */

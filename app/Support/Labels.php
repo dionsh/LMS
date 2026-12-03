@@ -143,11 +143,38 @@ final class Labels
         'announcement'  => 'megaphone',
         'post'          => 'newspaper',
         'post_category' => 'newspaper',
+        'contact'       => 'message',
+        'faq'           => 'info',
+        'link'          => 'external',
+        'settings'      => 'settings',
+        'grade_types'   => 'settings',
+    ];
+
+    /** Actions whose area says less than the action itself: a grade level belongs to the structure, not to marks. */
+    private const ACTIVITY_ICONS_BY_ACTION = [
+        'grade.created' => 'grid',
+        'grade.deleted' => 'grid',
+    ];
+
+    /**
+     * The areas the activity log is filtered by (?fusha=): label, and the
+     * actions it holds — a prefix ending in "." or one exact action.
+     *
+     * @var array<string, array{0: string, 1: list<string>}>
+     */
+    public const ACTIVITY_AREAS = [
+        'llogarite'  => ['Llogaritë dhe fjalëkalimet', ['user.', 'auth.']],
+        'struktura'  => ['Struktura e shkollës', ['year.', 'curriculum.', 'subject.', 'room.', 'class.', 'grade.created', 'grade.deleted']],
+        'orari'      => ['Orari dhe kujdestaria', ['schedule.', 'bells.', 'duty.']],
+        'detyrat'    => ['Detyrat', ['assignment.']],
+        'notat'      => ['Notat', ['grade.corrected', 'term_grade.', 'term_grades.']],
+        'komunikimi' => ['Njoftimet, lajmet dhe mesazhet', ['announcement.', 'post.', 'post_category.', 'contact.']],
+        'faqja'      => ['Faqja e shkollës dhe cilësimet', ['settings.', 'grade_types.', 'faq.', 'link.']],
     ];
 
     public static function activityIcon(string $action): string
     {
-        return self::ACTIVITY_ICONS[strstr($action, '.', true) ?: $action] ?? 'activity';
+        return self::ACTIVITY_ICONS_BY_ACTION[$action] ?? self::ACTIVITY_ICONS[strstr($action, '.', true) ?: $action] ?? 'activity';
     }
 
     /** @return array{0: string, 1: string} [label, icon] of a notification type; unknown ones get the bell */

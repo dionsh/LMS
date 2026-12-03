@@ -15,7 +15,9 @@ declare(strict_types=1);
 
 use App\Controllers\Account\NotificationController;
 use App\Controllers\Account\ProfileController;
+use App\Controllers\Admin\ActivityController as AdminActivity;
 use App\Controllers\Admin\AnnouncementController as AdminAnnouncements;
+use App\Controllers\Admin\AssignmentController as AdminAssignments;
 use App\Controllers\Admin\BellScheduleController as AdminBells;
 use App\Controllers\Admin\CategoryController as AdminCategories;
 use App\Controllers\Admin\ClassController as AdminClasses;
@@ -23,11 +25,15 @@ use App\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Controllers\Admin\DutyController as AdminDuty;
 use App\Controllers\Admin\GradeController as AdminGrades;
 use App\Controllers\Admin\MarkController as AdminMarks;
+use App\Controllers\Admin\MessageController as AdminMessages;
 use App\Controllers\Admin\PostController as AdminPosts;
 use App\Controllers\Admin\RoomController as AdminRooms;
 use App\Controllers\Admin\ScheduleController as AdminSchedule;
 use App\Controllers\Admin\ScheduleSheetController as AdminScheduleSheet;
+use App\Controllers\Admin\SettingsController as AdminSettings;
+use App\Controllers\Admin\SiteContentController as AdminSite;
 use App\Controllers\Admin\SlipController as AdminSlips;
+use App\Controllers\Admin\StatisticsController as AdminStatistics;
 use App\Controllers\Admin\StudentController as AdminStudents;
 use App\Controllers\Admin\SubjectController as AdminSubjects;
 use App\Controllers\Admin\TeacherController as AdminTeachers;
@@ -290,6 +296,36 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed
     $r->post('/kategorite/shto', [AdminCategories::class, 'store'], 'admin.categories.store');
     $r->post('/kategorite/{id:\d+}', [AdminCategories::class, 'update'], 'admin.categories.update');
     $r->post('/kategorite/{id:\d+}/fshij', [AdminCategories::class, 'destroy'], 'admin.categories.destroy');
+
+    // Homework oversight: every assignment of the year, read-only
+    $r->get('/detyrat', [AdminAssignments::class, 'index'], 'admin.assignments');
+    $r->get('/detyrat/{id:\d+}', [AdminAssignments::class, 'show'], 'admin.assignments.show');
+    $r->get('/dorezimet/{id:\d+}', [AdminAssignments::class, 'submission'], 'admin.submissions.show');
+
+    // The contact form's inbox
+    $r->get('/mesazhet', [AdminMessages::class, 'index'], 'admin.messages');
+    $r->get('/mesazhet/{id:\d+}', [AdminMessages::class, 'show'], 'admin.messages.show');
+    $r->post('/mesazhet/{id:\d+}/hap', [AdminMessages::class, 'open'], 'admin.messages.open');
+    $r->post('/mesazhet/{id:\d+}/palexuar', [AdminMessages::class, 'unread'], 'admin.messages.unread');
+    $r->post('/mesazhet/{id:\d+}/fshij', [AdminMessages::class, 'destroy'], 'admin.messages.destroy');
+
+    // The public site's content: the school's details, the questions, the links
+    $r->get('/faqja', [AdminSite::class, 'info'], 'admin.site');
+    $r->post('/faqja', [AdminSite::class, 'saveInfo'], 'admin.site.save');
+    $r->get('/faqja/pyetjet', [AdminSite::class, 'faqs'], 'admin.site.faqs');
+    $r->post('/faqja/pyetjet/shto', [AdminSite::class, 'storeFaq'], 'admin.site.faqs.store');
+    $r->post('/faqja/pyetjet/{id:\d+}', [AdminSite::class, 'updateFaq'], 'admin.site.faqs.update');
+    $r->post('/faqja/pyetjet/{id:\d+}/fshij', [AdminSite::class, 'destroyFaq'], 'admin.site.faqs.destroy');
+    $r->get('/faqja/lidhjet', [AdminSite::class, 'links'], 'admin.site.links');
+    $r->post('/faqja/lidhjet/shto', [AdminSite::class, 'storeLink'], 'admin.site.links.store');
+    $r->post('/faqja/lidhjet/{id:\d+}', [AdminSite::class, 'updateLink'], 'admin.site.links.update');
+    $r->post('/faqja/lidhjet/{id:\d+}/fshij', [AdminSite::class, 'destroyLink'], 'admin.site.links.destroy');
+
+    // How the platform works; the year in figures; who did what
+    $r->get('/cilesimet', [AdminSettings::class, 'edit'], 'admin.settings');
+    $r->post('/cilesimet', [AdminSettings::class, 'update'], 'admin.settings.update');
+    $r->get('/statistikat', [AdminStatistics::class, 'index'], 'admin.statistics');
+    $r->get('/aktiviteti', [AdminActivity::class, 'index'], 'admin.activity');
 
     // Printable login slips (this admin's session only)
     $r->get('/fletet-e-hyrjes/{batch:[a-f0-9]+}', [AdminSlips::class, 'show'], 'admin.slips');

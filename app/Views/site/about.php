@@ -18,6 +18,7 @@ $intro = setting('about_intro');
 $body = setting('about_body');
 $principal = setting('principal_name');
 $message = setting('principal_message');
+$founded = setting('school_founded_year');
 ?>
 <section class="page-intro">
     <div class="container">
@@ -31,7 +32,7 @@ $message = setting('principal_message');
         <?php if ($intro !== ''): ?>
             <p class="lead"><?= e($intro) ?></p>
         <?php else: ?>
-            <p class="lead">Gjimnaz<?= $city !== '' ? ' në ' . e($city) : '' ?><?= $shifts !== [] ? ', me ' . e(array_sum(array_column($shifts, 'classes'))) . ' klasa në ' . (count($shifts) > 1 ? 'dy ndërrime' : 'një ndërrim') : '' ?>.</p>
+            <p class="lead">Gjimnaz<?= $city !== '' ? ' në ' . e($city) : '' ?><?= $founded !== '' ? ', i themeluar më ' . e($founded) : '' ?><?= $shifts !== [] ? ', me ' . e(array_sum(array_column($shifts, 'classes'))) . ' klasa në ' . (count($shifts) > 1 ? 'dy ndërrime' : 'një ndërrim') : '' ?>.</p>
         <?php endif; ?>
     </div>
 </section>

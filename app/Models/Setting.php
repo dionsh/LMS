@@ -33,4 +33,17 @@ final class Setting extends Model
 
         return $value === null || $value === '' ? $default : $value;
     }
+
+    /** Stores a value (adding the setting when it is not there yet); the rest of the request sees it at once. */
+    public static function set(string $key, string $value): void
+    {
+        self::run(
+            'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
+            [$key, $value]
+        );
+
+        if (self::$cache !== null) {
+            self::$cache[$key] = $value;
+        }
+    }
 }

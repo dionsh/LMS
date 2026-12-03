@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Model;
+use DateTimeInterface;
 
 /**
  * Classes (paralelet), e.g. XII-1. Named SchoolClass because "Class" is reserved in PHP.
@@ -227,6 +228,41 @@ final class SchoolClass extends Model
               WHERE c.academic_year_id = ?
               ORDER BY c.grade_level, c.section',
             [$academicYearId]
+        );
+    }
+
+    /**
+     * Every class of the year in figures (Statistikat), counted as the school
+     * totals are: its active students and how many have signed in, its
+     * published assignments and those whose deadline has passed, the hand-ins
+     * of its active students for those, and its marks with their plain average.
+     */
+    public static function statistics(int $academicYearId, DateTimeInterface $now): array
+    {
+        return self::fetchAll(
+            "SELECT c.id, c.grade_level, c.section,
+                    (SELECT COUNT(*) FROM enrollments en JOIN users u ON u.id = en.student_id
+                      WHERE en.class_id = c.id AND u.status = 'active') AS students,
+                    (SELECT COUNT(*) FROM enrollments en JOIN users u ON u.id = en.student_id
+                      WHERE en.class_id = c.id AND u.status = 'active' AND u.last_login_at IS NOT NULL) AS signed_in,
+                    (SELECT COUNT(*) FROM assignments a JOIN class_subjects cs ON cs.id = a.class_subject_id
+                      WHERE cs.class_id = c.id AND a.status = 'published') AS assignments,
+                    (SELECT COUNT(*) FROM assignments a JOIN class_subjects cs ON cs.id = a.class_subject_id
+                      WHERE cs.class_id = c.id AND a.status = 'published' AND a.due_at < :now1) AS due,
+                    (SELECT COUNT(*) FROM submissions sb
+                       JOIN assignments a ON a.id = sb.assignment_id
+                       JOIN class_subjects cs ON cs.id = a.class_subject_id
+                       JOIN enrollments en ON en.student_id = sb.student_id AND en.class_id = c.id
+                       JOIN users u ON u.id = sb.student_id AND u.status = 'active'
+                      WHERE cs.class_id = c.id AND a.status = 'published' AND a.due_at < :now2) AS handed_in_due,
+                    (SELECT COUNT(*) FROM grades g JOIN class_subjects cs ON cs.id = g.class_subject_id
+                      WHERE cs.class_id = c.id) AS marks,
+                    (SELECT AVG(g.grade) FROM grades g JOIN class_subjects cs ON cs.id = g.class_subject_id
+                      WHERE cs.class_id = c.id) AS average
+               FROM classes c
+              WHERE c.academic_year_id = :year
+              ORDER BY c.grade_level, c.section",
+            ['now1' => $now, 'now2' => $now, 'year' => $academicYearId]
         );
     }
 

@@ -9,6 +9,7 @@ use App\Models\Announcement;
 use App\Models\Assessment;
 use App\Models\Assignment;
 use App\Models\ClassSubject;
+use App\Models\ContactMessage;
 use App\Models\Grade;
 use App\Models\GradeLevel;
 use App\Models\LessonPeriod;
@@ -38,6 +39,9 @@ final class DashboardView
 
     /** Entries of the activity log on the administrator's dashboard. */
     public const ACTIVITY = 8;
+
+    /** New contact messages on the administrator's dashboard. */
+    public const MESSAGES = 3;
 
     /**
      * The student's day (the lesson now, today's lessons), the homework still
@@ -171,6 +175,8 @@ final class DashboardView
             ],
             'activity'           => ActivityLog::recent(self::ACTIVITY),
             'posts'              => Post::latest(self::ITEMS),
+            'messages'           => ContactMessage::latestUnread(self::MESSAGES),
+            'unreadMessages'     => ContactMessage::countUnread(),
         ];
     }
 

@@ -47,4 +47,10 @@ final class GradeType extends Model
     {
         return self::fetchAll('SELECT id, code, name, weight FROM grade_types ORDER BY sort_order');
     }
+
+    /** How much the category weighs in a subject's average (0.25–5.00). */
+    public static function setWeight(int $id, float $weight): void
+    {
+        self::execute('UPDATE grade_types SET weight = ? WHERE id = ?', [number_format($weight, 2, '.', ''), $id]);
+    }
 }

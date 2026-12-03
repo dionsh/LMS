@@ -83,6 +83,7 @@ final class Navigation
                 self::section('Sistemi', [
                     self::item('site', 'Faqja e shkollës', '/admin/faqja', 'building'),
                     self::item('settings', 'Cilësimet', '/admin/cilesimet', 'settings'),
+                    self::item('statistics', 'Statistikat', '/admin/statistikat', 'pie'),
                     self::item('activity', 'Aktiviteti', '/admin/aktiviteti', 'activity'),
                 ]),
             ],

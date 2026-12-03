@@ -118,6 +118,22 @@ final class TermGrade extends Model
         );
     }
 
+    /**
+     * How many term grades each term of a year has (Statistikat).
+     *
+     * @return array<int, int> by term id
+     */
+    public static function countByTerm(int $academicYearId): array
+    {
+        $rows = self::fetchAll(
+            'SELECT tg.term_id, COUNT(*) AS total FROM term_grades tg JOIN terms t ON t.id = tg.term_id
+              WHERE t.academic_year_id = ? GROUP BY tg.term_id',
+            [$academicYearId]
+        );
+
+        return array_map('intval', array_column($rows, 'total', 'term_id'));
+    }
+
     public static function countSearch(int $academicYearId, array $filters): int
     {
         [$where, $params] = Grade::searchConditions($academicYearId, $filters, 'tg');

@@ -93,6 +93,48 @@ final class Grade extends Model
         );
     }
 
+    /**
+     * How many marks of each value a school year has (Statistikat).
+     *
+     * @return array<int, int> [5 => …, 4 => …, 3 => …, 2 => …, 1 => …]
+     */
+    public static function distribution(int $academicYearId): array
+    {
+        $counts = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $rows = self::fetchAll(
+            'SELECT g.grade, COUNT(*) AS total FROM grades g JOIN terms t ON t.id = g.term_id
+              WHERE t.academic_year_id = ? GROUP BY g.grade',
+            [$academicYearId]
+        );
+
+        foreach ($rows as $row) {
+            $counts[(int) $row['grade']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The year's marks per term: how many, and their plain average.
+     *
+     * @return array<int, array{marks: int, average: float}> by term id
+     */
+    public static function byTerm(int $academicYearId): array
+    {
+        $terms = [];
+        $rows = self::fetchAll(
+            'SELECT g.term_id, COUNT(*) AS marks, AVG(g.grade) AS average FROM grades g JOIN terms t ON t.id = g.term_id
+              WHERE t.academic_year_id = ? GROUP BY g.term_id',
+            [$academicYearId]
+        );
+
+        foreach ($rows as $row) {
+            $terms[(int) $row['term_id']] = ['marks' => (int) $row['marks'], 'average' => (float) $row['average']];
+        }
+
+        return $terms;
+    }
+
     /** One mark with the student, the class, the subject and its teacher — or null. */
     public static function find(int $id): ?array
     {

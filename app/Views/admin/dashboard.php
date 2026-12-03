@@ -14,6 +14,8 @@
  * @var list<array{0: string, 1: string, 2: bool, 3: ?string}> $setup  label, detail, done, page
  * @var list<array> $activity    ActivityLog::recent()
  * @var list<array> $posts       Post::latest(): the news written for the public site, drafts too
+ * @var list<array> $messages    ContactMessage::latestUnread(): opening one marks it as read (a POST)
+ * @var int        $unreadMessages
  */
 
 use App\Support\Format;
@@ -61,6 +63,7 @@ $shortcuts = [
     <section class="card span-7" aria-labelledby="activity-title">
         <header class="card__head">
             <h2 class="card__title" id="activity-title">Aktiviteti i fundit</h2>
+            <a class="link-arrow" href="<?= e(url('/admin/aktiviteti')) ?>">Të gjitha<span class="visually-hidden"> veprimet</span> <?= icon('arrow-right') ?></a>
         </header>
         <?php if ($activity === []): ?>
             <?= partial('partials/module-empty', [
@@ -98,6 +101,32 @@ $shortcuts = [
                     </li>
                 <?php endforeach; ?>
             </ul>
+        </section>
+
+        <section class="card" aria-labelledby="messages-title">
+            <header class="card__head">
+                <h2 class="card__title" id="messages-title">Mesazhet e reja<?= $unreadMessages > 0 ? ' <span class="card__count">' . e($unreadMessages) . '</span>' : '' ?></h2>
+                <a class="link-arrow" href="<?= e(url('/admin/mesazhet')) ?>">Të gjitha<span class="visually-hidden"> mesazhet</span> <?= icon('arrow-right') ?></a>
+            </header>
+            <?php if ($messages === []): ?>
+                <?= partial('partials/module-empty', [
+                    'icon'  => 'message',
+                    'title' => 'Nuk ka mesazhe të reja.',
+                    'text'  => 'Mesazhet që vizitorët dërgojnë nga faqja “Kontakti” vijnë këtu.',
+                ]) ?>
+            <?php else: ?>
+                <ul class="item-list" role="list">
+                    <?php foreach ($messages as $message): ?>
+                        <li>
+                            <form method="post" action="<?= e(url('/admin/mesazhet/' . $message['id'] . '/hap')) ?>">
+                                <?= csrf_field() ?>
+                                <span class="item__kicker"><?= e($message['name']) ?> · <?= e(Format::moment($message['created_at'], $now)) ?></span>
+                                <button class="item__title item__title--button" type="submit"><?= e($message['subject']) ?></button>
+                            </form>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </section>
 
         <section class="card" aria-labelledby="posts-title">

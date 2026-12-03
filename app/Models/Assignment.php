@@ -178,6 +178,103 @@ final class Assignment extends Model
     }
 
     /**
+     * Every assignment of a school year, for the administrator's oversight, in
+     * the order of a teacher's list: open ones first (soonest deadline first),
+     * then drafts, then those whose deadline has passed (most recent first).
+     *
+     * @param array{q?: string, class_id?: int, subject_id?: int, state?: string} $filters
+     */
+    public static function searchForAdmin(int $academicYearId, array $filters, DateTimeInterface $now, int $limit, int $offset): array
+    {
+        [$where, $params] = self::adminConditions($academicYearId, $filters, $now);
+
+        return self::fetchAll(
+            "SELECT a.id, a.title, a.due_at, a.status, a.published_at, a.class_subject_id,
+                    c.grade_level, c.section, s.name AS subject_name, gt.name AS type_name,
+                    u.first_name AS teacher_first_name, u.last_name AS teacher_last_name, tp.title AS teacher_title,
+                    (SELECT COUNT(*) FROM submissions sb WHERE sb.assignment_id = a.id) AS submissions,
+                    (SELECT COUNT(*) FROM enrollments en WHERE en.class_id = c.id) AS students
+               FROM assignments a
+               JOIN class_subjects cs ON cs.id = a.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+               JOIN subjects s ON s.id = cs.subject_id
+               JOIN grade_types gt ON gt.id = a.grade_type_id
+               LEFT JOIN users u ON u.id = cs.teacher_id
+               LEFT JOIN teacher_profiles tp ON tp.user_id = u.id
+              WHERE {$where}
+              ORDER BY CASE WHEN a.status = 'draft' THEN 1 WHEN a.due_at >= :now_o1 THEN 0 ELSE 2 END,
+                       CASE WHEN a.status = 'published' AND a.due_at < :now_o2 THEN NULL ELSE a.due_at END,
+                       a.due_at DESC, a.id DESC
+              LIMIT :limit OFFSET :offset",
+            $params + ['now_o1' => $now, 'now_o2' => $now, 'limit' => $limit, 'offset' => $offset]
+        );
+    }
+
+    /** @param array $filters as for searchForAdmin() */
+    public static function countForAdmin(int $academicYearId, array $filters, DateTimeInterface $now): int
+    {
+        [$where, $params] = self::adminConditions($academicYearId, $filters, $now);
+
+        return (int) self::fetchValue(
+            "SELECT COUNT(*)
+               FROM assignments a
+               JOIN class_subjects cs ON cs.id = a.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+               LEFT JOIN users u ON u.id = cs.teacher_id
+              WHERE {$where}",
+            $params
+        );
+    }
+
+    /**
+     * The year's homework in figures (Statistikat). "Expected" counts one
+     * hand-in per active student of the class for every published assignment
+     * whose deadline has passed, and "handed_in_due" how many of those came;
+     * the rest covers every hand-in of the year by its state and lateness.
+     *
+     * @return array{published: int, drafts: int, due: int, expected: int, handed_in_due: int,
+     *               handed_in: int, late: int, reviewed: int, waiting: int, returned: int}
+     */
+    public static function statistics(int $academicYearId, DateTimeInterface $now): array
+    {
+        $assignments = self::fetchOne(
+            "SELECT COALESCE(SUM(x.status = 'published'), 0) AS published,
+                    COALESCE(SUM(x.status = 'draft'), 0) AS drafts,
+                    COALESCE(SUM(x.is_due), 0) AS due,
+                    COALESCE(SUM(CASE WHEN x.is_due = 1 THEN x.students END), 0) AS expected,
+                    COALESCE(SUM(CASE WHEN x.is_due = 1 THEN x.handed_in END), 0) AS handed_in_due
+               FROM (SELECT a.status, (a.status = 'published' AND a.due_at < :now) AS is_due,
+                            (SELECT COUNT(*) FROM enrollments en JOIN users u ON u.id = en.student_id
+                              WHERE en.class_id = cs.class_id AND u.status = 'active') AS students,
+                            (SELECT COUNT(*) FROM submissions sb
+                               JOIN enrollments en ON en.student_id = sb.student_id AND en.class_id = cs.class_id
+                               JOIN users u ON u.id = sb.student_id AND u.status = 'active'
+                              WHERE sb.assignment_id = a.id) AS handed_in
+                       FROM assignments a
+                       JOIN class_subjects cs ON cs.id = a.class_subject_id
+                       JOIN classes c ON c.id = cs.class_id
+                      WHERE c.academic_year_id = :year) x",
+            ['now' => $now, 'year' => $academicYearId]
+        ) ?? [];
+
+        $submissions = self::fetchOne(
+            "SELECT COUNT(*) AS handed_in,
+                    COALESCE(SUM(sb.submitted_at > a.due_at), 0) AS late,
+                    COALESCE(SUM(sb.status = 'reviewed'), 0) AS reviewed,
+                    COALESCE(SUM(sb.status = 'submitted'), 0) AS waiting,
+                    COALESCE(SUM(sb.status = 'returned'), 0) AS returned
+               FROM submissions sb
+               JOIN assignments a ON a.id = sb.assignment_id
+               JOIN class_subjects cs ON cs.id = a.class_subject_id
+               JOIN classes c ON c.id = cs.class_id
+              WHERE c.academic_year_id = ? AND a.status = 'published'",
+            [$academicYearId]
+        ) ?? [];
+
+        return array_map('intval', $assignments + $submissions);
+    }
+
+    /**
      * @param array{class_subject_id: int, grade_type_id: int, title: string, description: string, instructions: ?string,
      *              due_at: string, max_points: ?string, allow_late: bool} $data
      */
@@ -243,6 +340,45 @@ final class Assignment extends Model
             'points'       => $data['max_points'],
             'late'         => $data['allow_late'],
         ];
+    }
+
+    /**
+     * The oversight's filters: a word in the title or the teacher's name, a
+     * class, a subject and a state. Only fixed SQL fragments are joined.
+     *
+     * @return array{0: string, 1: array<string, mixed>} WHERE clause and its parameters
+     */
+    private static function adminConditions(int $academicYearId, array $filters, DateTimeInterface $now): array
+    {
+        $where = 'c.academic_year_id = :year';
+        $params = ['year' => $academicYearId];
+
+        $q = trim((string) ($filters['q'] ?? ''));
+        if ($q !== '') {
+            $like = '%' . addcslashes($q, '\\%_') . '%';
+            $where .= " AND (a.title LIKE :q1 OR CONCAT(u.first_name, ' ', u.last_name) LIKE :q2)";
+            $params += ['q1' => $like, 'q2' => $like];
+        }
+
+        if (isset($filters['class_id'])) {
+            $where .= ' AND cs.class_id = :class';
+            $params['class'] = (int) $filters['class_id'];
+        }
+
+        if (isset($filters['subject_id'])) {
+            $where .= ' AND cs.subject_id = :subject';
+            $params['subject'] = (int) $filters['subject_id'];
+        }
+
+        $condition = self::STATE_CONDITIONS[$filters['state'] ?? ''] ?? null;
+        if ($condition !== null) {
+            $where .= ' AND ' . $condition;
+            if (str_contains($condition, ':now_state')) {
+                $params['now_state'] = $now;
+            }
+        }
+
+        return [$where, $params];
     }
 
     /** @return array{0: string, 1: array<string, mixed>} WHERE clause and its parameters */

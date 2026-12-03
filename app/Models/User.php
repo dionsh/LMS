@@ -297,6 +297,41 @@ final class User extends Model
         return $counts;
     }
 
+    /**
+     * Who has started using the portal (Statistikat): the active students
+     * enrolled in the year and the active teachers — how many of them have
+     * been given credentials and how many have signed in at least once.
+     *
+     * @return array{students: int, students_credentials: int, students_signed: int,
+     *               teachers: int, teachers_credentials: int, teachers_signed: int}
+     */
+    public static function accessCounts(int $academicYearId): array
+    {
+        $students = self::fetchOne(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(u.password_hash IS NOT NULL), 0) AS credentials,
+                    COALESCE(SUM(u.last_login_at IS NOT NULL), 0) AS signed
+               FROM enrollments en
+               JOIN users u ON u.id = en.student_id
+              WHERE en.academic_year_id = ? AND u.status = 'active'",
+            [$academicYearId]
+        ) ?? [];
+        $teachers = self::fetchOne(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(password_hash IS NOT NULL), 0) AS credentials,
+                    COALESCE(SUM(last_login_at IS NOT NULL), 0) AS signed
+               FROM users
+              WHERE role = 'teacher' AND status = 'active'"
+        ) ?? [];
+
+        return [
+            'students'             => (int) ($students['total'] ?? 0),
+            'students_credentials' => (int) ($students['credentials'] ?? 0),
+            'students_signed'      => (int) ($students['signed'] ?? 0),
+            'teachers'             => (int) ($teachers['total'] ?? 0),
+            'teachers_credentials' => (int) ($teachers['credentials'] ?? 0),
+            'teachers_signed'      => (int) ($teachers['signed'] ?? 0),
+        ];
+    }
+
     /** Active people who have never signed in (no slip issued yet, or slip not used yet). */
     public static function countNeverSignedIn(): int
     {

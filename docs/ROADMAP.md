@@ -345,17 +345,29 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - the footer: social pages and useful links (`UsefulLink`) when there are any
     - the student's dashboard: "Nga shkolla", the newest news
     - sample news for development: `database/demo/posts.php`
-- 🔜 **T18 · Admin: school content & insight**
+- ✅ **T18 · Admin: school content & insight** — **done 3 Dec 2026**: `tests/admin_test.sh` passes 296/296.
+  - Verified:
+    - *Faqja e shkollës*: no name, an e-mail that is not one, a year of two digits or still to come, a phone of letters, a `javascript:` or `ftp:` address and a tagline over 200 characters are refused (the form keeps what was typed); nothing is stored or logged. A good save stores the values as typed (the e-mail in lowercase) and is logged once, naming the fields that changed. The public site shows it at once: the tagline escaped in the footer, the phone, the Facebook page, the founding year on Rreth nesh, the e-mail on Kontakti. Saving unchanged logs nothing; a browser's line breaks are stored as `\n`, so the same text sent again is unchanged;
+    - *Pyetje të shpeshta*: no question or answer, an order of letters or of 1000, a question over 300 characters are refused, nothing stored; a question takes the place given, or the end without one; published or kept aside (not on the public page); answers in paragraphs, markup as text; changed, moved first, unchanged (nothing logged), refused on its own row, deleted; unknown → 404, GET on deleting → 405;
+    - *Lidhjet e dobishme*: no name or address, `javascript:`, `ftp:` and an address without `https://` are refused; a link shows in the footer, opening apart, its description escaped as its title; changed, unchanged, deleted, each logged;
+    - *Cilësimet*: thresholds that fall, letters, 0 or 101, an upload of 0 or 999 MB, a weight of 0, 6, letters or three decimals are refused (on their field), nothing stored; a good save stores the thresholds, the largest upload and the weights ("1,5" accepted) and logs the old and new values; 46 of 100 points then suggest a 2 and the teacher's form takes files up to the new size; unchanged logs nothing;
+    - *Mesazhet*: newest first, the unread ones counted and marked, only the unread ones, found by e-mail, a `%` only a sign; the dashboard lists the new ones with their count, opening one with a POST; GET marks nothing as read; the text in paragraphs, escaped; the reply by e-mail; opening marks it read (the first moment kept), unread again, deleted (logged with its subject and sender); GET or no token on deleting changes nothing; unknown → 404;
+    - *Aktiviteti*: newest first, who did it and as what, from which network; by area (the school's page and settings, communication, the structure), by a word and by a name; a `%` only a sign; unknown areas and odd pages ignored; the dashboard leads to the whole log;
+    - *Detyrat*: every assignment of the year counted, drafts too, with the teacher and how many handed it in, open ones before drafts before past ones; by state, class, subject, title and the teacher's name; odd filters ignored; an assignment read-only with its class's table (the description escaped, no way to change it), a draft said to be unseen by the class, what a student handed in (escaped, its state); unknown → 404;
+    - *Statistikat*: the students who signed in, the year's marks, the fives, the published assignments, a class's students and its share handed in — all equal to the database;
+    - every page: teachers and students get 403, guests the sign-in page; a POST without the token gets the expired-session page; the sidebar marks the page.
   - Deliverables:
-    - school-information and platform-settings editor (incl. grade weights)
-    - FAQ and useful links
-    - contact inbox, activity log, statistics
-    - on the administrator's dashboard: new contact messages; *Aktiviteti i fundit* leads to the whole log
-    - *Detyrat* for the administrator (`/admin/detyrat`, already in the sidebar): every assignment of the year by class, subject and state, opening it read-only (oversight)
+    - *Faqja e shkollës* (`/admin/faqja`, `SiteContentController`, `Services/SchoolSettings`): the school's name, contact details, social pages and the texts of Rreth nesh, each field saying where it shows; the founding year in the lead of Rreth nesh
+    - *Pyetjet e shpeshta* and *Lidhjet e dobishme* (`/admin/faqja/pyetjet`, `/admin/faqja/lidhjet`, `Services/SiteContent`)
+    - *Cilësimet* (`/admin/cilesimet`, `Services/PlatformSettings`): the grade thresholds, the largest upload (up to what the server takes), the weight of each category of mark
+    - *Mesazhet* (`/admin/mesazhet`, `MessageController`), *Aktiviteti* (`/admin/aktiviteti`, `ActivityLog::search()`, areas in `Labels::ACTIVITY_AREAS`)
+    - *Statistikat* (`/admin/statistikat`, `Services/SchoolStatistics`), added to the sidebar
+    - *Detyrat* for the administrator (`/admin/detyrat`, `/admin/dorezimet/{id}`): read-only oversight of every assignment of the year
+    - on the administrator's dashboard: *Mesazhet e reja* with their count; *Aktiviteti i fundit* leads to the whole log
 
 ## Phase 5 — Quality & launch
 
-- ⬜ **T19 · UI refinement**
+- 🔜 **T19 · UI refinement**
   - Deliverable: editorial polish, motion, empty states, and a full review of the Albanian copy against the glossary.
 - ⬜ **T20 · End-to-end testing**
   - Deliverables:

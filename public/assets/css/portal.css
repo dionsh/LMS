@@ -1465,6 +1465,106 @@
 /* Badges under a row's text in a table (pinned, expired …) */
 .table__badges { margin-top: var(--space-2); }
 
+/* ================================================================ school content & insight (admin) */
+
+/* A contact message: answer, mark unread — under the sender's details */
+.message-actions { margin-top: var(--space-5); }
+
+/* The network an entry of the activity log came from */
+.activity__ip { font-variant-numeric: tabular-nums; }
+
+/* Cilësimet: the four thresholds and the weights side by side; a number with its unit */
+.thresholds,
+.weights {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-4);
+}
+
+.input-unit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    font-weight: 600;
+}
+
+/* Faqja e shkollës: each question and link is its own small form */
+.faq-admin {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The delete button sits on the row of Ruaj, at the card's corner (a form of its own: forms do not nest) */
+.faq-admin__item { position: relative; }
+
+.faq-admin__state { margin: 0; }
+
+.faq-admin__delete {
+    position: absolute;
+    right: var(--space-5);
+    bottom: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+    .faq-admin__delete {
+        right: var(--space-6);
+        bottom: var(--space-6);
+    }
+}
+
+.faq-form__row {
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-5);
+}
+
+.faq-form__row .check { min-height: 2.75rem; }
+
+.faq-form__grow { flex: 1 1 18rem; }
+
+/* Statistikat: how the year's marks are spread, a bar for each mark */
+.spread {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.spread__row {
+    display: grid;
+    grid-template-columns: auto minmax(6.5rem, 9rem) minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.spread__label {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.spread__bar { width: 100%; }
+
+.spread__count {
+    font-weight: 700;
+    text-align: right;
+}
+
+.spread__terms {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 30rem) {
+    .spread__row { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .spread__count { grid-column: 3; grid-row: 1; }
+    .spread__bar { grid-column: 1 / -1; grid-row: 2; }
+}
+
 /* ================================================================ bottom tab bar (phones) */
 
 .tabbar {

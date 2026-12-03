@@ -594,13 +594,15 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | `/admin/orari/numrat?ndrrimi=1\|2` (POST `/{shift}`, `/{shift}/apliko`) | the timetable in numbers per shift: typed as printed, checked, applied to the classes |
 | `/admin/kujdestaria?ndrrimi=1\|2` (POST `/{shift}`; `/vendet/shto`, `/vendet/{id}`, `/vendet/{id}/fshij`) | daily duty roster per shift; duty posts |
 | `/admin/notat` (`?lista=gjysmevjetori&q=&klasa=&lenda=&gjysmevjetori=`) · `/admin/notat/{id}` · `/admin/notat/gjysmevjetori/{id}` | marks and term grades of the year; correcting one, with a reason and its history |
-| `/admin/detyrat` | oversight of assignments |
+| `/admin/detyrat` (`?q=&klasa=&lenda=&gjendja=aktive\|skicat\|te-kaluara`) · `/admin/detyrat/{id}` · `/admin/dorezimet/{id}` | oversight of every assignment of the year, read-only: the list, one assignment with its class's table, what one student handed in |
 | `/admin/lajmet` (`?q=&kategoria=&gjendja=skicat\|te-publikuara\|ne-fokus`) · `/shto` (`?kategoria=`) · `/{id}` · `/{id}/ndrysho` (+ POST `/{id}/publiko`, `/{id}/skice`, `/{id}/fshij`) | posts: list, write, the preview as it will read, change; publish, back to a draft, delete |
 | `/admin/kategorite` (POST `/shto`, `/{id}`, `/{id}/fshij`) | the sections of the news: add, rename and order, delete while empty |
 | `/admin/njoftimet` (`?q=&per=&klasa=&gjendja=aktive\|skaduara`) · `/shto` · `/{id}/ndrysho` (+ POST `/{id}/fshij`) | every announcement, the teachers’ too: find, write (everyone, the students, the teachers or one class), change or delete any |
-| `/admin/mesazhet` | contact inbox |
-| `/admin/faqja` · `/admin/cilesimet` | school info, FAQ, links · platform settings & grade weights |
-| `/admin/aktiviteti` | activity log |
+| `/admin/mesazhet` (`?lista=te-palexuara&q=`) · `/admin/mesazhet/{id}` (+ POST `/{id}/hap`, `/{id}/palexuar`, `/{id}/fshij`) | the contact form's inbox: opening one (a POST) marks it as read; mark unread, answer by e-mail, delete (logged) |
+| `/admin/faqja` (POST) · `/admin/faqja/pyetjet` (POST `/shto`, `/{id}`, `/{id}/fshij`) · `/admin/faqja/lidhjet` (POST `/shto`, `/{id}`, `/{id}/fshij`) | what the public site says: the school's details and the texts of Rreth nesh; the questions of Pyetje të shpeshta; the useful links of the footer |
+| `/admin/cilesimet` (POST) | platform settings: the thresholds at which points suggest a mark, the largest upload, the weight of each category of mark |
+| `/admin/statistikat` | the current year in figures: who has signed in, homework handed in and marked, how the marks are spread, the same per class |
+| `/admin/aktiviteti` (`?fusha=&q=`) | the whole activity log by area (`Labels::ACTIVITY_AREAS`) and by a word or a name |
 
 ---
 
