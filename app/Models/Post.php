@@ -89,6 +89,75 @@ final class Post extends Model
         );
     }
 
+    // ------------------------------------------------------------------
+    // The public site: published posts only
+    // ------------------------------------------------------------------
+
+    /**
+     * Published posts, the newest first — of one section when given, without
+     * the ones in $except (already shown higher up the page).
+     *
+     * @param list<int> $except
+     */
+    public static function published(?int $categoryId, int $limit, int $offset = 0, array $except = []): array
+    {
+        [$where, $params] = self::publicConditions($categoryId, $except);
+
+        return self::fetchAll(
+            'SELECT ' . self::COLUMNS . ' FROM posts p ' . self::JOINS . '
+              WHERE ' . $where . '
+              ORDER BY p.published_at DESC, p.id DESC
+              LIMIT :limit OFFSET :offset',
+            $params + ['limit' => $limit, 'offset' => $offset]
+        );
+    }
+
+    public static function countPublished(?int $categoryId): int
+    {
+        [$where, $params] = self::publicConditions($categoryId, []);
+
+        return (int) self::fetchValue('SELECT COUNT(*) FROM posts p WHERE ' . $where, $params);
+    }
+
+    /** The published post at this address, or null (a draft is not on the site). */
+    public static function findPublished(string $slug): ?array
+    {
+        return self::fetchOne(
+            'SELECT ' . self::COLUMNS . ' FROM posts p ' . self::JOINS . " WHERE p.slug = ? AND p.status = 'published'",
+            [$slug]
+        );
+    }
+
+    /** The newest published post marked "Në fokus", or null. */
+    public static function featured(): ?array
+    {
+        return self::fetchOne(
+            'SELECT ' . self::COLUMNS . ' FROM posts p ' . self::JOINS . "
+              WHERE p.status = 'published' AND p.is_featured = 1
+              ORDER BY p.published_at DESC, p.id DESC
+              LIMIT 1"
+        );
+    }
+
+    /** @return array{0: string, 1: array<string, mixed>} */
+    private static function publicConditions(?int $categoryId, array $except): array
+    {
+        $where = "p.status = 'published'";
+        $params = [];
+
+        if ($categoryId !== null) {
+            $where .= ' AND p.category_id = :category';
+            $params['category'] = $categoryId;
+        }
+
+        foreach (array_values(array_unique(array_map('intval', $except))) as $i => $id) {
+            $where .= ' AND p.id <> :except' . $i;
+            $params['except' . $i] = $id;
+        }
+
+        return [$where, $params];
+    }
+
     public static function slugTaken(string $slug, ?int $exceptId = null): bool
     {
         return (bool) self::fetchValue(

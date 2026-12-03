@@ -22,6 +22,15 @@ final class Enrollment extends Model
         );
     }
 
+    /** Active students enrolled in a class this year (the public site's numbers). */
+    public static function countActive(int $academicYearId): int
+    {
+        return (int) self::fetchValue(
+            "SELECT COUNT(*) FROM enrollments en JOIN users u ON u.id = en.student_id WHERE en.academic_year_id = ? AND u.status = 'active'",
+            [$academicYearId]
+        );
+    }
+
     /** Take a student out of their class for a year (e.g. transferred to another school). */
     public static function remove(int $studentId, int $academicYearId): void
     {

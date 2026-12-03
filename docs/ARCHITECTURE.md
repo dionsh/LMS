@@ -508,7 +508,7 @@ Unread counts appear in the top bar (the bell, “9+” above nine). *Lajmërime
 
 ### 9.6 Public website pages
 
-All content comes from the DB:
+Built in T17. All content comes from the DB, and nothing is invented: a part the school has not written yet (its introduction, the principal's word, a map, social pages) is simply not shown, and sentences that stand in for it are made only of facts the system keeps (the city from the address, the grades, the number of classes and shifts). Numbers, shifts, the curriculum and the staff are read live (`Services/SchoolFacts`). Articles carry their canonical address and `og:` tags for sharing. Kontakti stores messages for the administrator's inbox with a honeypot and a limit per network (5 in 10 minutes, 20 a day: a whole school shares one address).
 
 | Page | Content source |
 |---|---|

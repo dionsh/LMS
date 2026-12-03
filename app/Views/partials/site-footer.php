@@ -4,16 +4,22 @@
  * filled them in (Faqja e shkollës) — nothing is shown as a placeholder.
  */
 
+use App\Models\UsefulLink;
 use App\Support\Navigation;
 
 $schoolName = setting('school_name', 'Gjimnazi “Kuvendi i Arbërit”');
 $address = trim(setting('school_address') . (setting('school_city') !== '' ? ', ' . setting('school_city') : ''), ', ');
 $phone = setting('school_phone');
 $email = setting('school_email');
+$social = array_filter([
+    'Facebook'  => setting('facebook_url'),
+    'Instagram' => setting('instagram_url'),
+], static fn (string $link): bool => preg_match('~^https?://~i', $link) === 1);
+$links = UsefulLink::all();
 ?>
 <footer class="site-footer">
     <div class="container">
-        <div class="site-footer__grid">
+        <div class="site-footer__grid<?= $links !== [] ? ' site-footer__grid--links' : '' ?>">
             <div class="site-footer__about">
                 <?= partial('partials/brand', ['variant' => 'light']) ?>
                 <p class="site-footer__statement">
@@ -46,9 +52,23 @@ $email = setting('school_email');
                         <li><?= icon('mail', 'icon--sm') ?><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li>
                     <?php endif; ?>
                     <li><?= icon('message', 'icon--sm') ?><a href="<?= e(url('/kontakti')) ?>">Na shkruani</a></li>
+                    <?php foreach ($social as $network => $link): ?>
+                        <li><?= icon('external', 'icon--sm') ?><a href="<?= e($link) ?>" rel="noopener noreferrer" target="_blank"><?= e($network) ?></a></li>
+                    <?php endforeach; ?>
                     <li><?= icon('lock', 'icon--sm') ?><a href="<?= e(url('/hyr')) ?>">Portali mësimor</a></li>
                 </ul>
             </div>
+
+            <?php if ($links !== []): ?>
+                <nav aria-labelledby="footer-links">
+                    <h2 id="footer-links">Lidhje të dobishme</h2>
+                    <ul role="list">
+                        <?php foreach ($links as $link): ?>
+                            <li><a href="<?= e($link['url']) ?>" rel="noopener noreferrer" target="_blank"<?= $link['description'] !== null && $link['description'] !== '' ? ' title="' . e($link['description']) . '"' : '' ?>><?= e($link['title']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            <?php endif; ?>
         </div>
 
         <div class="site-footer__bottom">

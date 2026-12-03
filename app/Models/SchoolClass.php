@@ -27,6 +27,20 @@ final class SchoolClass extends Model
         return (int) self::fetchValue('SELECT COUNT(*) FROM classes WHERE academic_year_id = ?', [$academicYearId]);
     }
 
+    /** @return array<int, array<int, int>> shift => [grade level => classes], for the year */
+    public static function countByShiftAndGrade(int $academicYearId): array
+    {
+        $counts = [];
+        foreach (self::fetchAll(
+            'SELECT shift, grade_level, COUNT(*) AS classes FROM classes WHERE academic_year_id = ? GROUP BY shift, grade_level ORDER BY shift, grade_level',
+            [$academicYearId]
+        ) as $row) {
+            $counts[(int) $row['shift']][(int) $row['grade_level']] = (int) $row['classes'];
+        }
+
+        return $counts;
+    }
+
     public static function countWithHomeroom(int $academicYearId): int
     {
         return (int) self::fetchValue(

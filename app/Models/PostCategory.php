@@ -25,6 +25,23 @@ final class PostCategory extends Model
         );
     }
 
+    /** The sections that have published posts, in order (the public site's tabs). */
+    public static function withPublished(): array
+    {
+        return self::fetchAll(
+            "SELECT pc.id, pc.name, pc.slug, COUNT(p.id) AS published
+               FROM post_categories pc
+               JOIN posts p ON p.category_id = pc.id AND p.status = 'published'
+              GROUP BY pc.id, pc.name, pc.slug, pc.sort_order
+              ORDER BY pc.sort_order, pc.name, pc.id"
+        );
+    }
+
+    public static function findBySlug(string $slug): ?array
+    {
+        return self::fetchOne('SELECT id, name, slug, sort_order FROM post_categories WHERE slug = ?', [$slug]);
+    }
+
     public static function find(int $id): ?array
     {
         return self::fetchOne(

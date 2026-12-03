@@ -111,6 +111,40 @@ final class Subject extends Model
         return $choices;
     }
 
+    /**
+     * The electives the classes of a year take, per grade, with the subject
+     * whose place they take and how many classes take each:
+     * [level => [['name' => …, 'fills_name' => …, 'classes' => 6], …]]
+     */
+    public static function electivesInUse(int $academicYearId): array
+    {
+        $byGrade = [];
+        foreach (self::fetchAll(
+            'SELECT c.grade_level, s.name, f.name AS fills_name, COUNT(*) AS classes
+               FROM class_subjects cs
+               JOIN classes c ON c.id = cs.class_id
+               JOIN subjects s ON s.id = cs.subject_id
+               JOIN subjects f ON f.id = s.fills_subject_id
+              WHERE c.academic_year_id = ?
+              GROUP BY c.grade_level, s.id, s.name, s.sort_order, f.name
+              ORDER BY c.grade_level, s.sort_order, s.name',
+            [$academicYearId]
+        ) as $row) {
+            $byGrade[(int) $row['grade_level']][] = $row;
+        }
+
+        return $byGrade;
+    }
+
+    /** How many different subjects the classes of a year are taught. */
+    public static function countTaught(int $academicYearId): int
+    {
+        return (int) self::fetchValue(
+            'SELECT COUNT(DISTINCT cs.subject_id) FROM class_subjects cs JOIN classes c ON c.id = cs.class_id WHERE c.academic_year_id = ?',
+            [$academicYearId]
+        );
+    }
+
     /** Does another subject stand in for this one (is it the place of an elective)? */
     public static function hasElectives(int $id): bool
     {

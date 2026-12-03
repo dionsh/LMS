@@ -73,6 +73,15 @@ Run after `test-accounts.php` and `school.php`. Times are counted from the day t
 
 It is safe to run again (an announcement its author already has, with the same title, is left alone). The tests never depend on it.
 
+## Sample news (`php database/demo/posts.php`)
+
+Run after `test-accounts.php`. Dates are counted from the day the script runs.
+- Six published posts across the four sections (*Lajme*, *Arritje*, *Aktivitete*, *Shpallje*), published over the last three weeks, so Ballina, *Lajme*, an article and "Në fokus" have something to show. The newest of *Lajme* is in "Në fokus", with the school's photo as its cover (copied into `public/uploads/posts/`).
+- One draft, which only the administrator sees.
+- The texts are samples. They must never reach the live server: the launch checklist (T23) removes them with the test accounts.
+
+It is safe to run again (a post with the same title is left alone). The tests never depend on it.
+
 Rebuild everything from scratch (development only):
 
 ```
@@ -82,6 +91,7 @@ C:\xampp_ick\php\php.exe database/demo/test-accounts.php
 C:\xampp_ick\php\php.exe database/demo/school.php
 C:\xampp_ick\php\php.exe database/demo/coursework.php
 C:\xampp_ick\php\php.exe database/demo/announcements.php
+C:\xampp_ick\php\php.exe database/demo/posts.php
 ```
 
 The school's real first administrator is created with `php database/create-admin.php` instead. That script generates a username and a one-time temporary password.

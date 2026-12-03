@@ -32,6 +32,37 @@ final class TeacherProfile extends Model
         );
     }
 
+    /**
+     * The staff shown on the public site: active teachers whose profile says
+     * so, by surname, each with the subjects they teach and the class they
+     * lead this year. Nothing private: no username, e-mail or phone.
+     */
+    public static function forWebsite(int $academicYearId): array
+    {
+        return self::fetchAll(
+            "SELECT u.id, u.first_name, u.last_name, tp.title, tp.specialization, tp.bio,
+                    (SELECT GROUP_CONCAT(s.name ORDER BY s.sort_order, s.name SEPARATOR '|')
+                       FROM teacher_subjects ts JOIN subjects s ON s.id = ts.subject_id
+                      WHERE ts.teacher_id = u.id AND s.is_active = 1) AS subjects,
+                    hc.grade_level AS homeroom_grade, hc.section AS homeroom_section
+               FROM teacher_profiles tp
+               JOIN users u ON u.id = tp.user_id
+               LEFT JOIN classes hc ON hc.homeroom_teacher_id = u.id AND hc.academic_year_id = :year
+              WHERE tp.show_on_website = 1 AND u.role = 'teacher' AND u.status = 'active'
+              ORDER BY u.last_name, u.first_name, u.id",
+            ['year' => $academicYearId]
+        );
+    }
+
+    /** How many teachers the public site shows. */
+    public static function countOnWebsite(): int
+    {
+        return (int) self::fetchValue(
+            "SELECT COUNT(*) FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id
+              WHERE tp.show_on_website = 1 AND u.role = 'teacher' AND u.status = 'active'"
+        );
+    }
+
     /** The teacher's title ("Prof."), or null when they have none. */
     public static function title(int $userId): ?string
     {

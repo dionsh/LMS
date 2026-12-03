@@ -38,7 +38,10 @@ use App\Controllers\Auth\PasswordController;
 use App\Controllers\Dev\StyleGuideController;
 use App\Controllers\Dev\SystemController;
 use App\Controllers\FileController;
+use App\Controllers\Site\ContactController;
 use App\Controllers\Site\HomeController;
+use App\Controllers\Site\NewsController;
+use App\Controllers\Site\SchoolController;
 use App\Controllers\Student\AnnouncementController as StudentAnnouncements;
 use App\Controllers\Student\AssessmentController as StudentAssessments;
 use App\Controllers\Student\AssignmentController as StudentAssignments;
@@ -63,6 +66,15 @@ use App\Core\Router;
 // Public website
 // ---------------------------------------------------------------------
 $router->get('/', [HomeController::class, 'index'], 'home');
+$router->get('/lajme', [NewsController::class, 'index'], 'news');
+$router->get('/lajme/kategoria/{slug:[a-z0-9-]+}', [NewsController::class, 'category'], 'news.category');
+$router->get('/lajme/{slug:[a-z0-9-]+}', [NewsController::class, 'show'], 'news.show');
+$router->get('/rreth-nesh', [SchoolController::class, 'about'], 'about');
+$router->get('/programet', [SchoolController::class, 'programs'], 'programs');
+$router->get('/stafi', [SchoolController::class, 'staff'], 'staff');
+$router->get('/pyetje-te-shpeshta', [SchoolController::class, 'faq'], 'faq');
+$router->get('/kontakti', [ContactController::class, 'show'], 'contact');
+$router->post('/kontakti', [ContactController::class, 'send'], 'contact.send');
 
 // ---------------------------------------------------------------------
 // Signing in and out (there is no sign-up: accounts come from the school)

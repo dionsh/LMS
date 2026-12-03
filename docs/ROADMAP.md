@@ -329,13 +329,23 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - *Kategoritë e lajmeve* (`/admin/kategorite`, `Services/PostCategories`)
     - the article as it is read (`partials/article`, `.article` in `components.css`), ready for the public page in T17
     - on the administrator's dashboard: *Lajmet e fundit*, and "Shkruaj lajm" among the shortcuts
-- 🔜 **T17 · Public pages**
+- ✅ **T17 · Public pages** — **done 3 Dec 2026**: `tests/site_test.sh` passes 135/135.
+  - Verified:
+    - Ballina: the statement with the school's name for every reader, a lead made of facts (or the school's own sentence once it has one), "Në fokus" (the newest featured post, its summary as the quotation, its photo), the latest news without repeating it, a title's markup shown as text, never a draft; the numbers equal the database (students this year, teachers on the site, classes, subjects taught); the programmes with the real shifts (XI in both); the principal's word only once there is one, escaped; the way into the portal;
+    - Lajme: the newest first, twelve a page with a second page, the sections as pills (marked), a section's own list, an unknown section, a draft or an odd address → 404, a post taken back → gone; an article with its photo and caption, its section, more news, its canonical address and how it is shared (`og:` tags, the photo), markup escaped in the text and in the page title;
+    - Rreth nesh: a lead made of facts while the school has written none, its own introduction and text (in paragraphs, escaped) once it has, the shifts' hours from the bell schedule and their grades, the principal, the address, the map only when given and only http(s);
+    - Programet: every grade's subjects and lessons a week equal the curriculum, the elective and in how many classes; Stafi: exactly the teachers the site may show, with their subjects and the class they lead, no e-mail, one kept off the site not shown;
+    - Pyetje të shpeshta: none yet says so; in their order, answers escaped, unpublished ones hidden;
+    - Kontakti: nothing filled in, an e-mail that is not one, a message over 5 000 characters refused (kept, escaped), nothing stored; a message stored with its network and thanked for; a robot filling the hidden field thanked and dropped; the sixth message in ten minutes from one network refused (429) until the window passes; no token → 403;
+    - the footer from the settings: useful links (only http(s)), the school's social page, the contact details; the student's dashboard shows the newest news of the school; the menu marks Lajme on an article; every page answers.
   - Deliverables:
-    - Ballina, Lajme (list / category / article), Rreth nesh, Programet, Stafi, Pyetje të shpeshta
-    - Kontakti (form → admin inbox, honeypot, rate limit)
-    - footer driven by settings
-    - on the student's dashboard: one line of school news, leading to the article
-- ⬜ **T18 · Admin: school content & insight**
+    - Ballina (`site/home`), Lajme with sections and pages, the article (`partials/article`, `partials/story`; canonical address and `og:` tags in `partials/head`)
+    - Rreth nesh, Programet, Stafi, Pyetje të shpeshta (`SchoolController`; `Services/SchoolFacts`: numbers, shifts, programmes — all from the school's data)
+    - Kontakti (`ContactController`, `Services/ContactForm`: honeypot, 5 messages per 10 minutes and 20 a day per network) → `contact_messages` for the inbox (T18)
+    - the footer: social pages and useful links (`UsefulLink`) when there are any
+    - the student's dashboard: "Nga shkolla", the newest news
+    - sample news for development: `database/demo/posts.php`
+- 🔜 **T18 · Admin: school content & insight**
   - Deliverables:
     - school-information and platform-settings editor (incl. grade weights)
     - FAQ and useful links

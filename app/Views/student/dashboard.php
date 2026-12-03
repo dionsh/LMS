@@ -20,6 +20,7 @@
  * @var array{value: ?float, basis: ?string, counted: int} $overall  GradeBook::overall() of that term
  * @var list<array> $announcements
  * @var int         $announcementCount
+ * @var array|null  $schoolNews  the newest published post of the school's site
  */
 
 use App\Services\Assessments;
@@ -209,6 +210,12 @@ $count = static fn (int $n): string => $n > 0 ? ' <span class="card__count">' . 
             ]) ?>
         <?php else: ?>
             <?= partial('partials/announcement-brief', ['announcements' => $announcements, 'listPath' => '/nxenesi/njoftimet', 'now' => $now]) ?>
+        <?php endif; ?>
+        <?php if ($schoolNews !== null): ?>
+            <p class="module-note school-news">
+                <?= icon('newspaper', 'icon--sm') ?>
+                <span>Nga shkolla: <a href="<?= e(url('/lajme/' . $schoolNews['slug'])) ?>"><?= e($schoolNews['title']) ?></a></span>
+            </p>
         <?php endif; ?>
     </section>
 </div>

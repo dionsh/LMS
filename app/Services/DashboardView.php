@@ -64,6 +64,8 @@ final class DashboardView
             'overall'           => GradeBook::overall([], []),
             'announcements'     => Announcement::forStudent($classId, $moment, self::ANNOUNCEMENTS),
             'announcementCount' => Announcement::countForStudent($classId, $moment),
+            // One line of the school's news, under the announcements
+            'schoolNews'        => Post::published(null, 1)[0] ?? null,
         ];
 
         if ($class === null) {

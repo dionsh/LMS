@@ -15,6 +15,8 @@
     'description' => $description ?? null,
     'styles'      => array_merge(['site'], $styles ?? []),
     'scripts'     => $scripts ?? [],
+    'canonical'   => $canonical ?? null,
+    'og'          => $og ?? null,
 ]) ?>
 </head>
 <body>
