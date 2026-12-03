@@ -2,6 +2,8 @@
 # End-to-end test of the public website (T17): Ballina, Lajme (the list, a
 # section, an article), Rreth nesh, Programet, Stafi, Pyetje të shpeshta and
 # Kontakti, the footer, and the student dashboard's line of school news.
+# Since T24 the staff and the principal's name are for signed-in readers only,
+# and a figure the administrator sets ("900+") replaces the counted one.
 # Everything shown must come from the school's data and nothing must be
 # invented: the numbers, shifts, curriculum and staff are compared with the
 # database, a text the school has not written is not shown, drafts never are.
@@ -18,7 +20,7 @@ SQL() { "$MYSQL" -u root --default-character-set=utf8mb4 -N "${DB_NAME:-kuvendi_
 LOG_MARK=$(SQL "SELECT IFNULL(MAX(id), 0) FROM activity_log" | tr -d '\r')
 trap 'SQL "DELETE FROM activity_log WHERE id > $LOG_MARK"' EXIT
 YEAR="(SELECT id FROM academic_years WHERE is_current = 1)"
-SETTINGS="'about_intro','about_body','principal_message','school_map_url','facebook_url','instagram_url','school_tagline'"
+SETTINGS="'about_intro','about_body','principal_message','school_map_url','facebook_url','instagram_url','school_tagline','figure_students','figure_teachers','figure_classes','figure_subjects'"
 
 restore() {
   for f in $(SQL "SELECT cover_image FROM posts WHERE title LIKE 'T17 %' AND cover_image IS NOT NULL" | tr -d '\r'); do rm -f "public/uploads/$f"; done
@@ -105,6 +107,14 @@ contains "Shkolla në numra: students this year"              "$T/body" "<dt>Nx�
 contains "…teachers on the site"                             "$T/body" "<dt>Mësimdhënës</dt><dd>$TEACHERS</dd>"
 contains "…classes"                                          "$T/body" "<dt>Klasa</dt><dd>$CLASSES</dd>"
 contains "…subjects taught"                                  "$T/body" "<dt>Lëndë</dt><dd>$SUBJECTS</dd>"
+setting figure_students '900+'
+code $G / >/dev/null
+contains "…a figure the school set itself, as it is (T24)"   "$T/body" "<dt>Nxënës</dt><dd>900+</dd>"
+contains "…the others still counted"                         "$T/body" "<dt>Klasa</dt><dd>$CLASSES</dd>"
+code $G /rreth-nesh >/dev/null
+contains "…the same figure on Rreth nesh"                    "$T/body" "<dt>Nxënës</dt><dd>900+</dd>"
+setting figure_students ''
+code $G / >/dev/null
 contains "Programet: grade XI in both shifts"                "$T/body" "15 klasa, paradite dhe pasdite"
 contains "…X in the afternoon"                               "$T/body" "15 klasa, pasdite"
 module achievements-title
@@ -113,7 +123,10 @@ lacks "no principal's word while there is none"             "$T/body" 'id="princ
 setting principal_message 'T17 Fjala e drejtorit <script>x</script>.'
 code $G / >/dev/null
 contains "the principal's word once there is one"            "$T/body" "T17 Fjala e drejtorit &lt;script&gt;x&lt;/script&gt;."
-contains "…signed with the principal's name"                 "$T/body" "Bajram Rexhepi, drejtor i shkollës"
+contains "…signed by the role for a visitor (T24)"           "$T/body" 'pull-quote__by">Drejtori i shkollës<'
+lacks "…never the principal's name for a visitor"           "$T/body" "Bajram Rexhepi"
+code $S / >/dev/null
+contains "…signed with the name for a signed-in student"     "$T/body" "Bajram Rexhepi, drejtor i shkollës"
 setting principal_message ''
 contains "the way into the portal"                           "$T/body" 'id="portal-title"'
 
@@ -162,7 +175,7 @@ read -r A_FROM A_TO <<< "$(SQL "SELECT TIME_FORMAT(MIN(starts_at),'%H:%i'), TIME
 contains "…the morning's hours"                              "$T/body" "shift__time\">$M_FROM–$M_TO<"
 contains "…the afternoon's"                                  "$T/body" "shift__time\">$A_FROM–$A_TO<"
 contains "…which grades, how many classes"                   "$T/body" "klasat XI (7) dhe klasat XII (15)"
-contains "…the principal"                                    "$T/body" "Drejtor i shkollës: <strong>Bajram Rexhepi</strong>"
+lacks "…not the principal's name for a visitor (T24)"       "$T/body" "Bajram Rexhepi"
 contains "…the address"                                      "$T/body" "Rruga “Fatmir Hasani” nr. 14, 70000 Ferizaj"
 lacks "…no map while there is none"                          "$T/body" "Shihni në hartë"
 lacks "…no text the school has not written"                  "$T/body" 'class="prose about__text"'
@@ -175,6 +188,8 @@ contains "the school's own introduction"                     "$T/body" '<p class
 contains "…its text, in paragraphs"                          "$T/body" "<p>T17 Paragrafi i pare.</p><p>T17 Paragrafi i dyte me &lt;b&gt;shenja&lt;/b&gt;.</p>"
 contains "…the map"                                          "$T/body" 'href="https://maps.example.com/t17" rel="noopener noreferrer" target="_blank">Shihni në hartë'
 lacks "…an address that is not http(s) is never a link"     "$T/body" 'href="javascript'
+code $S /rreth-nesh >/dev/null
+contains "the principal, for a signed-in student"            "$T/body" "Drejtor i shkollës: <strong>Bajram Rexhepi</strong>"
 
 echo; echo "== Programet =="
 check "Programet"                                            "200" "$(code $G /programet)"
@@ -191,7 +206,10 @@ contains "…its elective, in how many classes"                "$T/body" "<stron
 contains "…the number of classes"                            "$T/body" "në $ELECTIVE klasa."
 
 echo; echo "== Stafi =="
-check "Stafi"                                                "200" "$(code $G /stafi)"
+V="$T/visitor"
+check "a visitor is asked to sign in first (T24)"           "302 /hyr" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b $V -c $V $B/stafi | sed "s#$B##")"
+check "…and is brought back to Stafi after signing in"       "302 /stafi" "$(login $V ariana.gashi Nxenes-Demo-2026)"
+check "Stafi, signed in"                                     "200" "$(code $S /stafi)"
 check "…every teacher the site may show"                     "$TEACHERS" "$(grep -c 'class="person"' $T/body)"
 contains "…with the subjects they teach"                     "$T/body" "Matematikë · Orientim në karrierë"
 contains "…and the class they lead"                          "$T/body" "Klasa kujdestare: XII-1"
@@ -200,7 +218,7 @@ sed -n '/class="staff-group"/,/<footer/p' $T/body > $T/staff
 lacks "…no e-mail of anyone"                                 "$T/staff" "@"
 HIDDEN=$(SQL "SELECT u.id FROM users u JOIN teacher_profiles tp ON tp.user_id=u.id WHERE u.username='enver.bajrami'")
 SQL "UPDATE teacher_profiles SET show_on_website=0 WHERE user_id=$HIDDEN"
-code $G /stafi >/dev/null
+code $S /stafi >/dev/null
 lacks "a teacher kept off the site is not shown"             "$T/body" "Enver Bajrami"
 check "…one less"                                            "$((TEACHERS - 1))" "$(grep -c 'class="person"' $T/body)"
 SQL "UPDATE teacher_profiles SET show_on_website=1 WHERE user_id=$HIDDEN"
@@ -275,7 +293,11 @@ contains "…the newest news of the school"                    "$T/body" 'Nga sh
 echo; echo "== Navigation and pages =="
 code $G /lajme/t17-ne-fokus >/dev/null
 contains "Lajme marked in the menu on an article"            "$T/body" 'href="/lms-system/lajme" aria-current="page"'
-check "every page of the menu answers"                       "200 200 200 200 200 200" "$(for p in / /rreth-nesh /lajme /programet /stafi /kontakti; do echo -n "$(code $G $p) "; done | sed 's/ $//')"
+check "every page of a visitor's menu answers"              "200 200 200 200 200" "$(for p in / /rreth-nesh /lajme /programet /kontakti; do echo -n "$(code $G $p) "; done | sed 's/ $//')"
+code $G / >/dev/null
+lacks "…a visitor's menu has no Stafi (T24)"                 "$T/body" 'href="/lms-system/stafi"'
+code $S / >/dev/null
+contains "…a signed-in reader's menu has it"                 "$T/body" 'href="/lms-system/stafi"'
 check "a POST to a page that only shows → 405"               "405" "$(curl -s -o /dev/null -w '%{http_code}' -X POST $B/stafi)"
 
 restore

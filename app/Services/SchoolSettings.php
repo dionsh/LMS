@@ -20,8 +20,8 @@ use App\Support\Format;
 final class SchoolSettings
 {
     /**
-     * key => [label, longest, kind]; kind: text, year, phone, email, url, textarea.
-     * The groups are the form's sections.
+     * key => [label, longest, kind]; kind: text, year, phone, email, url,
+     * textarea, figure. The groups are the form's sections.
      */
     public const GROUPS = [
         'Shkolla' => [
@@ -30,6 +30,14 @@ final class SchoolSettings
             'school_tagline'      => ['Fjalia e shkollës', 200, 'text'],
             'school_founded_year' => ['Viti i themelimit', 4, 'year'],
             'principal_name'      => ['Drejtori i shkollës', 120, 'text'],
+        ],
+        // "Shkolla në numra" on Ballina and Rreth nesh: a figure set here is
+        // shown as it is ("900+"); one left empty is counted from the data
+        'Shkolla në numra' => [
+            'figure_students' => ['Nxënës', 12, 'figure'],
+            'figure_teachers' => ['Mësimdhënës', 12, 'figure'],
+            'figure_classes'  => ['Klasa', 12, 'figure'],
+            'figure_subjects' => ['Lëndë', 12, 'figure'],
         ],
         'Kontakti' => [
             'school_address' => ['Adresa', 200, 'text'],
@@ -52,10 +60,12 @@ final class SchoolSettings
         'school_short_name'   => 'Në logon e faqes, nën fjalën “Gjimnazi”.',
         'school_tagline'      => 'Një fjali për shkollën: në fund të çdo faqeje dhe si përshkrim kur faqja ndahet në rrjete.',
         'school_founded_year' => 'Te “Rreth nesh”, në hyrje, derisa të shkruani hyrjen tuaj.',
+        'principal_name'      => 'Emri shfaqet vetëm për ata që kanë hyrë në portal.',
+        'figure_students'     => 'P.sh. 900+.',
         'school_city'         => 'P.sh. 70000 Ferizaj.',
         'school_map_url'      => 'Lidhja “Shihni në hartë” te faqja Kontakti.',
         'about_intro'         => 'Fjalia e parë e “Rreth nesh”. Pa të, faqja e shkruan hyrjen nga të dhënat e shkollës.',
-        'principal_message'   => 'Në Ballinë dhe te “Rreth nesh”, me emrin e drejtorit.',
+        'principal_message'   => 'Në Ballinë dhe te “Rreth nesh”. Emri i drejtorit shtohet vetëm për ata që kanë hyrë.',
     ];
 
     /** @return array<string, array{0: string, 1: int, 2: string}> every field, by key */
@@ -116,6 +126,8 @@ final class SchoolSettings
                 'email' => $v->email($key, 'Shkruani një adresë email të vlefshme.'),
                 'url'   => $v->rule($key, self::isWebAddress($value),
                                     'Shkruani një adresë të plotë që fillon me https://'),
+                'figure' => $v->rule($key, preg_match('/^\d[\d .]*\+?$/', $value) === 1,
+                                    'Shkruani një numër, p.sh. 900 ose 900+.'),
                 default => null,
             };
         }

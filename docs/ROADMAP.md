@@ -443,6 +443,24 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
     - `database/check-launch.php`: is this installation ready to go live?
     - `docs/DEPLOYMENT.md`: the server, installing, the database and its users, the configuration, the first administrator and the school's data, the launch check, backups and restoring, updates, the end of the year, when something goes wrong
 
+## Phase 6 — The class project: demo, assistant, hosting
+
+On 3 December 2026 the project's aim changed: it is a project for a technology class, not the school's own portal. There is no school launch, and the creator keeps a few accounts of their own. The public site keeps the school's real face, but with demo figures, and it shows no staff names to visitors. An AI assistant is added, and the site is hosted on Render with the database on Aiven. T07 stays 🟡: the demo timetable stands in for the school's real one (see T07).
+
+- ✅ **T24 · Visitors and figures** — **done 3 Dec 2026**: `tests/site_test.sh` passes 145/145, `tests/admin_test.sh` 298/298, `tests/security_test.sh` 319/319; every suite passes.
+  - Verified:
+    - **names for signed-in readers only:**
+      - a visitor's menu has no *Stafi*, and `/stafi` sends a visitor to *Hyr*, then back to *Stafi* after sign-in;
+      - the principal's word on *Ballina* is signed "Drejtori i shkollës" for a visitor, with the name for a signed-in student; *Rreth nesh* shows the name only after sign-in;
+      - the list of public pages in the route sweep has lost `GET /stafi`, and hostile text in the settings stays text on *Ballina*, *Rreth nesh* and *Stafi* for a signed-in student;
+    - **figures:**
+      - "Shkolla në numra" shows a figure the administrator set (*Nxënës* "900+") as it is, on *Ballina* and *Rreth nesh*, and the others still counted;
+      - a figure without digits is refused, and saving the form changes only what was typed.
+  - Deliverables:
+    - `/stafi` in the `auth` group; `Navigation::site()` shows *Stafi* only to signed-in readers; the principal's name behind `Auth::check()` on *Ballina* and *Rreth nesh*
+    - *Faqja e shkollës* → **Shkolla në numra**: four figures (`figure_*` in `settings`); `SchoolFacts::numbers()` prefers a figure that is set
+    - the demo sets *Nxënës* to "900+" (`database/demo/school-data.php`, only while it is empty)
+
 ---
 
 ## Later (not in v1)

@@ -6,17 +6,19 @@
  * not shown, and nothing is put in its place.
  *
  * @var array|null  $year
- * @var list<array{0: string, 1: int}> $numbers  SchoolFacts::numbers()
+ * @var list<array{0: string, 1: string}> $numbers  SchoolFacts::numbers()
  * @var list<array> $shifts   SchoolFacts::shifts()
  * @var string      $city
  */
 
+use App\Core\Auth;
 use App\Support\PlainText;
 
 $schoolName = setting('school_name', 'Gjimnazi “Kuvendi i Arbërit”');
 $intro = setting('about_intro');
 $body = setting('about_body');
-$principal = setting('principal_name');
+// The principal's name is shown only to the school's own users (signed in)
+$principal = Auth::check() ? setting('principal_name') : '';
 $message = setting('principal_message');
 $founded = setting('school_founded_year');
 ?>
@@ -49,7 +51,7 @@ $founded = setting('school_founded_year');
                     <h2 class="about__heading" id="today-title">Shkolla sot<?= $year !== null ? ' <span class="about__year">· Viti shkollor ' . e($year['name']) . '</span>' : '' ?></h2>
                     <dl class="numbers">
                         <?php foreach ($numbers as [$label, $value]): ?>
-                            <div><dt><?= e($label) ?></dt><dd><?= e(sq_number($value)) ?></dd></div>
+                            <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
                         <?php endforeach; ?>
                     </dl>
                 </section>

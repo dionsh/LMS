@@ -62,7 +62,8 @@ last_text() { RAW "SELECT description FROM activity_log WHERE id > (SELECT last_
 
 # The school's details: every field as stored, so a save changes only what a test sets
 KEYS="school_name school_short_name school_tagline school_founded_year principal_name school_address school_city school_phone
-      school_email school_map_url facebook_url instagram_url about_intro about_body principal_message"
+      school_email school_map_url facebook_url instagram_url about_intro about_body principal_message
+      figure_students figure_teachers figure_classes figure_subjects"
 stored_info() { for k in $KEYS; do printf '%s' "$(RAW "SELECT COALESCE(setting_value, '') FROM settings WHERE setting_key = '$k'")" > "$T/info_$k"; done; }
 set_info()    { printf '%s' "$2" > "$T/info_$1"; }
 save_info()   { local args=(); for k in $KEYS; do args+=(--data-urlencode "$k@$(win "$T/info_$k")"); done
@@ -121,6 +122,9 @@ check "an ftp: address → refused" "422 " "$(save_info)"
 stored_info; set_info school_tagline "$(printf 'a%.0s' $(seq 1 201))"
 check "a tagline of 201 characters → refused" "422 " "$(save_info)"
 contains "  says so" "$T/body" 'Fjalia e shkollës mund të ketë deri në 200 karaktere.'
+stored_info; set_info figure_students "shumë"
+check "a figure without digits → refused (T24)" "422 " "$(save_info)"
+contains "  says so" "$T/body" 'Shkruani një numër, p.sh. 900 ose 900+.'
 check "nothing was stored" "$NAME0" "$(setting school_name)"
 check "nothing was logged" "$LOG0" "$(log_count)"
 

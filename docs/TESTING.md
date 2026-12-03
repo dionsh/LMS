@@ -72,7 +72,8 @@ Each exits with 0 only when all its checks pass. What each one proves is in `tes
   - "Në fokus", the latest news, the school in numbers (equal to the database), the programmes with their real shifts;
   - the principal's word, but only once it is written (`site_test`).
 - ✅ *Lajme*: the newest first, 12 a page, the sections; an article with its photo, its canonical address and its sharing tags; drafts and unknown addresses give 404 (`site_test`, `news_test`).
-- ✅ *Rreth nesh*, *Programet*, *Stafi* and *Pyetje të shpeshta* show the school's own data and texts, escaped. *Stafi* shows no e-mail addresses (`site_test`, `admin_test`).
+- ✅ *Rreth nesh*, *Programet* and *Pyetje të shpeshta* show the school's own data and texts, escaped. "Shkolla në numra" shows a figure the administrator set ("900+") as it is (`site_test`, `admin_test`).
+- ✅ No staff names for a visitor (T24): *Stafi* is not in the menu and sends them to *Hyr*, and the principal's word is signed without the name. Signed in, *Stafi* lists the teachers, with no e-mail addresses (`site_test`, `security_test`).
 - ✅ *Kontakti*: refuses bad input; a sent message is stored and the visitor thanked. The honeypot works, and the sixth message in ten minutes from one network is refused (`site_test`).
 - ✅ The footer: the school's contact details, social pages and useful links (`http(s)` only), all set from the admin pages (`admin_test`).
 - ✅ The portal's pages send a visitor to *Hyr* (every suite).

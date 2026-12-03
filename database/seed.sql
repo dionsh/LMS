@@ -33,6 +33,11 @@ INSERT INTO settings (setting_key, setting_value) VALUES
   ('about_intro',               ''),
   ('about_body',                ''),
   ('principal_message',         ''),
+  -- "Shkolla në numra": a figure set here is shown as it is ('900+'); empty = counted from the data
+  ('figure_students',           ''),
+  ('figure_teachers',           ''),
+  ('figure_classes',            ''),
+  ('figure_subjects',           ''),
   -- Platform behaviour
   ('grade_thresholds',          '50,65,80,90'),  -- minimum % for grades 2,3,4,5 when a score is converted to a mark
   ('upload_max_mb',             '10');

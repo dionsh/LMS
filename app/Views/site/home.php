@@ -10,11 +10,12 @@
  * @var list<array> $latest       the newest published posts (without the featured one)
  * @var list<array> $achievements the newest of Arritje not shown above
  * @var array|null  $achievementsCategory
- * @var list<array{0: string, 1: int}> $numbers  SchoolFacts::numbers()
+ * @var list<array{0: string, 1: string}> $numbers  SchoolFacts::numbers()
  * @var list<array> $programmes   SchoolFacts::programmes()
  * @var string      $city
  */
 
+use App\Core\Auth;
 use App\Services\CoverImages;
 use App\Services\PostFormatter;
 use App\Support\Format;
@@ -25,7 +26,8 @@ $grades = array_column($programmes, 'label');
 $gradeList = count($grades) > 1 ? implode(', ', array_slice($grades, 0, -1)) . ' dhe ' . end($grades) : implode('', $grades);
 $shiftCount = count(array_unique(array_merge(...array_map(static fn (array $p): array => $p['shift'] !== null ? explode(' dhe ', $p['shift']) : [], $programmes ?: [['shift' => null]]))));
 $tagline = setting('school_tagline');
-$principal = setting('principal_name');
+// The principal's name is for the school's own users: a visitor reads the word without it
+$principal = Auth::check() ? setting('principal_name') : '';
 $message = setting('principal_message');
 ?>
 <section class="hero">
@@ -100,7 +102,7 @@ $message = setting('principal_message');
             </header>
             <dl class="numbers" data-reveal>
                 <?php foreach ($numbers as [$label, $value]): ?>
-                    <div><dt><?= e($label) ?></dt><dd><?= e(sq_number($value)) ?></dd></div>
+                    <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
                 <?php endforeach; ?>
             </dl>
         </div>

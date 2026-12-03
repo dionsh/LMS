@@ -234,9 +234,9 @@ const slug = sql(`SELECT slug FROM posts WHERE id = ${post || 0}`);
 const subject = sql(`SELECT subject_id FROM class_subjects WHERE id = ${cs}`);
 
 const people = [
-  ['a visitor', null, null, ['/', '/lajme', ...(slug ? [`/lajme/${slug}`] : []), '/rreth-nesh', '/programet', '/stafi', '/pyetje-te-shpeshta',
+  ['a visitor', null, null, ['/', '/lajme', ...(slug ? [`/lajme/${slug}`] : []), '/rreth-nesh', '/programet', '/pyetje-te-shpeshta',
     '/kontakti', '/hyr', '/nuk-ekziston']],
-  ['a student', 'ariana.gashi', 'Nxenes-Demo-2026', ['/nxenesi', '/nxenesi/orari', '/nxenesi/lendet', `/nxenesi/lendet/${cs}`, '/nxenesi/detyrat',
+  ['a student', 'ariana.gashi', 'Nxenes-Demo-2026', ['/stafi', '/nxenesi', '/nxenesi/orari', '/nxenesi/lendet', `/nxenesi/lendet/${cs}`, '/nxenesi/detyrat',
     ...(hw ? [`/nxenesi/detyrat/${hw}`] : []), '/nxenesi/vleresimet', '/nxenesi/notat', '/nxenesi/njoftimet', '/lajmerimet', '/profili']],
   ['a teacher', 'prove.mesimdhenes', 'Prove-Mesimdhenes-2026', ['/mesimdhenesi', '/mesimdhenesi/orari', '/mesimdhenesi/klasat',
     `/mesimdhenesi/klasat/${cs}`, '/mesimdhenesi/detyrat', '/mesimdhenesi/detyrat/krijo', ...(hw ? [`/mesimdhenesi/detyrat/${hw}`] : []),

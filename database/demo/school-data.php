@@ -68,4 +68,10 @@ return [
     ],
 
     'student_password' => 'Nxenes-Demo-2026',
+
+    // "Shkolla në numra" on the public site: the school's real size, not the 10
+    // demo accounts (set only while empty, so a figure the admin changed stays)
+    'figures' => [
+        'figure_students' => '900+',
+    ],
 ];

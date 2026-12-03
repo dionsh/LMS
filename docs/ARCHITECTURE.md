@@ -9,7 +9,7 @@
 
 One codebase, one database, one design language — two faces:
 
-1. **Public school website.** Editorial in feel: Ballina, Rreth nesh, Lajme, Programet, Stafi, Pyetje të shpeshta and Kontakti. It naturally leads into the portal.
+1. **Public school website.** Editorial in feel: Ballina, Rreth nesh, Lajme, Programet, Stafi, Pyetje të shpeshta and Kontakti. It naturally leads into the portal. Since T24 the staff and the principal's name are shown only to signed-in readers.
 2. **LMS portal.** Three role-specific workspaces (Nxënës, Mësimdhënës, Administrator) that share components but show each role only what it needs.
 
 **Guiding principles**
@@ -512,15 +512,15 @@ Unread counts appear in the top bar (the bell, “9+” above nine). *Lajmërime
 
 ### 9.6 Public website pages
 
-Built in T17. All content comes from the DB, and nothing is invented: a part the school has not written yet (its introduction, the principal's word, a map, social pages) is simply not shown, and sentences that stand in for it are made only of facts the system keeps (the city from the address, the grades, the number of classes and shifts). Numbers, shifts, the curriculum and the staff are read live (`Services/SchoolFacts`). Articles carry their canonical address and `og:` tags for sharing. Kontakti stores messages for the administrator's inbox with a honeypot and a limit per network (5 in 10 minutes, 20 a day: a whole school shares one address).
+Built in T17. All content comes from the DB, and nothing is invented: a part the school has not written yet (its introduction, the principal's word, a map, social pages) is simply not shown, and sentences that stand in for it are made only of facts the system keeps (the city from the address, the grades, the number of classes and shifts). Numbers, shifts, the curriculum and the staff are read live (`Services/SchoolFacts`). Since T24 (the class project) the administrator can set any of the four figures of "Shkolla në numra" (*Faqja e shkollës*, e.g. "900+" students), which then replace the count; and the staff list and the principal's name are for signed-in readers only (a visitor is sent to *Hyr*, the principal's word is signed "Drejtori i shkollës"). Articles carry their canonical address and `og:` tags for sharing. Kontakti stores messages for the administrator's inbox with a honeypot and a limit per network (5 in 10 minutes, 20 a day: a whole school shares one address).
 
 | Page | Content source |
 |---|---|
-| **Ballina** | hero (school photo + motif), "Në fokus" story, latest news, school in numbers (live counts), programmes, achievements, principal's message, a path into the portal |
+| **Ballina** | hero (school photo + motif), "Në fokus" story, latest news, school in numbers (live counts, or the figures the administrator set), programmes, achievements, principal's message (the name only for signed-in readers), a path into the portal |
 | **Rreth nesh** | settings texts |
 | **Lajme** | list, category and article views |
 | **Programet** | subjects and streams |
-| **Stafi** | teachers with `show_on_website` |
+| **Stafi** | teachers with `show_on_website`; signed-in readers only (T24) |
 | **Pyetje të shpeshta** | `faqs` |
 | **Kontakti** | details + map link + form → `contact_messages` (honeypot + rate limit) |
 | **Useful links** | shown in the footer |
@@ -536,7 +536,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | Method | Path | Page |
 |---|---|---|
 | GET | `/` | Ballina |
-| GET | `/rreth-nesh` · `/programet` · `/stafi` · `/pyetje-te-shpeshta` | static-ish pages from DB |
+| GET | `/rreth-nesh` · `/programet` · `/pyetje-te-shpeshta` | static-ish pages from DB |
+| GET | `/stafi` | the staff, for signed-in readers (`auth`) |
 | GET | `/lajme` · `/lajme/kategoria/{slug}` · `/lajme/{slug}` | news |
 | GET/POST | `/kontakti` | contact form |
 | GET/POST | `/hyr` | login (guests only; there is no sign-up page) |
@@ -678,12 +679,12 @@ It is recognisably *this school's* and not a stock gradient or blob. It is used 
 
 ### 11.6 Public website composition
 
-- **Header.** A thin utility bar (phone · e-mail · *Portali →*), then the masthead: logo on the left, navigation (*Ballina · Rreth nesh · Lajme · Programet · Stafi · Kontakti*) and a single outlined **Hyr** button. When logged in, the button reads **Paneli im**.
+- **Header.** A thin utility bar (phone · e-mail · *Portali →*), then the masthead: logo on the left, navigation (*Ballina · Rreth nesh · Lajme · Programet · Stafi · Kontakti*; *Stafi* only when signed in) and a single outlined **Hyr** button. When logged in, the button reads **Paneli im**.
 - **Home page** reads like a magazine cover, top to bottom:
   1. a full-bleed school photograph with a large serif statement and the line motif;
   2. "Në fokus": one featured story with a large image and a pull quote;
   3. latest news in an asymmetric grid (one large + three stacked, not a uniform card wall);
-  4. "Shkolla në numra" with live counts;
+  4. "Shkolla në numra" with live counts, or the figures set in *Faqja e shkollës*;
   5. programmes;
   6. achievements;
   7. the principal's word, as a serif pull quote;

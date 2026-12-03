@@ -11,17 +11,22 @@ namespace App\Support;
  */
 final class Navigation
 {
-    /** Public website, in menu order. */
-    public static function site(): array
+    /**
+     * Public website, in menu order. Stafi is for the school's own users: a
+     * visitor's menu leaves it out (the page itself asks them to sign in).
+     */
+    public static function site(?bool $signedIn = null): array
     {
-        return [
+        $signedIn ??= \App\Core\Auth::check();
+
+        return array_values(array_filter([
             self::item('home', 'Ballina', '/', 'home', exact: true),
             self::item('about', 'Rreth nesh', '/rreth-nesh', 'building'),
             self::item('news', 'Lajme', '/lajme', 'newspaper'),
             self::item('programs', 'Programet', '/programet', 'book'),
-            self::item('staff', 'Stafi', '/stafi', 'users'),
+            $signedIn ? self::item('staff', 'Stafi', '/stafi', 'users') : null,
             self::item('contact', 'Kontakti', '/kontakti', 'mail'),
-        ];
+        ]));
     }
 
     /**

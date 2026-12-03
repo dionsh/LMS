@@ -43,14 +43,16 @@ use App\Services\SchoolSettings;
                     <?php if ($kind === 'textarea'): ?>
                         <textarea class="textarea<?= $max <= 400 ? ' textarea--short' : '' ?>" id="<?= e($key) ?>" name="<?= e($key) ?>" rows="<?= $max <= 400 ? 3 : 8 ?>" maxlength="<?= e($max) ?>"<?= $attributes ?>><?= e($values[$key]) ?></textarea>
                     <?php else: ?>
-                        <input class="input<?= $kind === 'year' ? ' input--short' : '' ?>" id="<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($values[$key]) ?>" maxlength="<?= e($max) ?>"
+                        <input class="input<?= $kind === 'year' || $kind === 'figure' ? ' input--short' : '' ?>" id="<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($values[$key]) ?>" maxlength="<?= e($max) ?>"
                                <?= match ($kind) { 'email' => 'type="email" autocomplete="off"', 'url' => 'type="url" inputmode="url" placeholder="https://"', 'phone' => 'type="tel"', 'year' => 'inputmode="numeric"', default => 'autocomplete="off"' } ?><?= $attributes ?>>
                     <?php endif; ?>
                     <?php if ($hint !== null): ?><p class="field__hint" id="<?= e($describedBy) ?>"><?= e($hint) ?></p><?php endif; ?>
                     <?= field_error($errors, $key) ?>
                 </div>
             <?php endforeach; ?>
-            <?php if ($group === 'Rreth nesh'): ?>
+            <?php if ($group === 'Shkolla në numra'): ?>
+                <p class="field__hint">Në Ballinë dhe te “Rreth nesh”. Një fushë e lënë bosh tregon numrin nga të dhënat e portalit.</p>
+            <?php elseif ($group === 'Rreth nesh'): ?>
                 <p class="field__hint">Një rresht bosh fillon paragraf të ri. Adresat https://… bëhen lidhje; HTML nuk lejohet.</p>
             <?php endif; ?>
         </fieldset>

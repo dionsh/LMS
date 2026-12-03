@@ -81,7 +81,7 @@ check "development has its tools (/_sistemi, /_stilet)" "4" "$(awk -F'\t' '$2 ~ 
 check "  the live server has none of them" "0" "$("$PHP" tests/routes_list.php production | awk -F'\t' '$2 ~ /^\/_/' | wc -l | tr -d ' ')"
 # Only these are open to everyone (and, in development, the style guide and the system check)
 check "only the public pages need no sign-in" \
-  "GET / | GET /kontakti | GET /lajme | GET /lajme/kategoria/{slug:[a-z0-9-]+} | GET /lajme/{slug:[a-z0-9-]+} | GET /programet | GET /pyetje-te-shpeshta | GET /rreth-nesh | GET /stafi | POST /dil | POST /kontakti" \
+  "GET / | GET /kontakti | GET /lajme | GET /lajme/kategoria/{slug:[a-z0-9-]+} | GET /lajme/{slug:[a-z0-9-]+} | GET /programet | GET /pyetje-te-shpeshta | GET /rreth-nesh | POST /dil | POST /kontakti" \
   "$(awk -F'\t' '$3 == "-" && $2 !~ /^\/_/ {print $1" "$2}' "$T/routes" | sort | paste -sd'|' | sed 's/|/ | /g')"
 check "every /admin route is for administrators only" "0" "$(awk -F'\t' '$2 ~ /^\/admin/ && $3 !~ /role:admin$/' "$T/routes" | wc -l | tr -d ' ')"
 check "every /mesimdhenesi route is for teachers only" "0" "$(awk -F'\t' '$2 ~ /^\/mesimdhenesi/ && $3 !~ /role:teacher$/' "$T/routes" | wc -l | tr -d ' ')"
@@ -200,9 +200,9 @@ safe() {   # every page the list names, for one person: answered, and never the 
   done
 }
 echo "-- a visitor"
-safe $G / /lajme /lajme/t21-lajm /lajme/kategoria/lajme /rreth-nesh /programet /stafi /pyetje-te-shpeshta /kontakti /hyr /faqja-qe-nuk-ekziston
+safe $G / /lajme /lajme/t21-lajm /lajme/kategoria/lajme /rreth-nesh /programet /pyetje-te-shpeshta /kontakti /hyr /faqja-qe-nuk-ekziston
 echo "-- a student of the class"
-safe $X /nxenesi /nxenesi/orari /nxenesi/lendet /nxenesi/lendet/$CS /nxenesi/detyrat /nxenesi/detyrat/$HW /nxenesi/vleresimet /nxenesi/notat \
+safe $X / /rreth-nesh /stafi /nxenesi /nxenesi/orari /nxenesi/lendet /nxenesi/lendet/$CS /nxenesi/detyrat /nxenesi/detyrat/$HW /nxenesi/vleresimet /nxenesi/notat \
         /nxenesi/njoftimet /lajmerimet /profili
 echo "-- the teacher"
 safe $M /mesimdhenesi /mesimdhenesi/orari /mesimdhenesi/klasat /mesimdhenesi/klasat/$CS /mesimdhenesi/detyrat /mesimdhenesi/detyrat/$HW \

@@ -34,6 +34,7 @@ use App\Models\LessonPeriod;
 use App\Models\ScheduleEntry;
 use App\Models\ScheduleSheet;
 use App\Models\SchoolClass;
+use App\Models\Setting;
 use App\Models\StudentProfile;
 use App\Models\Subject;
 use App\Models\TeacherProfile;
@@ -353,6 +354,13 @@ Database::transaction(static function () use ($data, $staff, $duty, $morning, $y
         }
         StudentProfile::save($id, $born, $gender);
         Enrollment::enroll($id, $classes[$grade][$section]);
+    }
+
+    // 10. The figures the public site shows ("900+" students), unless already set
+    foreach ($data['figures'] as $key => $figure) {
+        if (trim(setting($key)) === '') {
+            Setting::set($key, $figure);
+        }
     }
 });
 

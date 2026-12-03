@@ -77,8 +77,11 @@ $router->get('/lajme/kategoria/{slug:[a-z0-9-]+}', [NewsController::class, 'cate
 $router->get('/lajme/{slug:[a-z0-9-]+}', [NewsController::class, 'show'], 'news.show');
 $router->get('/rreth-nesh', [SchoolController::class, 'about'], 'about');
 $router->get('/programet', [SchoolController::class, 'programs'], 'programs');
-$router->get('/stafi', [SchoolController::class, 'staff'], 'staff');
 $router->get('/pyetje-te-shpeshta', [SchoolController::class, 'faq'], 'faq');
+// The staff and their names are for the school's own users: a visitor is asked to sign in first
+$router->group(['middleware' => ['auth', 'password.changed']], function (Router $r): void {
+    $r->get('/stafi', [SchoolController::class, 'staff'], 'staff');
+});
 $router->get('/kontakti', [ContactController::class, 'show'], 'contact');
 $router->post('/kontakti', [ContactController::class, 'send'], 'contact.send');
 

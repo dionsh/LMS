@@ -15,29 +15,43 @@ use App\Support\Format;
 use App\Support\Labels;
 
 /**
- * What the public site says about the school, always from the data the
- * school keeps (ARCHITECTURE §14: nothing is invented): its numbers, its two
- * shifts and their hours, its programmes per grade, the city it is in.
+ * What the public site says about the school, from the data the school keeps
+ * (ARCHITECTURE §14): its numbers, its two shifts and their hours, its
+ * programmes per grade, the city it is in. The one exception is a figure the
+ * administrator sets in Faqja e shkollës ("900+"), shown as it is.
  */
 final class SchoolFacts
 {
     /**
      * "Shkolla në numra": the students and teachers of this year, its classes
-     * and subjects — only the numbers there already are.
+     * and subjects. A figure set in Faqja e shkollës wins; otherwise the number
+     * is counted, and a number there is not yet is left out.
      *
-     * @return list<array{0: string, 1: int}> [label, number]
+     * @return list<array{0: string, 1: string}> [label, figure as shown]
      */
     public static function numbers(?array $year): array
     {
         $yearId = (int) ($year['id'] ?? 0);
-        $numbers = [
-            ['Nxënës', $year !== null ? Enrollment::countActive($yearId) : 0],
-            ['Mësimdhënës', TeacherProfile::countOnWebsite()],
-            ['Klasa', $year !== null ? SchoolClass::countForYear($yearId) : 0],
-            ['Lëndë', $year !== null ? Subject::countTaught($yearId) : 0],
+        $counts = [
+            'figure_students' => ['Nxënës', static fn (): int => $year !== null ? Enrollment::countActive($yearId) : 0],
+            'figure_teachers' => ['Mësimdhënës', static fn (): int => TeacherProfile::countOnWebsite()],
+            'figure_classes'  => ['Klasa', static fn (): int => $year !== null ? SchoolClass::countForYear($yearId) : 0],
+            'figure_subjects' => ['Lëndë', static fn (): int => $year !== null ? Subject::countTaught($yearId) : 0],
         ];
 
-        return array_values(array_filter($numbers, static fn (array $number): bool => $number[1] > 0));
+        $numbers = [];
+        foreach ($counts as $key => [$label, $count]) {
+            $figure = trim(setting($key));
+            if ($figure === '') {
+                $counted = $count();
+                $figure = $counted > 0 ? sq_number($counted) : '';
+            }
+            if ($figure !== '') {
+                $numbers[] = [$label, $figure];
+            }
+        }
+
+        return $numbers;
     }
 
     /**
