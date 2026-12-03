@@ -12,6 +12,9 @@ B="${BASE_URL:-http://localhost/lms-system}"
 PHP="${PHP_BIN:-/c/xampp_ick/php/php.exe}"
 MYSQL="${MYSQL_BIN:-/c/xampp_ick/mysql/bin/mysql.exe}"
 SQL() { "$MYSQL" -u root --default-character-set=utf8mb4 -N "${DB_NAME:-kuvendi_lms}" -e "$1"; }
+# The activity log is kept as it was: what this run adds (the setup and clean-up included) is removed at exit, whatever happens
+LOG_MARK=$(SQL "SELECT IFNULL(MAX(id), 0) FROM activity_log" | tr -d '\r')
+trap 'SQL "DELETE FROM activity_log WHERE id > $LOG_MARK"' EXIT
 "$PHP" database/demo/test-accounts.php > /dev/null || { echo "Could not reset the test accounts"; exit 1; }
 
 T=$(mktemp -d)

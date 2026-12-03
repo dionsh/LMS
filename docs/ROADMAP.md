@@ -376,10 +376,16 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
   - Deliverables:
     - `tests/copy_test.php`: the style of ARCHITECTURE §12, checked on every run
     - the copy fixes above; `[data-reveal]` on the public site; the `arrow-up` icon; `--dur-zoom`
-- 🔜 **T20 · End-to-end testing**
+- ✅ **T20 · End-to-end testing** — **done 3 Dec 2026**: `tests/workflows_test.sh` passes 83/83; every suite passes.
+  - Verified:
+    - the whole school story on a class that did not exist before, across the three roles: W1 (the class with its curriculum, a teacher, a lesson in the timetable), W2 (two students added with slips, signing in, choosing their passwords, seeing the day's lesson, their subjects and teachers), W3 (homework published, handed in, returned with a comment, handed in again, marked 5, the mark and the comment seen), W4 (a test's results in one grid, points suggesting the mark, both students notified), W5 (term grades from the grade book, seen on *Notat*), W7 (announcements from the administrator and the teacher read by exactly the class and its teacher), W6 (a post on *Ballina*), and the administrator's *Detyrat*, *Statistikat* and *Aktiviteti*;
+    - the checklist per role in `docs/TESTING.md`, every item executed: what the 20 test commands verify, and by hand in a browser at 375 and 1440 px the phone menu (focus in, Escape out, focus back), the password reveal, the confirm dialog (modal, names the item, *Anulo* first and deleting nothing, confirming deletes and logs) and closing a message.
+  - Fixed:
+    - the older suites left their own actions in the activity log (≈ 70 entries a run): every suite now puts the log back, even when a run fails;
+    - ARCHITECTURE's permission matrix (in T19): the administrator's oversight of assignments is read-only.
   - Deliverables:
-    - `docs/TESTING.md` checklist per role, covering both workflows from the brief plus W4–W7
-    - every item executed and the bugs fixed
+    - `docs/TESTING.md`: how to run the tests, the workflows end to end, the checklist per role with what verifies each item, what is checked by hand
+    - `tests/workflows_test.sh`
 - ⬜ **T21 · Security review**
   - Deliverable: an authorization sweep of every route, upload abuse tests, a header/CSP audit, an OWASP checklist, and fixes.
 - ⬜ **T22 · Responsive & accessibility pass**
