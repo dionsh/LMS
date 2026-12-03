@@ -51,12 +51,14 @@ $config = [
         'absolute_timeout' => 43200,   // maximum length of a signed-in session (12 hours)
     ],
 
-    // The assistant (T25): Claude, through Anthropic's API. Without a key there is no assistant.
+    // The assistant (T25, T27): an open model through Groq, or Claude through Anthropic's API.
+    // Without a key there is no assistant.
     'ai' => [
-        'key'         => '',        // ANTHROPIC_API_KEY in the environment, or config.local.php; never a committed file
-        'model'       => 'claude-opus-5-5',
-        'effort'      => 'low',     // a chat: short thinking, quick answers
-        'max_tokens'  => 2048,      // the thinking and the answer together
+        'provider'    => null,      // 'groq' or 'anthropic'; null = from the key (a Groq key starts with gsk_)
+        'key'         => '',        // GROQ_API_KEY or ANTHROPIC_API_KEY in the environment, or config.local.php; never a committed file
+        'model'       => null,      // null = openai/gpt-oss-120b on Groq, claude-opus-5-5 on Anthropic
+        'effort'      => 'low',     // a chat: short reasoning, quick answers
+        'max_tokens'  => null,      // the reasoning and the answer together; null = 1200 on Groq, 2048 on Anthropic
         'base_url'    => null,      // null = Anthropic's API (the tests point it at a local stand-in)
         'per_visitor' => 20,        // questions per visitor or account in 10 minutes
         'daily_limit' => 300,       // questions per day for the whole site
@@ -94,7 +96,8 @@ $fromEnvironment = [
         'ssl_ca' => $env('DB_SSL_CA'),
     ],
     'ai' => [
-        'key'         => $env('ANTHROPIC_API_KEY'),
+        'provider'    => $env('AI_PROVIDER') ?? ($env('GROQ_API_KEY') !== null ? 'groq' : null),
+        'key'         => $env('GROQ_API_KEY') ?? $env('ANTHROPIC_API_KEY'),
         'model'       => $env('AI_MODEL'),
         'daily_limit' => $number($env('AI_DAILY_LIMIT')),
     ],

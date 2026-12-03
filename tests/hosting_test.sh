@@ -85,7 +85,7 @@ contains "…it gives PHP a readable copy of the database's CA"  docker/entrypoi
 DB_SSL_CA=/no/such/ca.pem MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL='*' "$PHP" -r 'require "app/bootstrap.php"; try { App\Core\Database::connection(); } catch (Throwable $e) { echo $e->getMessage(); }' > "$T/ca-error"
 contains "a CA PHP cannot read is named in the error"          "$T/ca-error" 'db.ssl_ca: /no/such/ca.pem) cannot be read by PHP'
 contains "render.yaml: a free Docker service"                 render.yaml 'runtime: docker'
-check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY" \
+check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY GROQ_API_KEY" \
       "$(awk '/^ +- key:/ {key=$3} /^ +sync: false/ {printf "%s ", key}' render.yaml | sed 's/ $//')"
 
 echo; echo "== The installer, on a throwaway database =="

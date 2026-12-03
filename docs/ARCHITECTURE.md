@@ -17,7 +17,7 @@ One codebase, one database, one design language — two faces:
 - **Functional before decorative.** Every screen we build performs its action against MySQL end to end. No mock pages.
 - **School data lives in the database.** Nothing school-specific is hard-coded in PHP: names, contact details, subjects, bell times and texts are all in the DB.
 - **Security is centralised.** Access checks, CSRF protection and escaping happen in one place by default, so no page has to remember to add them.
-- **Plain, readable PHP.** No framework: a small core of ~10 classes that any PHP developer can read in an afternoon. The one Composer dependency is Anthropic's official PHP SDK (with Guzzle under it), for the assistant (T25); without `vendor/` the portal still runs and the assistant is off.
+- **Plain, readable PHP.** No framework: a small core of ~10 classes that any PHP developer can read in an afternoon. The Composer dependencies are Anthropic's official PHP SDK and Guzzle, for the assistant (T25, T27); without `vendor/` the portal still runs and the assistant is off.
 - **One language.** All UI copy is in Albanian and follows a single glossary (§12).
 
 ---
@@ -33,7 +33,7 @@ One codebase, one database, one design language — two faces:
 | Front end | Server-rendered PHP views + hand-written CSS + small vanilla JS modules | No CSS framework: the design system is ours (§11) |
 | Time zone | `Europe/Belgrade` (Kosovo) | PHP sets it; the PDO connection sets MySQL `time_zone` to the same offset so `NOW()` and PHP agree |
 | URL | `http://localhost/lms-system/` in dev | Base path comes from config, so the app also works at a domain root in production |
-| AI | Claude (`claude-opus-5-5`) through `anthropic-ai/sdk` (Composer) | the assistant only (§9.7); key in the environment (`ANTHROPIC_API_KEY`) or `config.local.php` |
+| AI | `openai/gpt-oss-120b` through Groq's OpenAI-compatible API (Guzzle), or Claude (`claude-opus-5-5`) through `anthropic-ai/sdk` | the assistant only (§9.7); the key in the environment (`GROQ_API_KEY` / `ANTHROPIC_API_KEY`) or `config.local.php` |
 | Hosting (T26) | Render (Docker: PHP 8.2 + Apache) and Aiven for MySQL, both free | `Dockerfile`, `render.yaml`; the configuration from the environment, which wins over `config.local.php`; TLS to the database (`db.ssl_ca`); HTTPS and the visitor's address from the proxy's headers (`app.trusted_proxy`); logs to the container's output. See DEPLOYMENT.md |
 
 **Why no framework?** You asked for PHP + MySQL + PDO, and a maintainer should be able to follow a request from URL to SQL without learning Laravel first. The tiny core (router, request, view, DB, session, CSRF, auth, validator, upload) is ordinary code in `app/Core/`.
@@ -529,13 +529,16 @@ Built in T17. All content comes from the DB, and nothing is invented: a part the
 
 ### 9.7 The assistant (Asistenti)
 
-Built in T25. A button in the corner of every page of the site and the portal (not on *Hyr*) opens a small panel where anyone can ask about the school, a class's timetable or how the portal works. Claude answers, through Anthropic's official PHP SDK (`Services/Assistant`).
+Built in T25. A button in the corner of every page of the site and the portal (not on *Hyr*) opens a small panel where anyone can ask about the school, a class's timetable or how the portal works. A language model answers (`Services/Assistant`). Since T27 that is an open model on Groq (`GroqProvider`, the hosted copy's) or Claude through Anthropic's official PHP SDK (`AnthropicProvider`); `ai.provider` chooses, and otherwise a key that starts with `gsk_` means Groq.
 
 - **One request per question, no tools.** The code, not the model, gathers what an answer needs, so what a person may learn is decided in PHP:
   - `Knowledge` is the same for everyone and cached by the API: how to answer (`instructions.md`), the school's details as the public site shows them, the year and its terms, the classes of each shift, the bell times, the programmes, the published FAQs and how the portal works (`portal-guide.md`). It holds no names.
   - `Context` goes with each question as a system message: the moment, who is asking, the timetables of the classes the conversation names ("XII-2", "xii/2", "12-2"; not "10.15"). A signed-in reader also gets the teachers' and the principal's names, a student their class with their homework and tests ahead, a teacher their week. A visitor never gets a name, whatever they ask.
-- **The model:** `claude-opus-5-5`, effort `low` (a chat), 2048 tokens for the thinking and the answer, the server-side fallback on a refusal (beta `server-side-fallback-2026-07-01`). All of it is set in `config.php` → `ai`; `claude-haiku-5-5` costs far less.
-- **The conversation** is kept in the session, append-only and as text: the question, its context, the answer. Thinking blocks are never sent back, so no request can fail the check that ties them to their conversation, and the cached prefix stays stable. What a conversation was given once is not sent again: a class's week only the first time it is named, a reader's own class, homework and tests or week only with the first question; so a later question costs little more than itself. After 10 questions, or *Fillo bisedë të re*, a new one starts. The panel keeps what it shows for the tab (`sessionStorage`) and puts every answer on the page as text.
+- **The models:**
+  - Groq: `openai/gpt-oss-120b`, reasoning effort `low`, the reasoning kept out of the answer (`include_reasoning: false`), 1200 tokens. The knowledge is the system message. Each question's context goes at the top of its user message inside `<portali>…</portali>`, since not every model takes a system message later in a conversation, and the marks are removed from what a person types. A rate limit's `retry-after` tells the reader how many seconds to wait.
+  - Anthropic: `claude-opus-5-5`, effort `low` (a chat), 2048 tokens for the thinking and the answer, the server-side fallback on a refusal (beta `server-side-fallback-2026-07-01`).
+  - All of it is set in `config.php` → `ai`.
+- **The conversation** is kept in the session as turns, append-only and as text: the question, its context, the answer. Each provider lays them out for its API. Thinking blocks are never sent back, so no request can fail the check that ties them to their conversation, and the cached prefix stays stable. What a conversation was given once is not sent again: a class's week only the first time it is named, a reader's own class, homework and tests or week only with the first question; so a later question costs little more than itself. After 10 questions, or *Fillo bisedë të re*, a new one starts. The panel keeps what it shows for the tab (`sessionStorage`) and puts every answer on the page as text.
 - **Limits:** 500 characters a question; 20 questions in 10 minutes per account or network (hashed); 300 a day for the whole site (`ai.daily_limit`). Only counts and tokens are stored (`assistant_requests`), never what was asked or answered.
 - **Failures** never show a technical message. A refused key, a busy API or no answer in 45 seconds each get a short Albanian sentence, and the first two are logged. Without a key or without `vendor/` there is no button at all.
 

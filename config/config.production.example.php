@@ -33,11 +33,11 @@ return [
         'restore_pass' => '«fjalëkalimi i tij»',
     ],
 
-    // The assistant (T25). Leave the key empty for no assistant; ANTHROPIC_API_KEY in the
-    // server's environment works too. Set a monthly spending limit for the key in Anthropic's console.
+    // The assistant (T25, T27). Leave the key empty for no assistant; GROQ_API_KEY or
+    // ANTHROPIC_API_KEY in the server's environment work too. A Groq key (gsk_…) means Groq.
     'ai' => [
-        'key'         => '«çelësi API i Anthropic»',
-        'model'       => 'claude-opus-5-5',   // 'claude-haiku-5-5' costs far less
+        'key'         => '«çelësi API i Groq ose i Anthropic»',
+        'model'       => null,                // openai/gpt-oss-120b on Groq, claude-opus-5-5 on Anthropic
         'daily_limit' => 300,                 // questions a day for the whole site
     ],
 ];

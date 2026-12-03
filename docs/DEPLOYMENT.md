@@ -8,14 +8,14 @@ Two ways to run the portal:
 
 - **Render** runs the web service. It builds the repository's `Dockerfile` (PHP 8.2 and Apache, Composer inside) as `render.yaml` describes.
 - **Aiven for MySQL** (free plan) holds the database.
-- **Anthropic's API** answers the assistant. It needs a key with credit.
+- **Groq** answers the assistant with an open model (`openai/gpt-oss-120b`). Its free plan is enough for a class. Anthropic's Claude works too, with a key that has credit.
 
 What the free plans mean:
 - The service sleeps after 15 minutes without visitors. The next visit then waits about a minute while it wakes.
 - Its disk is wiped at every sleep, restart and deploy. Files uploaded on the live site (homework, news photos) last until then; everything else is in the database and stays. The demo news photo is part of the image, so it always shows.
 - Render gives 750 free hours a month, more than one service needs.
 
-The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `ANTHROPIC_API_KEY`, `AI_MODEL` and `AI_DAILY_LIMIT`.
+The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL` and `AI_DAILY_LIMIT`.
 
 ### A. The database on Aiven
 
@@ -41,7 +41,7 @@ The configuration comes from the environment, which `config/config.php` reads an
 1. Sign up at render.com with GitHub, and let Render see this repository.
 2. **New → Blueprint**, and choose the repository. Render reads `render.yaml` and asks for the secret values:
    - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`: the same as above;
-   - `ANTHROPIC_API_KEY`: see C.
+   - `ANTHROPIC_API_KEY`: the assistant's key; see C.
 3. In the new service, open **Environment → Secret Files**. Add one named `ca.pem` with the text of Aiven's `ca.pem` (open it in Notepad and copy everything). `DB_SSL_CA` already points at `/etc/secrets/ca.pem`.
 4. Deploy (*Manual Deploy → Deploy latest commit* if it has not started). The first build takes a few minutes. The address is shown at the top, e.g. `https://kuvendi-lms.onrender.com`.
 5. Check it:
@@ -54,9 +54,13 @@ From then on, every push to `main` deploys again by itself.
 
 ### C. The assistant's key
 
-1. At console.anthropic.com: **API Keys → Create Key**. Add credit under **Billing**, and set a monthly limit under **Limits**.
-2. Put the key in Render as `ANTHROPIC_API_KEY`. Without it the site works and the assistant's button is not shown.
-3. The cost: with `claude-opus-5-5` a question costs about 2–3 US cents. `render.yaml` stops the assistant at `AI_DAILY_LIMIT` = 100 questions a day. Setting `AI_MODEL` to `claude-haiku-5-5` makes it far cheaper, with simpler answers.
+**Groq (the hosted copy's):**
+1. At console.groq.com: **API Keys → Create API Key**.
+2. Put it in Render. Use `GROQ_API_KEY`, or the Blueprint's `ANTHROPIC_API_KEY`: a key that starts with `gsk_` is recognised as Groq's either way. Without a key the site works and the assistant's button is not shown.
+3. The model is `openai/gpt-oss-120b`, with low reasoning effort, and its reasoning never reaches the answer. `AI_MODEL=openai/gpt-oss-20b` is faster.
+4. Groq's free plan allows about 8,000 tokens a minute and 1,000 requests a day, and a question takes about 3,000–5,000 tokens. At a busy moment the assistant says how many seconds to wait. `AI_DAILY_LIMIT` = 100 keeps the site well inside the day's limit.
+
+**Anthropic (Claude), instead:** a key from console.anthropic.com in `ANTHROPIC_API_KEY`, with credit and a monthly limit. It uses `claude-opus-5-5`, about 2–3 US cents a question; `AI_MODEL=claude-haiku-5-5` is far cheaper. To choose explicitly, set `AI_PROVIDER` to `groq` or `anthropic`.
 
 ### Notes
 
@@ -119,7 +123,7 @@ Copy `config/config.production.example.php` to `config/config.local.php` and fil
 - `app.url` is the school's `https://` address. Login slips print it, and shared links are built from it rather than from the request.
 - `db.user` and `db.pass` are `kuvendi_app` and its password.
 - `backup.*` covers where the copies go (outside the portal's folder), how many are kept, the paths to `mysqldump` and `mysql`, and the backup user.
-- `ai.key` is the assistant's Anthropic API key (or `ANTHROPIC_API_KEY` in the server's environment). Without it there is no assistant. Set a monthly spending limit for the key in Anthropic's console; the portal also stops at `ai.daily_limit` questions a day.
+- `ai.key` is the assistant's key: Groq's (`gsk_…`, or `GROQ_API_KEY` in the server's environment) or Anthropic's (`ANTHROPIC_API_KEY`). Without it there is no assistant. The portal also stops at `ai.daily_limit` questions a day.
 
 `config.local.php` is ignored by git; keep it only on the server.
 

@@ -11,12 +11,12 @@ return [
         'user' => 'root',
         'pass' => '',
     ],
-    // The assistant (T25). Your own key from console.anthropic.com (or ANTHROPIC_API_KEY in the
-    // environment); without one there is no assistant. For tests/assistant_test.sh, point it at
-    // the stand-in instead: 'key' => 'dev-mock-key', 'base_url' => 'http://127.0.0.1:8766'.
+    // The assistant (T25, T27): a Groq key (gsk_…, from console.groq.com) or an Anthropic one;
+    // GROQ_API_KEY or ANTHROPIC_API_KEY in the environment work too. Without one there is no
+    // assistant. For tests/assistant_test.sh, point it at the stand-in instead (see that file).
     // 'ai' => [
-    //     'key'   => 'sk-ant-…',
-    //     'model' => 'claude-opus-5-5',   // or 'claude-haiku-5-5', far cheaper
+    //     'key'   => 'gsk_…',
+    //     'model' => 'openai/gpt-oss-120b',   // Groq's default; with Anthropic: 'claude-opus-5-5'
     // ],
     // database/backup.php and restore.php, when mysqldump and mysql are not on the PATH (XAMPP):
     // 'backup' => [

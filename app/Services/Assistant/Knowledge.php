@@ -31,7 +31,8 @@ final class Knowledge
     private const ABOUT_CHARACTERS = 2500;
     private const MESSAGE_CHARACTERS = 1200;
 
-    public static function systemPrompt(): string
+    /** @param string $identity what the model is (Provider::identity()), for "Who are you?" */
+    public static function systemPrompt(string $identity = 'an AI language model'): string
     {
         $year = AcademicYear::current();
         $school = setting('school_name', 'Gjimnazi “Kuvendi i Arbërit”');
@@ -40,6 +41,7 @@ final class Knowledge
         $instructions = strtr((string) file_get_contents(__DIR__ . '/instructions.md'), [
             '{school}' => $school,
             '{city}'   => $city !== '' ? $city . ', Kosovë' : 'Kosovë',
+            '{identity}' => $identity,
         ]);
 
         $parts = [

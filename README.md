@@ -1,7 +1,7 @@
 # Gjimnazi “Kuvendi i Arbërit” — Website & LMS
 
 The school's public website and learning platform (students, teachers, administration).
-Plain PHP 8.2 + MySQL/MariaDB via PDO, with no framework. The one Composer package is Anthropic's PHP SDK, for the assistant.
+Plain PHP 8.2 + MySQL/MariaDB via PDO, with no framework. The Composer packages (Anthropic's PHP SDK and Guzzle) serve the assistant, which answers through Groq or Anthropic.
 
 - Architecture, permissions, database design, design system: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Build plan and progress: [docs/ROADMAP.md](docs/ROADMAP.md)
@@ -16,7 +16,7 @@ Plain PHP 8.2 + MySQL/MariaDB via PDO, with no framework. The one Composer packa
    C:\xampp_ick\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 kuvendi_lms -e "source C:/xampp_ick/htdocs/lms-system/database/schema.sql; source C:/xampp_ick/htdocs/lms-system/database/seed.sql;"
    ```
 3. Copy `config/config.local.example.php` to `config/config.local.php` and adjust the database credentials if needed.
-4. Install the assistant's package (`vendor/`, not committed): `composer install`. Without it the portal runs and the assistant is off. The assistant also needs a key from console.anthropic.com in `config.local.php` (`ai.key`); `tests/assistant_test.sh` uses a stand-in instead.
+4. Install the assistant's package (`vendor/`, not committed): `composer install`. Without it the portal runs and the assistant is off. The assistant also needs a key in `config.local.php` (`ai.key`): Groq's (`gsk_…`) or Anthropic's. `tests/assistant_test.sh` uses a stand-in instead.
 5. Create the school's first administrator. The script prints a username and a one-time temporary password, which must be changed at first sign-in:
    ```
    C:\xampp_ick\php\php.exe database/create-admin.php

@@ -504,6 +504,18 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - `database/install.php`: the tables, the reference data and, with `--demo`, the demo school with no published password, and four demo logins with temporary passwords shown once (`database/demo/mode.php`)
     - the demo notice: a line on the public pages and *Hyr*, and `noindex` for search engines
 
+- ✅ **T27 · The assistant on Groq** — **done 4 Dec 2026**: `tests/assistant_test.sh` passes 122/122 with Groq configured (and 124/124 with Anthropic); every suite passes.
+  - The hosted copy's key is Groq's, not Anthropic's. The assistant now answers through either provider (`Services/Assistant/Provider`).
+  - Verified (against the stand-in for both APIs):
+    - **Groq:**
+      - `openai/gpt-oss-120b` with low reasoning effort, its reasoning kept out of the answer, 1200 tokens, the key as a bearer token;
+      - the knowledge as the system message and the context in front of each question, inside `<portali>…</portali>`; a question that imitates that block arrives as the person's words, without the marks;
+      - a refused key, a limit per minute (the reader told how many seconds to wait), an overloaded API, a filtered answer and markdown are each handled;
+    - **Anthropic:** unchanged, now `AnthropicProvider`, and checked directly whichever provider is configured;
+    - **the choice:** `AI_PROVIDER`, else `GROQ_API_KEY`, else the key's prefix (`gsk_` is Groq's). So the key already typed into Render's `ANTHROPIC_API_KEY` works as it is;
+    - the panel names who answers ("Groq"), and the instructions tell the model what it is.
+  - Deliverables: `Provider`, `GroqProvider`, `AnthropicProvider`, `Reply`; the conversation kept as provider-neutral turns; the stand-in answering Groq's chat completions too; `tests/assistant_providers.php`; the docs (DEPLOYMENT "The assistant's key", ARCHITECTURE §9.7) and `render.yaml` (`GROQ_API_KEY`).
+
 ---
 
 ## Later (not in v1)
