@@ -386,8 +386,17 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
   - Deliverables:
     - `docs/TESTING.md`: how to run the tests, the workflows end to end, the checklist per role with what verifies each item, what is checked by hand
     - `tests/workflows_test.sh`
-- ⬜ **T21 · Security review**
-  - Deliverable: an authorization sweep of every route, upload abuse tests, a header/CSP audit, an OWASP checklist, and fixes.
+- ✅ **T21 · Security review** — **done 3 Dec 2026**: `tests/security_test.sh` passes 315/315; every suite passes.
+  - Verified:
+    - the authorization sweep: all 179 routes of the live server as a guest, a student, a teacher and an administrator — the guest sent to sign in, the right role reaching the page (unknown IDs → 404, never 500), every other role 403; every POST without the form's token refused, the other roles' POSTs refused even with a valid token; only the public pages open; every `/admin`, `/mesimdhenesi` and `/nxenesi` route bound to its role and to a chosen password; no development tools on the live server;
+    - hostile text (`T21<x-t21>"data-t21="1`) in every field a person can type — names, a title, a subject, mark categories, the year, a stream, a duty post, a news section, a post, an announcement, an assignment and its submission, a comment, a test, a mark, a notification, a question, a link, a message, a log entry, the school's details and web addresses: 81 pages of the four roles show it as text, never as markup or an attribute;
+    - uploads: a script, `.pdf.php`, `.phtml` and `.htaccess` refused with nothing stored; a name climbing folders keeps only its last part; a right-to-left override removed; stored under a random name outside the web root; downloads as attachments, `nosniff`, never stored by the browser;
+    - the headers (a CSP without `unsafe-inline` or `unsafe-eval`, no framing, `nosniff`, referrer and permissions policies, COOP, `no-store` when signed in, no `X-Powered-By`), the session cookie (`HttpOnly`, `SameSite=Lax`), a new session ID at sign-in, signing out only by POST and ending the session, private folders and `config.local.php` unreadable, no listings, a 404 without paths;
+    - by reading the code: no value concatenated into SQL (identifiers from fixed lists, native prepares), no SQL outside the models, no `eval`, `unserialize` or shell calls, constant-time token checks, post-login redirects only to local paths.
+  - Found: no vulnerability in the code. The live server's settings (HTTPS, `app.url`, server tokens, PHP's `expose_php` and `display_errors`, a database user of its own) are listed in `docs/SECURITY.md` §5 for T23.
+  - Deliverables:
+    - `docs/SECURITY.md`: how the portal is built, the OWASP Top 10 one by one with how each is checked, the findings, what the live server must add
+    - `tests/security_test.sh`, `tests/routes_list.php` (every route with its middleware, also as the live server has them)
 - ⬜ **T22 · Responsive & accessibility pass**
   - Deliverable: checks on phones and tablets, keyboard-only use, screen-reader labels, and reduced motion.
 - ⬜ **T23 · Launch preparation**

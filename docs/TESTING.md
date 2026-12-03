@@ -28,6 +28,7 @@ bash tests/news_test.sh
 bash tests/site_test.sh
 bash tests/admin_test.sh
 bash tests/workflows_test.sh
+bash tests/security_test.sh
 ```
 
 Each exits with 0 only when all its checks pass. What each one proves is in `tests/README.md`.
@@ -35,7 +36,7 @@ Each exits with 0 only when all its checks pass. What each one proves is in `tes
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 3 Dec 2026:** the copy follows the style (261 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 262 HTTP checks in 18 suites. No failures.
+**Last full run, 3 Dec 2026:** the copy follows the style (261 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 577 HTTP checks in 19 suites (the security review's 315 included). No failures.
 
 ## 2. The workflows, end to end
 
