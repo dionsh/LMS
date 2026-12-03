@@ -1,0 +1,21 @@
+{
+    "name": "dionsh/kuvendi-lms",
+    "description": "Gjimnazi Kuvendi i Arberit: the school's website and learning portal",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "anthropic-ai/sdk": "^1.17",
+        "guzzlehttp/guzzle": "^8.6"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.12"
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
+    }
+}

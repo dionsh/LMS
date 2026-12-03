@@ -77,6 +77,24 @@ final class SchoolClass extends Model
         );
     }
 
+    /** Every class of a year with its shift, in grade and section order (the assistant's list of classes). */
+    public static function withShifts(int $academicYearId): array
+    {
+        return self::fetchAll(
+            'SELECT id, grade_level, section, shift FROM classes WHERE academic_year_id = ? ORDER BY grade_level, section',
+            [$academicYearId]
+        );
+    }
+
+    /** A class of the year by its grade and section ("XII-2"), or null. */
+    public static function findBySection(int $academicYearId, int $gradeLevel, int $section): ?array
+    {
+        return self::fetchOne(
+            'SELECT id, grade_level, section, shift FROM classes WHERE academic_year_id = ? AND grade_level = ? AND section = ?',
+            [$academicYearId, $gradeLevel, $section]
+        );
+    }
+
     /** The class, only if it belongs to the given year (validates ids coming from forms). */
     public static function findInYear(int $classId, int $academicYearId): ?array
     {

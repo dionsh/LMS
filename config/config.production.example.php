@@ -32,4 +32,12 @@ return [
         'restore_user' => '«përdoruesi i administratorit të databazës»',
         'restore_pass' => '«fjalëkalimi i tij»',
     ],
+
+    // The assistant (T25). Leave the key empty for no assistant; ANTHROPIC_API_KEY in the
+    // server's environment works too. Set a monthly spending limit for the key in Anthropic's console.
+    'ai' => [
+        'key'         => '«çelësi API i Anthropic»',
+        'model'       => 'claude-opus-5-5',   // 'claude-haiku-5-5' costs far less
+        'daily_limit' => 300,                 // questions a day for the whole site
+    ],
 ];

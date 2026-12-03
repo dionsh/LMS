@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use App\Controllers\Account\NotificationController;
 use App\Controllers\Account\ProfileController;
+use App\Controllers\AssistantController;
 use App\Controllers\Admin\ActivityController as AdminActivity;
 use App\Controllers\Admin\AnnouncementController as AdminAnnouncements;
 use App\Controllers\Admin\AssignmentController as AdminAssignments;
@@ -82,6 +83,10 @@ $router->get('/pyetje-te-shpeshta', [SchoolController::class, 'faq'], 'faq');
 $router->group(['middleware' => ['auth', 'password.changed']], function (Router $r): void {
     $r->get('/stafi', [SchoolController::class, 'staff'], 'staff');
 });
+
+// The assistant (T25), for visitors and signed-in readers alike; its answers depend on who asks
+$router->post('/asistenti', [AssistantController::class, 'ask'], 'assistant.ask');
+$router->post('/asistenti/rifillo', [AssistantController::class, 'restart'], 'assistant.restart');
 $router->get('/kontakti', [ContactController::class, 'show'], 'contact');
 $router->post('/kontakti', [ContactController::class, 'send'], 'contact.send');
 

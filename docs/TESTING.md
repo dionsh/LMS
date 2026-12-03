@@ -31,15 +31,16 @@ bash tests/workflows_test.sh
 bash tests/security_test.sh
 bash tests/rollover_test.sh
 bash tests/backup_test.sh
+bash tests/assistant_test.sh
 node tests/ui_test.mjs
 ```
 
-Each exits with 0 only when all its checks pass. What each one proves is in `tests/README.md`. The last one opens every page in Chrome (headless) at four widths and checks the layout, the tap targets, the screen-reader names, the headings and the keyboard; it needs Node 22+ and Chrome or Edge.
+Each exits with 0 only when all its checks pass. The assistant's suite starts its own stand-in for Anthropic's API, which `config.local.php` must point the assistant at (see the top of `tests/assistant_test.sh`). What each one proves is in `tests/README.md`. The last one opens every page in Chrome (headless) at four widths and checks the layout, the tap targets, the screen-reader names, the headings and the keyboard; it needs Node 22+ and Chrome or Edge.
 
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 3 Dec 2026:** the copy follows the style (263 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 665 checks in 21 suites (the security review's 317, the end of the year's 61 and the backups' 25 included); 77 in the browser. No failures.
+**Last full run, 3 Dec 2026:** the copy follows the style (268 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 780 checks in 22 suites (the security review's 321, the end of the year's 61, the backups' 25 and the assistant's 99 included); 84 in the browser. No failures.
 
 ## 2. The workflows, end to end
 
@@ -140,7 +141,12 @@ Each exits with 0 only when all its checks pass. What each one proves is in `tes
 - ✅ *Njoftimet* and *Lajmet*: for anyone, changed or deleted, logged. News drafts, cover photos and sections (`announcements_test`, `news_test`).
 - ✅ *Faqja e shkollës*, *Cilësimet*, *Mesazhet*, *Statistikat* and *Aktiviteti* (`admin_test`).
 
-### 3.5 Every role
+### 3.5 The assistant (T25)
+
+- ✅ On every page of the site and the portal, not on *Hyr*: a visitor learns the school's details, the bell times, the classes' timetables and how the portal works, but no names. A signed-in reader also gets the teachers and the principal; a student their class, homework and tests; a teacher their week (`assistant_test`).
+- ✅ The conversation, the limits, the errors and what is stored (only counts) (`assistant_test`); the panel on a phone and with the keyboard (`ui_test`).
+
+### 3.6 Every role
 
 - ✅ Every POST needs the form's token: a POST without it changes nothing and gets the expired-session page. Nothing changes on a GET; a GET on a POST-only address gives 405 (`router_test` and every suite).
 - ✅ Every ID taken from an address is checked: someone else's record gives 404, another role's page 403 (every suite).

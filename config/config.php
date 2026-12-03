@@ -40,6 +40,17 @@ $config = [
         'idle_timeout'     => 3600,    // seconds of inactivity before a signed-in user is logged out
         'absolute_timeout' => 43200,   // maximum length of a signed-in session (12 hours)
     ],
+
+    // The assistant (T25): Claude, through Anthropic's API. Without a key there is no assistant.
+    'ai' => [
+        'key'         => getenv('ANTHROPIC_API_KEY') ?: '',  // from the environment or config.local.php, never a committed file
+        'model'       => 'claude-opus-5-5',
+        'effort'      => 'low',     // a chat: short thinking, quick answers
+        'max_tokens'  => 2048,      // the thinking and the answer together
+        'base_url'    => null,      // null = Anthropic's API (the tests point it at a local stand-in)
+        'per_visitor' => 20,        // questions per visitor or account in 10 minutes
+        'daily_limit' => 300,       // questions per day for the whole site
+    ],
 ];
 
 $local = __DIR__ . '/config.local.php';

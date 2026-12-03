@@ -6,6 +6,10 @@
  * @var string|null   $title
  * @var list<string>  $styles   extra stylesheets (optional)
  */
+
+use App\Services\Assistant\Assistant;
+
+$assistant = Assistant::enabled();
 ?>
 <!doctype html>
 <html lang="sq">
@@ -13,8 +17,8 @@
 <?= partial('partials/head', [
     'title'       => $title ?? null,
     'description' => $description ?? null,
-    'styles'      => array_merge(['site'], $styles ?? []),
-    'scripts'     => $scripts ?? [],
+    'styles'      => array_merge(['site'], $styles ?? [], $assistant ? ['assistant'] : []),
+    'scripts'     => array_merge($scripts ?? [], $assistant ? ['assistant'] : []),
     'canonical'   => $canonical ?? null,
     'og'          => $og ?? null,
 ]) ?>
@@ -34,5 +38,6 @@
 
     <?= partial('partials/site-footer') ?>
     <?= partial('partials/confirm-dialog') ?>
+    <?= partial('partials/assistant') ?>
 </body>
 </html>

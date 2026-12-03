@@ -44,6 +44,26 @@ final class Session
         self::enforceTimeouts();
     }
 
+    /**
+     * Lets go of the session while the request waits on something slow (the
+     * assistant's API call), so the same reader's other pages are not held
+     * up meanwhile. resume() takes it back before anything is written.
+     */
+    public static function release(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+
+    /** Takes the session back after release(), with what other requests stored meanwhile. */
+    public static function resume(): void
+    {
+        if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_start();
+        }
+    }
+
     public static function get(string $key, mixed $default = null): mixed
     {
         return $_SESSION[$key] ?? $default;

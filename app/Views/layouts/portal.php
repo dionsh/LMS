@@ -11,6 +11,7 @@
  */
 
 use App\Core\Auth;
+use App\Services\Assistant\Assistant;
 use App\Support\Format;
 use App\Support\Labels;
 use App\Support\Navigation;
@@ -29,7 +30,11 @@ $context = $context ?? Format::ucfirst(Format::date(new DateTimeImmutable(), 'lo
 <!doctype html>
 <html lang="sq">
 <head>
-<?= partial('partials/head', ['title' => $title ?? null, 'styles' => array_merge(['portal'], $styles ?? [])]) ?>
+<?= partial('partials/head', [
+    'title'   => $title ?? null,
+    'styles'  => array_merge(['portal'], $styles ?? [], Assistant::enabled() ? ['assistant'] : []),
+    'scripts' => Assistant::enabled() ? ['assistant'] : [],
+]) ?>
 </head>
 <body>
     <a class="skip-link" href="#main">Kalo te përmbajtja</a>
@@ -136,5 +141,6 @@ $context = $context ?? Format::ucfirst(Format::date(new DateTimeImmutable(), 'lo
     </div>
 
     <?= partial('partials/confirm-dialog') ?>
+    <?= partial('partials/assistant', ['raised' => $tabbar !== []]) ?>
 </body>
 </html>

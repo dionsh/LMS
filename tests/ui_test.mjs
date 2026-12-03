@@ -13,7 +13,9 @@
 //     <main>, and a skip link as the first stop of the keyboard, which takes
 //     the focus to the content; the focus is always visible;
 // and, with reduced motion asked for, nothing waits to fade in and
-// transitions are cut short.
+// transitions are cut short. The assistant (T25): its button is big enough,
+// it opens with the focus in the question, Escape closes it, and a
+// conversation kept for the tab comes back on the next page as text.
 //
 // Needs Node 22+ and Chrome (or Edge). Development database only; it reads,
 // it does not change anything (signing in updates "last sign-in").
@@ -316,6 +318,43 @@ try {
   await normal.go('/');
   const hidden = await normal.run('document.querySelectorAll("[data-reveal].is-pending").length');
   hidden > 0 ? ok('without it, what is below the fold waits to fade in', String(hidden)) : bad('without it, what is below the fold waits to fade in', '0');
+
+  // The assistant (T25): its button, the panel, the keyboard, and answers kept as text
+  console.log('== the assistant ==');
+  const chat = await tab();
+  await chat.size(375, 812, true);
+  await chat.go('/');
+  const shown = await chat.run(`(() => { const a = document.querySelector('[data-assistant]'); return !!a && !a.hidden; })()`);
+  if (!shown) {
+    bad('the assistant', 'not on the page: set ai.key in config/config.local.php (see tests/assistant_test.sh)');
+  } else {
+    ok('its button shows once its script runs', 'phone');
+    const opened = await chat.run(`(() => {
+      const toggle = document.querySelector('[data-assistant-toggle]');
+      const size = toggle.getBoundingClientRect();
+      toggle.click();
+      const panel = document.getElementById('assistant-panel').getBoundingClientRect();
+      return { height: Math.round(size.height), width: Math.round(size.width), name: toggle.textContent.trim(),
+               expanded: toggle.getAttribute('aria-expanded'), open: !document.getElementById('assistant-panel').hidden,
+               focus: document.activeElement === document.getElementById('assistant-question'),
+               inside: panel.left >= 0 && panel.right <= document.documentElement.clientWidth && panel.top >= 0 }; })()`);
+    opened.height >= 44 && opened.width >= 44 ? ok('  the button is big enough to tap', `${opened.width}×${opened.height}`) : bad('  the button is big enough to tap', `${opened.width}×${opened.height}`);
+    opened.name === 'Pyet asistentin' ? ok('  it has a name for screen readers', opened.name) : bad('  it has a name for screen readers', opened.name);
+    opened.open && opened.expanded === 'true' && opened.focus ? ok('  it opens the panel, the focus in the question', 'aria-expanded') : bad('  it opens the panel, the focus in the question', JSON.stringify(opened));
+    opened.inside ? ok('  the panel fits the phone\'s screen', '375 px') : bad('  the panel fits the phone\'s screen', 'outside');
+    await chat.key('Escape', 'Escape', 27);
+    const closed = await chat.run(`(() => ({ open: !document.getElementById('assistant-panel').hidden,
+      focus: document.activeElement === document.querySelector('[data-assistant-toggle]') }))()`);
+    !closed.open && closed.focus ? ok('  Escape closes it, back on the button', 'focus') : bad('  Escape closes it, back on the button', JSON.stringify(closed));
+    // An answer with markup in it, kept for the tab, comes back as text on the next page, the panel open as it was
+    await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ open: true, items: [{ who: 'bot', text: '<img src=x><b>T25</b>' }] })); true`);
+    await chat.go('/lajme');
+    const kept = await chat.run(`(() => { const log = document.querySelector('[data-assistant-log]');
+      return { text: log.textContent.includes('<img src=x><b>T25</b>'), markup: !!log.querySelector('img, b'),
+               open: !document.getElementById('assistant-panel').hidden }; })()`);
+    kept.text && !kept.markup && kept.open ? ok('  the conversation follows to the next page, as text', 'no markup') : bad('  the conversation follows to the next page, as text', JSON.stringify(kept));
+    await chat.run(`sessionStorage.removeItem('kai-assistant'); true`);
+  }
 } catch (error) {
   bad('the run', error.message);
 } finally {

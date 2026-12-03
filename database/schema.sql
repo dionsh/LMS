@@ -762,3 +762,20 @@ CREATE TABLE login_attempts (
   KEY idx_login_attempts_identifier (identifier, attempted_at),
   KEY idx_login_attempts_ip (ip_address, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The assistant (T25): one row per question asked, for the limits per
+-- visitor and per day and for what it costs. Never the question itself.
+CREATE TABLE assistant_requests (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  client_key    CHAR(64)        NOT NULL,                -- sha256 of the account or the network, never the address itself
+  user_id       INT UNSIGNED    NULL,
+  input_tokens  INT UNSIGNED    NOT NULL DEFAULT 0,      -- incl. tokens read from or written to the prompt cache
+  output_tokens INT UNSIGNED    NOT NULL DEFAULT 0,
+  outcome       VARCHAR(20)     NOT NULL,                -- answered, refused, failed
+  created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_assistant_requests_client (client_key, created_at),
+  KEY idx_assistant_requests_created (created_at),
+  CONSTRAINT fk_assistant_requests_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

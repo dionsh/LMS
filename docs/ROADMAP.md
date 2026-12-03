@@ -460,6 +460,31 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - `/stafi` in the `auth` group; `Navigation::site()` shows *Stafi* only to signed-in readers; the principal's name behind `Auth::check()` on *Ballina* and *Rreth nesh*
     - *Faqja e shkollës* → **Shkolla në numra**: four figures (`figure_*` in `settings`); `SchoolFacts::numbers()` prefers a figure that is set
     - the demo sets *Nxënës* to "900+" (`database/demo/school-data.php`, only while it is empty)
+- ✅ **T25 · The assistant (Asistenti)** — **done 3 Dec 2026**: `tests/assistant_test.sh` passes 99/99 against a stand-in for Anthropic's API, `node tests/ui_test.mjs` 84/84; every suite passes.
+  - Verified:
+    - **the panel:**
+      - on every page of the site and the portal, but not on *Hyr*; above the phone's tab bar for students and teachers;
+      - hidden until its script runs; its button is 48 px with a name; it opens with the focus in the question, and Escape closes it, back on the button;
+      - a conversation kept for the tab follows to the next page, shown as text even when it holds markup;
+    - **what the portal sends** (checked on the stand-in):
+      - `claude-opus-5-5`, effort `low`, 2048 tokens, the server-side fallback on a refusal with its beta, no tools;
+      - the knowledge and the conversation cached; the question, then its context as a system message;
+      - the knowledge: the school, the bells, the classes of each shift, the programmes, the figures, how the portal works, and never a name;
+    - **who learns what:**
+      - a visitor's context has the classes they name, with their times, and no teacher or principal;
+      - a signed-in student's has their class with its teachers, the principal, their homework and their tests; a teacher's, their week;
+      - "12/3" is a class, "10.15" is not, and a class that does not exist is said not to;
+    - **the conversation:** append-only and as text, never a thinking block; what it was given once is not sent again (a class's week, a student's own class, homework and tests); a refusal left out; a new one on request and after 10 questions;
+    - **what is refused** and not counted: no question, over 500 characters, no token (403), a GET (405);
+    - **errors:** a refused key, an overloaded API and a refusal each get a short Albanian answer, and the first two are logged. Markdown in an answer comes out as text;
+    - **the limits:** 20 questions in 10 minutes per account or network, and a limit for the site per day; only counts and tokens are stored, never the text.
+  - Not run here: a real answer from Claude. This machine has no API key, so the request is checked on the stand-in, and the first real answer is checked on the hosted site (T26).
+  - Deliverables:
+    - `Services/Assistant/` (`Assistant`, `Knowledge`, `Context`, `instructions.md`, `portal-guide.md`), `AssistantController`, `POST /asistenti` and `/asistenti/rifillo`, the `assistant_requests` table
+    - the panel: `partials/assistant.php`, `assets/js/assistant.js`, `assets/css/assistant.css`, on the `site` and `portal` layouts
+    - Composer: `anthropic-ai/sdk` (the official PHP SDK) with Guzzle; `vendor/` is not committed; without it, or without a key, the panel is not shown
+    - `Session::release()`/`resume()` (other pages load while the API answers), `Response::json()`
+    - `tests/fixtures/mock-anthropic.php`, `tests/assistant_test.sh`; the panel's checks in `tests/ui_test.mjs`
 
 ---
 

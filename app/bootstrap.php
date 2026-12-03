@@ -29,6 +29,12 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
+// Composer's packages: the Anthropic SDK behind the assistant (T25). Without
+// them (composer install not run) the portal works and the assistant is off.
+if (is_file(ROOT_PATH . '/vendor/autoload.php')) {
+    require ROOT_PATH . '/vendor/autoload.php';
+}
+
 require ROOT_PATH . '/app/Support/helpers.php';
 
 Config::load(require ROOT_PATH . '/config/config.php');

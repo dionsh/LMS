@@ -22,6 +22,16 @@ class Response
         return new static($body, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
+    /** A JSON answer for the page's own scripts (the assistant); never cached. */
+    public static function json(array $data, int $status = 200): static
+    {
+        return new static(
+            json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            $status,
+            ['Content-Type' => 'application/json; charset=UTF-8', 'Cache-Control' => 'no-store'],
+        );
+    }
+
     /** $url must already be a full internal URL — use the redirect() helper for app paths. */
     public static function redirect(string $url, int $status = 302): static
     {

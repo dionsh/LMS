@@ -81,7 +81,7 @@ check "development has its tools (/_sistemi, /_stilet)" "4" "$(awk -F'\t' '$2 ~ 
 check "  the live server has none of them" "0" "$("$PHP" tests/routes_list.php production | awk -F'\t' '$2 ~ /^\/_/' | wc -l | tr -d ' ')"
 # Only these are open to everyone (and, in development, the style guide and the system check)
 check "only the public pages need no sign-in" \
-  "GET / | GET /kontakti | GET /lajme | GET /lajme/kategoria/{slug:[a-z0-9-]+} | GET /lajme/{slug:[a-z0-9-]+} | GET /programet | GET /pyetje-te-shpeshta | GET /rreth-nesh | POST /dil | POST /kontakti" \
+  "GET / | GET /kontakti | GET /lajme | GET /lajme/kategoria/{slug:[a-z0-9-]+} | GET /lajme/{slug:[a-z0-9-]+} | GET /programet | GET /pyetje-te-shpeshta | GET /rreth-nesh | POST /asistenti | POST /asistenti/rifillo | POST /dil | POST /kontakti" \
   "$(awk -F'\t' '$3 == "-" && $2 !~ /^\/_/ {print $1" "$2}' "$T/routes" | sort | paste -sd'|' | sed 's/|/ | /g')"
 check "every /admin route is for administrators only" "0" "$(awk -F'\t' '$2 ~ /^\/admin/ && $3 !~ /role:admin$/' "$T/routes" | wc -l | tr -d ' ')"
 check "every /mesimdhenesi route is for teachers only" "0" "$(awk -F'\t' '$2 ~ /^\/mesimdhenesi/ && $3 !~ /role:teacher$/' "$T/routes" | wc -l | tr -d ' ')"

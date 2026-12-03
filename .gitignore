@@ -1,6 +1,9 @@
 # Local configuration (credentials)
 /config/config.local.php
 
+# Composer's packages (composer install puts them back; composer.lock pins them)
+/vendor/
+
 # Runtime data: logs, uploaded files and backups (database/backup.php's default folder)
 /storage/logs/*
 /storage/uploads/assignments/*

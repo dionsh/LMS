@@ -9,7 +9,7 @@ How to put the portal on the school's server, keep it backed up, update it, and 
 - **Apache** with `mod_rewrite`, and `AllowOverride All` for the portal's folder, so the `.htaccess` files apply.
 - **HTTPS** with a valid certificate (e.g. Let's Encrypt) for the school's address. The portal turns on HSTS and secure cookies by itself once it is served over HTTPS.
 
-There is nothing else to install: the portal has no Composer or npm dependencies.
+- **Composer**, for the one package: Anthropic's PHP SDK, behind the assistant (T25). There are no npm dependencies.
 
 ## 2. Installing
 
@@ -18,8 +18,9 @@ There is nothing else to install: the portal has no Composer or npm dependencies
    - or as a copy of the folder.
 
    `tests/` and `docs/` are harmless on the server, because only `public/` is ever served.
-2. **Serve `public/` only.** Point the domain's document root at the `public/` folder (`DocumentRoot /var/www/kuvendi/public`, with `<Directory /var/www/kuvendi/public> AllowOverride All </Directory>`). If the hosting cannot do that, the root `.htaccess` hands every request to `public/` and refuses the other folders.
-3. **Let the web server write** to `storage/logs`, `storage/uploads/assignments`, `storage/uploads/submissions` and `public/uploads/posts`, and to nothing else:
+2. **Install the package** the assistant needs: `composer install --no-dev --optimize-autoloader` (it fills `vendor/`, which git does not hold). Without it the portal works and the assistant is off.
+3. **Serve `public/` only.** Point the domain's document root at the `public/` folder (`DocumentRoot /var/www/kuvendi/public`, with `<Directory /var/www/kuvendi/public> AllowOverride All </Directory>`). If the hosting cannot do that, the root `.htaccess` hands every request to `public/` and refuses the other folders.
+4. **Let the web server write** to `storage/logs`, `storage/uploads/assignments`, `storage/uploads/submissions` and `public/uploads/posts`, and to nothing else:
    - Linux: `chown -R www-data storage public/uploads`, then `chmod -R u+rwX,go-rwx storage`;
    - Windows: the XAMPP service account needs Modify rights on these folders.
 
@@ -50,6 +51,7 @@ Copy `config/config.production.example.php` to `config/config.local.php` and fil
 - `app.url` is the school's `https://` address. Login slips print it, and shared links are built from it rather than from the request.
 - `db.user` and `db.pass` are `kuvendi_app` and its password.
 - `backup.*` covers where the copies go (outside the portal's folder), how many are kept, the paths to `mysqldump` and `mysql`, and the backup user.
+- `ai.key` is the assistant's Anthropic API key (or `ANTHROPIC_API_KEY` in the server's environment). Without it there is no assistant. Set a monthly spending limit for the key in Anthropic's console; the portal also stops at `ai.daily_limit` questions a day.
 
 `config.local.php` is ignored by git; keep it only on the server.
 
