@@ -142,7 +142,7 @@
 .assistant__msg--error {
     border-color: var(--danger-tint);
     background: var(--danger-tint);
-    color: var(--danger-deep);
+    color: var(--danger);   /* the table's "Statusi: gabim" pair */
 }
 
 .assistant__chips {
@@ -221,7 +221,7 @@
     cursor: pointer;
 }
 
-.assistant__restart:hover { color: var(--brand-deep); }
+.assistant__restart:hover { color: var(--ink); }
 
 /* ------------------------------------------------------------------ phones */
 

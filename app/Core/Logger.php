@@ -38,6 +38,13 @@ final class Logger
             ),
         );
 
+        // In a container (Render) the log is its output; on a server, a file a day
+        if (Config::get('app.log') === 'stderr') {
+            @file_put_contents('php://stderr', $line);
+
+            return;
+        }
+
         $file = ROOT_PATH . '/storage/logs/app-' . date('Y-m-d') . '.log';
 
         // Logging must never break the page it is reporting on.

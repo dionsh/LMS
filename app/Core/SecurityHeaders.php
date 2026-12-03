@@ -49,6 +49,11 @@ final class SecurityHeaders
             $headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
         }
 
+        // A class project's hosted copy (app.demo_notice) is kept out of search engines
+        if (Config::get('app.demo_notice', false)) {
+            $headers['X-Robots-Tag'] = 'noindex, nofollow';
+        }
+
         return $headers;
     }
 }

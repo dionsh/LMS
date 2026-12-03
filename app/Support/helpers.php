@@ -166,7 +166,11 @@ function sq_number(float|int $value, int $decimals = 0): string
 function is_https(): bool
 {
     $https = $_SERVER['HTTPS'] ?? '';
+    if (($https !== '' && strtolower((string) $https) !== 'off') || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443) {
+        return true;
+    }
 
-    return ($https !== '' && strtolower((string) $https) !== 'off')
-        || (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
+    // Behind a trusted proxy (Render) that answers the visitor over HTTPS and forwards over HTTP
+    return (bool) config('app.trusted_proxy', false)
+        && strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])) === 'https';
 }

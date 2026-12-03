@@ -30,10 +30,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-if (config('app.env') !== 'development') {
-    fwrite(STDERR, "Refuzohet: ky skript punon vetëm në mjedisin e zhvillimit (app.env = development).\n");
-    exit(1);
-}
+// Development, or the class project's hosted copy through database/install.php --demo (mode.php)
+require __DIR__ . '/mode.php';
+demo_allowed();
 
 $admin = User::findForLogin('prove.admin') ?? exit("Mungon llogaria prove.admin. Ekzekutoni së pari database/demo/test-accounts.php.\n");
 $section = static function (string $slug): int {
@@ -85,7 +84,8 @@ foreach ($samples as [$slug, $title, $summary, $body, $published, $featured, $wi
         'slug'          => Posts::slugFor($title, null),
         'excerpt'       => $summary,
         'body'          => $body,
-        'cover_image'   => $withPhoto ? CoverImages::copy(root_path('public/assets/img/school.jpg')) : null,
+        // The hosted copy's disk is wiped at every restart: its photo is part of the image (Dockerfile)
+        'cover_image'   => $withPhoto ? (demo_hosted() ? 'posts/demo-shkolla.jpg' : CoverImages::copy(root_path('public/assets/img/school.jpg'))) : null,
         'cover_caption' => $withPhoto ? 'Ndërtesa e shkollës' : null,
         'is_featured'   => $featured,
     ], (int) $admin['id']);

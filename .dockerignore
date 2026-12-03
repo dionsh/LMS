@@ -1,0 +1,19 @@
+# What the container never needs (T26)
+.git
+.github
+.idea
+.vscode
+vendor
+config/config.local.php
+storage/logs/*
+storage/uploads/assignments/*
+storage/uploads/submissions/*
+storage/backups
+public/uploads/*
+!public/uploads/.htaccess
+images
+tests
+docs
+Dockerfile
+.dockerignore
+render.yaml

@@ -32,6 +32,7 @@ bash tests/security_test.sh
 bash tests/rollover_test.sh
 bash tests/backup_test.sh
 bash tests/assistant_test.sh
+bash tests/hosting_test.sh
 node tests/ui_test.mjs
 ```
 
@@ -40,7 +41,7 @@ Each exits with 0 only when all its checks pass. The assistant's suite starts it
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 3 Dec 2026:** the copy follows the style (268 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 780 checks in 22 suites (the security review's 321, the end of the year's 61, the backups' 25 and the assistant's 99 included); 84 in the browser. No failures.
+**Last full run, 3 Dec 2026:** the copy follows the style (268 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 845 checks in 23 suites (the security review's 321, the end of the year's 61, the backups' 25, the assistant's 99 and the hosting's 65 included); 85 in the browser. No failures.
 
 ## 2. The workflows, end to end
 

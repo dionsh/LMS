@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# The hosting (T26), as far as it runs on this machine: the configuration
+# from the environment (which wins over config.local.php), HTTPS and the
+# visitor's address behind a proxy, the demo notice, the container's files,
+# and database/install.php building a throwaway database
+# (kuvendi_install_test) with the demo in its hosted mode — no published
+# password, four logins with temporary passwords that work, the photo the
+# image carries. The throwaway database is dropped at the end.
+#
+#   bash tests/hosting_test.sh
+cd "$(dirname "$0")/.." || exit 1
+PHP="${PHP_BIN:-/c/xampp_ick/php/php.exe}"
+MYSQL="${MYSQL_BIN:-/c/xampp_ick/mysql/bin/mysql.exe}"
+TESTDB=kuvendi_install_test
+SQLT() { "$MYSQL" -u root --default-character-set=utf8mb4 -N "$TESTDB" -e "$1" | tr -d '\r'; }
+ROOT() { "$MYSQL" -u root -N -e "$1" | tr -d '\r'; }
+T=$(mktemp -d)
+cleanup() { ROOT "DROP DATABASE IF EXISTS $TESTDB"; rm -rf "$T"; }
+trap cleanup EXIT
+
+pass=0; fail=0
+check()    { if [ "$2" = "$3" ]; then pass=$((pass+1)); printf "PASS  %-62s %s\n" "$1" "$3";
+             else fail=$((fail+1)); printf "FAIL  %-62s got '%s' expected '%s'\n" "$1" "$3" "$2"; fi; }
+contains() { if grep -q -- "$3" "$2"; then pass=$((pass+1)); printf "PASS  %-62s contains \"%s\"\n" "$1" "$3";
+             else fail=$((fail+1)); printf "FAIL  %-62s missing \"%s\"\n" "$1" "$3"; fi; }
+lacks()    { if ! grep -q -- "$3" "$2"; then pass=$((pass+1)); printf "PASS  %-62s no \"%s\"\n" "$1" "$3";
+             else fail=$((fail+1)); printf "FAIL  %-62s unexpected \"%s\"\n" "$1" "$3"; fi; }
+fact()     { grep "^$1=" "$T/facts" | cut -d= -f2-; }
+verify()   { "$PHP" -r 'echo password_verify($argv[1], $argv[2]) ? "yes" : "no";' -- "$1" "$2"; }
+
+echo "== The configuration from the environment =="
+"$PHP" tests/hosting_checks.php > "$T/facts"
+check "without variables: this machine's own"                 "development" "$(fact app.env)"
+check "…no proxy trusted"                                     "false" "$(fact app.trusted_proxy)"
+check "…so a forwarded https is not believed"                 "false" "$(fact https)"
+check "…nor a forwarded address"                              "10.1.2.3" "$(fact ip)"
+check "…no notice for search engines"                         "none" "$(fact robots)"
+# MSYS_*: Git Bash would otherwise turn /etc/secrets/… into a Windows path on its way to php.exe
+MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL='*' APP_ENV=production APP_URL=https://kuvendi.example TRUST_PROXY=1 DEMO_NOTICE=1 LOG_CHANNEL=stderr DB_HOST=db.example.org \
+DB_PORT=12345 DB_NAME=defaultdb DB_USER=avnadmin DB_PASS='a pass with spaces' DB_SSL_CA=/etc/secrets/ca.pem \
+ANTHROPIC_API_KEY=test-key AI_MODEL=claude-haiku-5-5 AI_DAILY_LIMIT=100 "$PHP" tests/hosting_checks.php > "$T/facts"
+check "APP_ENV wins over config.local.php"                    "production" "$(fact app.env)"
+check "APP_URL"                                               "https://kuvendi.example" "$(fact app.url)"
+check "TRUST_PROXY"                                           "true" "$(fact app.trusted_proxy)"
+check "DEMO_NOTICE"                                           "true" "$(fact app.demo_notice)"
+check "LOG_CHANNEL"                                           "stderr" "$(fact app.log)"
+check "DB_HOST"                                               "db.example.org" "$(fact db.host)"
+check "DB_PORT, as a number"                                  "12345" "$(fact db.port)"
+check "DB_NAME"                                               "defaultdb" "$(fact db.name)"
+check "DB_USER wins over config.local.php's root"             "avnadmin" "$(fact db.user)"
+check "DB_PASS"                                               "true" "$(fact db.pass.set)"
+check "DB_SSL_CA"                                             "/etc/secrets/ca.pem" "$(fact db.ssl_ca)"
+check "ANTHROPIC_API_KEY"                                     "test-key" "$(fact ai.key)"
+check "AI_MODEL"                                              "claude-haiku-5-5" "$(fact ai.model)"
+check "AI_DAILY_LIMIT, as a number"                           "100" "$(fact ai.daily_limit)"
+check "behind the proxy: HTTPS"                               "true" "$(fact https)"
+check "…so HSTS too"                                          "true" "$(fact hsts)"
+check "…the visitor's address, the first forwarded"           "203.0.113.7" "$(fact ip)"
+check "…search engines asked to stay away"                    "noindex, nofollow" "$(fact robots)"
+TRUST_PROXY=1 TEST_CF_IP=198.51.100.9 "$PHP" tests/hosting_checks.php > "$T/facts"
+check "…the CDN's own header comes first"                     "198.51.100.9" "$(fact ip)"
+TRUST_PROXY=1 TEST_FORWARDED_FOR='not-an-address' "$PHP" tests/hosting_checks.php > "$T/facts"
+check "…a forwarded value that is no address is ignored"      "10.1.2.3" "$(fact ip)"
+DB_HOST='' DB_USER='' "$PHP" tests/hosting_checks.php > "$T/facts"
+check "an empty variable changes nothing"                     "127.0.0.1 root" "$(fact db.host) $(fact db.user)"
+
+echo; echo "== The demo notice =="
+DEMO_NOTICE=1 "$PHP" -r 'require "app/bootstrap.php"; echo partial("partials/site-footer"), partial("partials/head", ["title" => "x"]);' > "$T/notice"
+contains "the footer says it is a class project"              "$T/notice" 'Nuk është faqja zyrtare e shkollës.'
+contains "…and the page asks search engines to stay away"     "$T/notice" '<meta name="robots" content="noindex, nofollow">'
+"$PHP" -r 'require "app/bootstrap.php"; echo partial("partials/site-footer"), partial("partials/head", ["title" => "x"]);' > "$T/notice"
+lacks "without DEMO_NOTICE, neither"                          "$T/notice" 'faqja zyrtare'
+lacks "…nor the robots line"                                  "$T/notice" 'name="robots"'
+
+echo; echo "== The container's files =="
+contains "Apache serves public/ only"                         docker/apache.conf 'DocumentRoot /var/www/kuvendi/public'
+contains "…on the port Render gives"                          docker/ports.conf 'Listen ${PORT}'
+contains "the image installs the SDK from the lock file"      Dockerfile 'composer install --no-dev'
+contains "…carries the demo news photo"                       Dockerfile 'public/uploads/posts/demo-shkolla.jpg'
+contains "…logs to the container's output"                    Dockerfile 'LOG_CHANNEL=stderr'
+contains "this machine's config never goes in"                .dockerignore 'config/config.local.php'
+check "the start script has Unix line endings"                "0" "$(tr -cd '\r' < docker/entrypoint.sh | wc -c | tr -d ' ')"
+contains "render.yaml: a free Docker service"                 render.yaml 'runtime: docker'
+check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY" \
+      "$(awk '/^ +- key:/ {key=$3} /^ +sync: false/ {printf "%s ", key}' render.yaml | sed 's/ $//')"
+
+echo; echo "== The installer, on a throwaway database =="
+ROOT "DROP DATABASE IF EXISTS $TESTDB; CREATE DATABASE $TESTDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+UPLOADS=$(ls public/uploads/posts | wc -l)
+FILES=$(ls storage/uploads/assignments storage/uploads/submissions | wc -l)
+DB_NAME=$TESTDB "$PHP" database/install.php --demo > "$T/install" 2>&1; echo $? > "$T/code"
+check "it runs"                                               "0" "$(cat "$T/code")"
+contains "…says where it is connected"                        "$T/install" "Databaza \"$TESTDB\""
+TABLES=$(grep -c '^CREATE TABLE' database/schema.sql)
+check "…every table of the schema"                            "$TABLES" "$(SQLT "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$TESTDB'")"
+check "…the demo school's 45 classes"                         "45" "$(SQLT "SELECT COUNT(*) FROM classes")"
+check "…a timetable for every class"                          "45" "$(SQLT "SELECT COUNT(DISTINCT class_id) FROM schedule_entries")"
+check "…sample news, homework and announcements"              "yes yes yes" "$(for t in posts assignments announcements; do [ "$(SQLT "SELECT COUNT(*) FROM $t")" -gt 0 ] && echo -n yes || echo -n no; echo -n ' '; done | sed 's/ $//')"
+check "…900+ students on Ballina"                             "900+" "$(SQLT "SELECT setting_value FROM settings WHERE setting_key = 'figure_students'")"
+check "only two test accounts, the ones the demo needs"       "prove.admin prove.mesimdhenes" "$(SQLT "SELECT GROUP_CONCAT(username ORDER BY username SEPARATOR ' ') FROM users WHERE username LIKE 'prove.%'")"
+sed -n '/^Llogaritë për prezantim/,$p' "$T/install" > "$T/logins"   # the installer's last part: the logins
+check "four logins printed with a temporary password"         "4" "$(grep -cE '^  (prove\.admin|prove\.mesimdhenes|ariana\.gashi|erion\.shala) ' "$T/logins")"
+check "…each to be changed at first sign-in"                  "4" "$(SQLT "SELECT COUNT(*) FROM users WHERE username IN ('prove.admin', 'prove.mesimdhenes', 'ariana.gashi', 'erion.shala') AND must_change_password = 1")"
+PW=$(grep -E '^  ariana\.gashi ' "$T/logins" | awk '{print $2}')
+check "the printed password opens the account"                "yes" "$(verify "$PW" "$(SQLT "SELECT password_hash FROM users WHERE username = 'ariana.gashi'")")"
+check "…the published one does not"                           "no" "$(verify 'Nxenes-Demo-2026' "$(SQLT "SELECT password_hash FROM users WHERE username = 'ariana.gashi'")")"
+check "another demo student: no published password"           "no" "$(verify 'Nxenes-Demo-2026' "$(SQLT "SELECT password_hash FROM users WHERE username = 'blend.hoxha'")")"
+check "the test teacher: no published password either"        "no" "$(verify 'Prove-Mesimdhenes-2026' "$(SQLT "SELECT password_hash FROM users WHERE username = 'prove.mesimdhenes'")")"
+check "the slips are logged once"                             "1" "$(SQLT "SELECT COUNT(*) FROM activity_log WHERE action = 'user.credentials_issued'")"
+check "…never with a password"                                "0" "$(SQLT "SELECT COUNT(*) FROM activity_log WHERE description LIKE '%$PW%'")"
+check "the news photo is the one the image carries"           "posts/demo-shkolla.jpg" "$(SQLT "SELECT GROUP_CONCAT(DISTINCT cover_image) FROM posts WHERE cover_image IS NOT NULL")"
+check "…so nothing was copied on this machine"                "$UPLOADS" "$(ls public/uploads/posts | wc -l)"
+check "the sample homework comes without attachments"         "0 0" "$(SQLT "SELECT (SELECT COUNT(*) FROM assignment_files), (SELECT COUNT(*) FROM submission_files)" | tr '\t' ' ')"
+check "…so no file was written on this machine"               "$FILES" "$(ls storage/uploads/assignments storage/uploads/submissions | wc -l)"
+DB_NAME=$TESTDB "$PHP" database/install.php > "$T/again" 2>&1; echo $? > "$T/code"
+check "a second run refuses a database with tables"           "1" "$(cat "$T/code")"
+contains "…and says how to start again"                       "$T/again" '--fresh'
+echo "nuk-eshte-emri" | DB_NAME=$TESTDB "$PHP" database/install.php --fresh > "$T/fresh" 2>&1; echo $? > "$T/code"
+check "--fresh with a wrong name deletes nothing"             "1 45" "$(cat "$T/code") $(SQLT "SELECT COUNT(*) FROM classes")"
+echo "$TESTDB" | DB_NAME=$TESTDB "$PHP" database/install.php --fresh > "$T/fresh" 2>&1; echo $? > "$T/code"
+check "--fresh with its name builds it again, without the demo" "0 $TABLES 0" "$(cat "$T/code") $(SQLT "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$TESTDB'") $(SQLT "SELECT COUNT(*) FROM classes")"
+APP_ENV=production DB_NAME=$TESTDB "$PHP" database/demo/posts.php > "$T/refused" 2>&1; echo $? > "$T/code"
+check "a demo script under APP_ENV=production refuses"        "1" "$(cat "$T/code")"
+contains "…and says why"                                      "$T/refused" 'Refuzohet'
+
+echo; echo "RESULT: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

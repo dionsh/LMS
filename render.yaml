@@ -1,0 +1,41 @@
+# Render Blueprint (T26): the portal as one free Docker web service, in
+# Frankfurt, near Kosovo. The database is Aiven for MySQL. Its details and the
+# assistant's key are typed into Render's dashboard when the Blueprint is
+# created (sync: false), so they are never in git. Aiven's CA certificate goes
+# in as a Secret File named ca.pem (docs/DEPLOYMENT.md, "Render and Aiven").
+services:
+  - type: web
+    name: kuvendi-lms
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_ENV
+        value: production
+      # Render's proxy answers the visitor over HTTPS and forwards over HTTP:
+      # trust its X-Forwarded-* headers for the protocol and the visitor's address
+      - key: TRUST_PROXY
+        value: "1"
+      # A class project, not the school's official site: a line says so, and search engines skip it
+      - key: DEMO_NOTICE
+        value: "1"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        value: defaultdb
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL_CA
+        value: /etc/secrets/ca.pem
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # The assistant's questions per day for the whole site (a cap on what a public page can cost)
+      - key: AI_DAILY_LIMIT
+        value: "100"

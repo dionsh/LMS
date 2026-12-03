@@ -54,10 +54,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-if (config('app.env') !== 'development') {
-    fwrite(STDERR, "Refuzohet: ky skript punon vetëm në mjedisin e zhvillimit (app.env = development).\n");
-    exit(1);
-}
+// Development, or the class project's hosted copy through database/install.php --demo (mode.php)
+require __DIR__ . '/mode.php';
+demo_allowed();
 
 $year = AcademicYear::current() ?? exit("Nuk ka vit shkollor aktual. Ekzekutoni së pari database/demo/school.php.\n");
 
@@ -123,7 +122,9 @@ foreach ($samples as [$grade, $section, $subjectName, $title, $description, $ins
     }
 
     $due = $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->setTime(23, 59);
-    $stored = $material !== null ? [FileStorage::put($material[1], $material[0], 'assignments')] : [];
+    // On the hosted copy the files would land on the computer running the installer, not on the
+    // server: there the sample homework comes without attachments (demo_hosted(), mode.php)
+    $stored = $material !== null && !demo_hosted() ? [FileStorage::put($material[1], $material[0], 'assignments')] : [];
 
     $ids[$title] = Database::transaction(static function () use ($classSubject, $type, $types, $title, $description, $instructions, $due, $points, $published, $stored, $days): int {
         $id = Assignment::create([
@@ -194,7 +195,7 @@ foreach ($handedIn as [$title, $username, $body, $days, $time, $file]) {
 
     [$hour, $minute] = array_map('intval', explode(':', $time));
     $at = min(new DateTimeImmutable(), $today->modify(($days >= 0 ? '+' : '') . $days . ' days')->setTime($hour, $minute));
-    $stored = $file !== null ? FileStorage::put($file[1], $file[0], 'submissions') : null;
+    $stored = $file !== null && !demo_hosted() ? FileStorage::put($file[1], $file[0], 'submissions') : null;
 
     Database::transaction(static function () use ($assignmentId, $student, $body, $at, $stored): void {
         $id = Submission::handIn($assignmentId, (int) $student['id'], $body, $at);

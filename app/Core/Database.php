@@ -15,7 +15,8 @@ use Throwable;
  * - exceptions on error, associative arrays, real (non-emulated) prepared statements;
  * - utf8mb4 with the same collation as the tables;
  * - MySQL's time zone aligned with PHP's (Europe/Belgrade, DST-aware), so NOW() and date() agree;
- * - strict SQL mode, so invalid or too-long values are rejected instead of silently truncated.
+ * - strict SQL mode, so invalid or too-long values are rejected instead of silently truncated;
+ * - TLS with the server's certificate checked, when db.ssl_ca names a CA (Aiven, T26).
  */
 final class Database
 {
@@ -34,12 +35,19 @@ final class Database
                 Config::get('db.charset', 'utf8mb4'),
             );
 
-            $pdo = new PDO($dsn, (string) Config::get('db.user'), (string) Config::get('db.pass'), [
+            $options = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
                 PDO::ATTR_STRINGIFY_FETCHES  => false,
-            ]);
+            ];
+            $ca = (string) Config::get('db.ssl_ca', '');
+            if ($ca !== '') {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            }
+
+            $pdo = new PDO($dsn, (string) Config::get('db.user'), (string) Config::get('db.pass'), $options);
 
             $offset = (new DateTimeImmutable())->format('P'); // e.g. +02:00
             $pdo->exec(sprintf(

@@ -346,13 +346,21 @@ try {
     const closed = await chat.run(`(() => ({ open: !document.getElementById('assistant-panel').hidden,
       focus: document.activeElement === document.querySelector('[data-assistant-toggle]') }))()`);
     !closed.open && closed.focus ? ok('  Escape closes it, back on the button', 'focus') : bad('  Escape closes it, back on the button', JSON.stringify(closed));
-    // An answer with markup in it, kept for the tab, comes back as text on the next page, the panel open as it was
+    // An answer with markup in it, kept for the tab, comes back as text on the next page. The panel
+    // opens again as it was on a wide screen, but not on a phone, where it would cover the new page
     await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ open: true, items: [{ who: 'bot', text: '<img src=x><b>T25</b>' }] })); true`);
-    await chat.go('/lajme');
-    const kept = await chat.run(`(() => { const log = document.querySelector('[data-assistant-log]');
-      return { text: log.textContent.includes('<img src=x><b>T25</b>'), markup: !!log.querySelector('img, b'),
-               open: !document.getElementById('assistant-panel').hidden }; })()`);
-    kept.text && !kept.markup && kept.open ? ok('  the conversation follows to the next page, as text', 'no markup') : bad('  the conversation follows to the next page, as text', JSON.stringify(kept));
+    const kept = {};
+    for (const [label, width, height, mobile] of [['phone', 375, 812, true], ['desktop', 1280, 800, false]]) {
+      await chat.size(width, height, mobile);
+      await chat.go('/lajme');
+      kept[label] = await chat.run(`(() => { const log = document.querySelector('[data-assistant-log]');
+        return { text: log.textContent.includes('<img src=x><b>T25</b>'), markup: !!log.querySelector('img, b'),
+                 open: !document.getElementById('assistant-panel').hidden }; })()`);
+    }
+    kept.phone.text && !kept.phone.markup && kept.desktop.text && !kept.desktop.markup
+      ? ok('  the conversation follows to the next page, as text', 'no markup') : bad('  the conversation follows to the next page, as text', JSON.stringify(kept));
+    !kept.phone.open && kept.desktop.open
+      ? ok('  the panel opens again on a wide screen, not on a phone', 'desktop open, phone closed') : bad('  the panel opens again on a wide screen, not on a phone', JSON.stringify(kept));
     await chat.run(`sessionStorage.removeItem('kai-assistant'); true`);
   }
 } catch (error) {

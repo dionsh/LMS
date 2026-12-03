@@ -32,6 +32,9 @@ $og ??= null;
 <?php if (!empty($og['image'])): ?><meta property="og:image" content="<?= e($og['image']) ?>"><?php endif; ?>
 <?php endif; ?>
 <meta name="theme-color" content="#0D2530">
+<?php if (config('app.demo_notice', false)): ?>
+<meta name="robots" content="noindex, nofollow">
+<?php endif; ?>
 <link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="alternate icon" href="<?= e(asset('img/favicon.png')) ?>" type="image/png">
 <link rel="preload" href="<?= e(url('assets/fonts/manrope-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>

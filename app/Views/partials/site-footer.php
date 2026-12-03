@@ -75,5 +75,8 @@ $links = UsefulLink::all();
             <span>© <?= e(date('Y')) ?> <?= e($schoolName) ?>. Të gjitha të drejtat e rezervuara.</span>
             <a class="site-footer__top" href="#main">Kthehu lart <?= icon('arrow-up', 'icon--sm') ?></a>
         </div>
+        <?php if (config('app.demo_notice', false)): ?>
+            <p class="site-footer__demo">Projekt shkollor për lëndën e teknologjisë, me të dhëna shembull. Nuk është faqja zyrtare e shkollës.</p>
+        <?php endif; ?>
     </div>
 </footer>

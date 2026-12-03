@@ -1221,3 +1221,11 @@ html.has-overlay {
 }
 
 .article-page { padding-top: var(--space-7); }
+
+/* A class project's hosted copy (T26, app.demo_notice): says it is not the school's official site */
+.site-footer__demo {
+    margin: 0;
+    padding: 0 0 var(--space-5);
+    color: var(--on-ink-2);
+    font-size: var(--text-xs);
+}

@@ -27,6 +27,9 @@
 
         <main id="main" class="auth__panel" tabindex="-1">
             <?= $content ?>
+            <?php if (config('app.demo_notice', false)): ?>
+                <p class="auth__demo">Projekt shkollor për lëndën e teknologjisë, me të dhëna shembull. Nuk është faqja zyrtare e shkollës.</p>
+            <?php endif; ?>
         </main>
     </div>
 </body>

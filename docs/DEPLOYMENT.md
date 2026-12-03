@@ -1,5 +1,73 @@
 # Deployment
 
+Two ways to run the portal:
+- **Render and Aiven (T26):** the class project's hosted copy, free, with demo data. This is how it runs now. See the first part below.
+- **The school's own server (T23):** a real launch, with the school's data and backups. See the second part, from §1 on.
+
+## Render and Aiven (the class project)
+
+- **Render** runs the web service. It builds the repository's `Dockerfile` (PHP 8.2 and Apache, Composer inside) as `render.yaml` describes.
+- **Aiven for MySQL** (free plan) holds the database.
+- **Anthropic's API** answers the assistant. It needs a key with credit.
+
+What the free plans mean:
+- The service sleeps after 15 minutes without visitors. The next visit then waits about a minute while it wakes.
+- Its disk is wiped at every sleep, restart and deploy. Files uploaded on the live site (homework, news photos) last until then; everything else is in the database and stays. The demo news photo is part of the image, so it always shows.
+- Render gives 750 free hours a month, more than one service needs.
+
+The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `ANTHROPIC_API_KEY`, `AI_MODEL` and `AI_DAILY_LIMIT`.
+
+### A. The database on Aiven
+
+1. Sign up at aiven.io and create a service: **MySQL**, the **Free** plan, a region in Europe.
+2. When it runs, its *Overview* page shows the **Host**, **Port**, **User** (`avnadmin`) and **Password**. Download the **CA certificate** there too (`ca.pem`).
+3. Build the database from this computer. In PowerShell, in the project folder, fill in the four values and the path:
+
+   ```powershell
+   $env:DB_HOST = "<Host>"; $env:DB_PORT = "<Port>"; $env:DB_NAME = "defaultdb"; $env:DB_USER = "avnadmin"
+   $env:DB_PASS = "<Password>"; $env:DB_SSL_CA = "C:\Users\<you>\Downloads\ca.pem"
+   C:\xampp_ick\php\php.exe database\install.php --demo
+   ```
+
+   The installer:
+   - says where it connected ("e lidhur me TLS");
+   - creates the tables and loads the demo school: the 45 classes, the teachers, the timetable, sample homework, marks, announcements and news;
+   - prints **four demo logins with temporary passwords**, once: `prove.admin` (administrator), `prove.mesimdhenes` (teacher), `ariana.gashi` and `erion.shala` (students). Save them. At first sign-in each one chooses their own.
+
+   No other account gets a password anyone knows; the administrator issues login slips for more. Close the PowerShell window afterwards, so this computer's scripts go back to the local database.
+
+### B. The web service on Render
+
+1. Sign up at render.com with GitHub, and let Render see this repository.
+2. **New → Blueprint**, and choose the repository. Render reads `render.yaml` and asks for the secret values:
+   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`: the same as above;
+   - `ANTHROPIC_API_KEY`: see C.
+3. In the new service, open **Environment → Secret Files**. Add one named `ca.pem` with the text of Aiven's `ca.pem` (open it in Notepad and copy everything). `DB_SSL_CA` already points at `/etc/secrets/ca.pem`.
+4. Deploy (*Manual Deploy → Deploy latest commit* if it has not started). The first build takes a few minutes. The address is shown at the top, e.g. `https://kuvendi-lms.onrender.com`.
+5. Check it:
+   - *Ballina* opens and shows "900+" students;
+   - *Stafi* asks you to sign in;
+   - signing in as `prove.admin` asks for a new password;
+   - the assistant answers.
+
+From then on, every push to `main` deploys again by itself.
+
+### C. The assistant's key
+
+1. At console.anthropic.com: **API Keys → Create Key**. Add credit under **Billing**, and set a monthly limit under **Limits**.
+2. Put the key in Render as `ANTHROPIC_API_KEY`. Without it the site works and the assistant's button is not shown.
+3. The cost: with `claude-opus-5-5` a question costs about 2–3 US cents. `render.yaml` stops the assistant at `AI_DAILY_LIMIT` = 100 questions a day. Setting `AI_MODEL` to `claude-haiku-5-5` makes it far cheaper, with simpler answers.
+
+### Notes
+
+- **A demo, not the school's site.** `DEMO_NOTICE=1` adds a line on every public page and on *Hyr* saying it is a class project, not the school's official site, and asks search engines not to index it.
+- **Behind Render's proxy.** `TRUST_PROXY=1` reads HTTPS from `X-Forwarded-Proto`, which turns on secure cookies and HSTS, and reads the visitor's address from the proxy's headers for the limits on sign-in, the contact form and the assistant. Never set it where there is no proxy in front: the headers could then be faked.
+- **Changing the schema later:** the hosted database already exists, so changes go into numbered files in `database/migrations/`, run against Aiven the same way as the installer.
+
+---
+
+# The school's own server
+
 How to put the portal on the school's server, keep it backed up, update it, and close a school year (T23). The steps work on a Linux server (Apache) and on a Windows server with XAMPP, the setup the portal was built on. Where they differ, both are given.
 
 ## 1. What the server needs

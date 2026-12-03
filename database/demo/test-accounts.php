@@ -9,7 +9,9 @@ declare(strict_types=1);
  *
  *   php database/demo/test-accounts.php
  *
- * Refuses to run unless config says app.env = development.
+ * Refuses to run unless config says app.env = development, or database/install.php
+ * runs it for the hosted copy: then only the administrator and the teacher are
+ * made, with passwords nobody knows (install.php issues them temporary ones).
  */
 
 use App\Models\LoginAttempt;
@@ -22,10 +24,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-if (config('app.env') !== 'development') {
-    fwrite(STDERR, "Refuzohet: ky skript punon vetëm në mjedisin e zhvillimit (app.env = development).\n");
-    exit(1);
-}
+// Development, or the class project's hosted copy through database/install.php --demo (mode.php)
+require __DIR__ . '/mode.php';
+demo_allowed();
 
 // username => [role, first name, last name, password, status, must change password]
 $accounts = [
@@ -36,7 +37,13 @@ $accounts = [
     'prove.joaktiv'     => ['student', 'Provë', 'Joaktiv', 'Prove-Joaktiv-2026', 'inactive', false],
 ];
 
+if (demo_hosted()) {
+    // The hosted copy needs only the administrator and the teacher the sample homework belongs to
+    $accounts = array_intersect_key($accounts, array_flip(['prove.admin', 'prove.mesimdhenes']));
+}
+
 foreach ($accounts as $username => [$role, $first, $last, $password, $status, $mustChange]) {
+    $password = demo_password($password);
     $existing = User::findForLogin($username);
 
     if ($existing === null) {
@@ -55,4 +62,4 @@ foreach ($accounts as $username => [$role, $first, $last, $password, $status, $m
     printf("  %-20s %-8s %s\n", $username, $role, $action);
 }
 
-echo "\nFjalëkalimet: database/demo/README.md\n";
+echo demo_hosted() ? "\nFjalëkalimet: database/install.php i jep në fund.\n" : "\nFjalëkalimet: database/demo/README.md\n";

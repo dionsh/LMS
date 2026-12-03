@@ -151,6 +151,7 @@
             if (item && ['me', 'bot', 'error'].indexOf(item.who) !== -1 && typeof item.text === 'string') add(item.text, item.who);
         });
         if (saved.items.length > 0) chips.hidden = true;
-        if (saved.open) open(false);
+        // Open again as it was, but not on a phone, where the panel would cover the new page
+        if (saved.open && window.matchMedia('(min-width: 48rem)').matches) open(false);
     }
 })();

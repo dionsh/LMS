@@ -34,6 +34,7 @@ One codebase, one database, one design language — two faces:
 | Time zone | `Europe/Belgrade` (Kosovo) | PHP sets it; the PDO connection sets MySQL `time_zone` to the same offset so `NOW()` and PHP agree |
 | URL | `http://localhost/lms-system/` in dev | Base path comes from config, so the app also works at a domain root in production |
 | AI | Claude (`claude-opus-5-5`) through `anthropic-ai/sdk` (Composer) | the assistant only (§9.7); key in the environment (`ANTHROPIC_API_KEY`) or `config.local.php` |
+| Hosting (T26) | Render (Docker: PHP 8.2 + Apache) and Aiven for MySQL, both free | `Dockerfile`, `render.yaml`; the configuration from the environment, which wins over `config.local.php`; TLS to the database (`db.ssl_ca`); HTTPS and the visitor's address from the proxy's headers (`app.trusted_proxy`); logs to the container's output. See DEPLOYMENT.md |
 
 **Why no framework?** You asked for PHP + MySQL + PDO, and a maintainer should be able to follow a request from URL to SQL without learning Laravel first. The tiny core (router, request, view, DB, session, CSRF, auth, validator, upload) is ordinary code in `app/Core/`.
 
@@ -830,6 +831,7 @@ Greeting by hour: Mirëmëngjes (< 12:00) · Mirëdita (< 18:00) · Mirëmbrëma
 | The assistant (T25) | the code decides what goes to the model (no names for a visitor), the model only answers; no tools, nothing changes; answers shown as text; per-reader and per-day limits; only counts stored; the API key only on the server |
 | Auditability | `activity_log` for admin actions (role/status changes, grade corrections, deletions); `updated_by` on marks |
 | DB privileges | production uses a dedicated DB user limited to `kuvendi_lms` (not `root`) |
+| The hosted demo (T26) | the database over TLS with its CA checked; secrets only in Render's dashboard, never in git; the proxy's headers trusted only where `TRUST_PROXY` says there is one; demo accounts with no published password, the demo logins with temporary passwords shown once; `noindex` and a line saying it is not the school's site |
 
 ---
 

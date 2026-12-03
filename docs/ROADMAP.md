@@ -485,6 +485,23 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - Composer: `anthropic-ai/sdk` (the official PHP SDK) with Guzzle; `vendor/` is not committed; without it, or without a key, the panel is not shown
     - `Session::release()`/`resume()` (other pages load while the API answers), `Response::json()`
     - `tests/fixtures/mock-anthropic.php`, `tests/assistant_test.sh`; the panel's checks in `tests/ui_test.mjs`
+- 🟡 **T26 · Hosting on Render and Aiven** — the code is ready and `tests/hosting_test.sh` passes 65/65; every suite passes. The site goes live once the accounts on Aiven, Render and Anthropic exist (`docs/DEPLOYMENT.md`, "Render and Aiven"). Only their owner can create them and type in the secrets.
+  - Verified on this machine:
+    - **the configuration:** each variable reaches the configuration and wins over `config.local.php`, and an empty one changes nothing;
+    - **behind a proxy:** with `TRUST_PROXY`, the forwarded HTTPS turns on HSTS, and the visitor's address comes from the proxy's headers (the CDN's first; a value that is no address is ignored). Without it, neither is believed;
+    - **the demo notice:** it appears, with `noindex`, only with `DEMO_NOTICE`;
+    - **the container's files:** they serve `public/` only, on Render's port; Composer installs from the lock file; the image carries the demo photo; the local config stays out; the start script has Unix line endings; every secret in `render.yaml` is typed in the dashboard;
+    - **`database/install.php`, on a throwaway database:**
+      - it builds every table and the demo school in its hosted mode: two test accounts, no published password, and four logins whose printed temporary password works;
+      - it logs the slips without the passwords and uses the photo the image carries. The sample homework has no attachments there, since they would land on the computer running the installer, not on the server;
+      - it refuses a second run, `--fresh` deletes only after the database's name is typed, and the demo scripts refuse `APP_ENV=production`.
+  - Still to do with the accounts: the Docker build on Render, the import into Aiven's MySQL 8 (the schema was checked for it: deterministic checks, no reserved words, a primary key on every table), and a real answer from the assistant.
+  - Deliverables:
+    - `Dockerfile` (PHP 8.2 and Apache, `public/` as the document root, Composer's packages, the demo news photo), `docker/`, `.dockerignore`, `render.yaml` (a free web service in Frankfurt)
+    - the configuration from the environment (`APP_*`, `DB_*`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `ANTHROPIC_API_KEY`, `AI_*`), which wins over `config.local.php`
+    - TLS to the database with its CA checked (`db.ssl_ca`); HTTPS and the visitor's address behind Render's proxy; logs to the container's output
+    - `database/install.php`: the tables, the reference data and, with `--demo`, the demo school with no published password, and four demo logins with temporary passwords shown once (`database/demo/mode.php`)
+    - the demo notice: a line on the public pages and *Hyr*, and `noindex` for search engines
 
 ---
 

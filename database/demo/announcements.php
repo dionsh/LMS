@@ -31,10 +31,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-if (config('app.env') !== 'development') {
-    fwrite(STDERR, "Refuzohet: ky skript punon vetëm në mjedisin e zhvillimit (app.env = development).\n");
-    exit(1);
-}
+// Development, or the class project's hosted copy through database/install.php --demo (mode.php)
+require __DIR__ . '/mode.php';
+demo_allowed();
 
 $year = AcademicYear::current() ?? exit("Nuk ka vit shkollor aktual. Ekzekutoni së pari database/demo/school.php.\n");
 $admin = User::findForLogin('prove.admin') ?? exit("Mungon llogaria prove.admin. Ekzekutoni së pari database/demo/test-accounts.php.\n");

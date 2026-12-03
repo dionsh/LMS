@@ -95,3 +95,11 @@ C:\xampp_ick\php\php.exe database/demo/posts.php
 ```
 
 The school's real first administrator is created with `php database/create-admin.php` instead. That script generates a username and a one-time temporary password.
+
+## The hosted copy (T26)
+
+For the class project's hosted copy, these scripts are run by `php database/install.php --demo` (docs/DEPLOYMENT.md, "Render and Aiven"), with `KUVENDI_DEMO=hosted` (`mode.php`):
+- the same demo school, but no password from this page: every account gets one nobody knows;
+- of the test accounts only `prove.admin` and `prove.mesimdhenes` are made;
+- the news photo is the one the container carries (`posts/demo-shkolla.jpg`), and the sample homework has no attachments: the files would land on the computer running the installer, not on the server;
+- at the end the installer issues four logins a temporary password, shown once: `prove.admin`, `prove.mesimdhenes`, `ariana.gashi` and `erion.shala`.

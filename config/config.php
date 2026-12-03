@@ -24,6 +24,14 @@ $config = [
         'url'       => null,
         // Kosovo
         'timezone'  => 'Europe/Belgrade',
+        // Behind a host's proxy that answers over HTTPS (Render): trust its X-Forwarded-* headers
+        // for the protocol and the visitor's address. Never where no proxy is in front.
+        'trusted_proxy' => false,
+        // A class project's hosted copy: a line on the public pages and Hyr says it is not the
+        // school's official site, and search engines are asked not to index it
+        'demo_notice'   => false,
+        // 'file' (storage/logs/) or 'stderr' (a container's log, e.g. Render's)
+        'log'           => 'file',
     ],
 
     'db' => [
@@ -33,6 +41,8 @@ $config = [
         'user'    => 'kuvendi_app',   // production: a dedicated user with rights on this database only
         'pass'    => '',
         'charset' => 'utf8mb4',
+        // The CA certificate of a database reached over TLS (Aiven): a file path, or null
+        'ssl_ca'  => null,
     ],
 
     'session' => [
@@ -43,7 +53,7 @@ $config = [
 
     // The assistant (T25): Claude, through Anthropic's API. Without a key there is no assistant.
     'ai' => [
-        'key'         => getenv('ANTHROPIC_API_KEY') ?: '',  // from the environment or config.local.php, never a committed file
+        'key'         => '',        // ANTHROPIC_API_KEY in the environment, or config.local.php; never a committed file
         'model'       => 'claude-opus-5-5',
         'effort'      => 'low',     // a chat: short thinking, quick answers
         'max_tokens'  => 2048,      // the thinking and the answer together
@@ -56,6 +66,41 @@ $config = [
 $local = __DIR__ . '/config.local.php';
 if (is_file($local)) {
     $config = array_replace_recursive($config, require $local);
+}
+
+// The environment, as a host sets it (Render, T26; docs/DEPLOYMENT.md). A variable
+// that is set wins over both files; one that is missing or empty changes nothing.
+$env = static function (string $name): ?string {
+    $value = getenv($name);
+
+    return $value === false || trim($value) === '' ? null : trim($value);
+};
+$flag = static fn (?string $value): ?bool => $value === null ? null : filter_var($value, FILTER_VALIDATE_BOOLEAN);
+$number = static fn (?string $value): ?int => $value === null ? null : (int) $value;
+$fromEnvironment = [
+    'app' => [
+        'env'           => $env('APP_ENV'),
+        'url'           => $env('APP_URL'),
+        'trusted_proxy' => $flag($env('TRUST_PROXY')),
+        'demo_notice'   => $flag($env('DEMO_NOTICE')),
+        'log'           => $env('LOG_CHANNEL'),
+    ],
+    'db' => [
+        'host'   => $env('DB_HOST'),
+        'port'   => $number($env('DB_PORT')),
+        'name'   => $env('DB_NAME'),
+        'user'   => $env('DB_USER'),
+        'pass'   => getenv('DB_PASS') !== false && getenv('DB_PASS') !== '' ? getenv('DB_PASS') : null,   // as typed, spaces included
+        'ssl_ca' => $env('DB_SSL_CA'),
+    ],
+    'ai' => [
+        'key'         => $env('ANTHROPIC_API_KEY'),
+        'model'       => $env('AI_MODEL'),
+        'daily_limit' => $number($env('AI_DAILY_LIMIT')),
+    ],
+];
+foreach ($fromEnvironment as $section => $values) {
+    $config[$section] = array_replace($config[$section], array_filter($values, static fn (mixed $value): bool => $value !== null));
 }
 
 return $config;

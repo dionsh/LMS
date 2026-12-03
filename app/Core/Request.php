@@ -223,8 +223,22 @@ final class Request
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * The visitor's address. Behind a trusted proxy (app.trusted_proxy: Render)
+     * REMOTE_ADDR is the proxy's, so the address comes from the headers the
+     * proxy sets: the CDN's own first, then the first of X-Forwarded-For.
+     */
     public function ip(): string
     {
+        if (Config::get('app.trusted_proxy', false)) {
+            foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_X_FORWARDED_FOR'] as $header) {
+                $first = trim(explode(',', (string) ($this->server[$header] ?? ''))[0]);
+                if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
+                    return $first;
+                }
+            }
+        }
+
         return (string) ($this->server['REMOTE_ADDR'] ?? '0.0.0.0');
     }
 

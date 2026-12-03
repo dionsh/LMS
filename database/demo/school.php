@@ -52,10 +52,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-if (config('app.env') !== 'development') {
-    fwrite(STDERR, "Refuzohet: ky skript punon vetëm në mjedisin e zhvillimit (app.env = development).\n");
-    exit(1);
-}
+// Development, or the class project's hosted copy through database/install.php --demo (mode.php)
+require __DIR__ . '/mode.php';
+demo_allowed();
 
 /**
  * Fill the week of every class without a timetable: each subject as many times
@@ -344,12 +343,12 @@ Database::transaction(static function () use ($data, $staff, $duty, $morning, $y
                 'username'             => Usernames::suggest($first, $last),
                 'first_name'           => $first,
                 'last_name'            => $last,
-                'password'             => $data['student_password'],
+                'password'             => demo_password($data['student_password']),
                 'must_change_password' => false,
             ]);
         } else {
             $id = (int) $existing['id'];
-            User::updatePassword($id, $data['student_password']);
+            User::updatePassword($id, demo_password($data['student_password']));
             User::setStatus($id, 'active');
         }
         StudentProfile::save($id, $born, $gender);
@@ -398,4 +397,4 @@ foreach (User::studentsOverview($yearId) as $student) {
     }
 }
 
-echo "\nFjalëkalimi i nxënësve: database/demo/README.md\n";
+echo demo_hosted() ? "\nNxënësit demo nuk kanë fjalëkalim të njohur: database/install.php u jep dy prej tyre.\n" : "\nFjalëkalimi i nxënësve: database/demo/README.md\n";

@@ -5,6 +5,7 @@ Plain PHP 8.2 + MySQL/MariaDB via PDO, with no framework. The one Composer packa
 
 - Architecture, permissions, database design, design system: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Build plan and progress: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Hosting (Render and Aiven) and the school's own server: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Local setup (XAMPP on Windows)
 
