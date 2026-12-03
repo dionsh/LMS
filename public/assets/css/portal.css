@@ -1528,6 +1528,18 @@
 
 .faq-form__grow { flex: 1 1 18rem; }
 
+/* The end of the year (W8): what happens after the classes move */
+.rollover-notes {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 0;
+    padding-left: var(--space-5);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+}
+
+.rollover-close { margin-block: var(--space-4); }
+
 /* Statistikat: how the year's marks are spread, a bar for each mark */
 .spread {
     display: grid;

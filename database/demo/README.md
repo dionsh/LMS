@@ -2,7 +2,7 @@
 
 `php database/demo/test-accounts.php` creates, or resets, these accounts on a **local development** database. The script refuses to run unless `app.env` is `development`.
 
-**These accounts must never exist on the live server.** The launch checklist (T23) includes removing them.
+**These accounts must never exist on the live server.** The live database is built from `schema.sql` and `seed.sql` only (`docs/DEPLOYMENT.md`), and `php database/check-launch.php` refuses one that holds them.
 
 | Username | Password | Role | Purpose |
 |---|---|---|---|
@@ -78,7 +78,7 @@ It is safe to run again (an announcement its author already has, with the same t
 Run after `test-accounts.php`. Dates are counted from the day the script runs.
 - Six published posts across the four sections (*Lajme*, *Arritje*, *Aktivitete*, *Shpallje*), published over the last three weeks, so Ballina, *Lajme*, an article and "Në fokus" have something to show. The newest of *Lajme* is in "Në fokus", with the school's photo as its cover (copied into `public/uploads/posts/`).
 - One draft, which only the administrator sees.
-- The texts are samples. They must never reach the live server: the launch checklist (T23) removes them with the test accounts.
+- The texts are samples. They must never reach the live server: nothing from `database/demo/` is run there, and `php database/check-launch.php` refuses a database that holds them.
 
 It is safe to run again (a post with the same title is left alone). The tests never depend on it.
 

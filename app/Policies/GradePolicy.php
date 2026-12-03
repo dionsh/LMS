@@ -12,10 +12,10 @@ namespace App\Policies;
  */
 final class GradePolicy extends Policy
 {
-    /** An administrator may correct any mark or term grade that exists. */
+    /** An administrator may correct any mark or term grade of the current year (a past year stays as it was). */
     public static function corrects(array $user, ?array $gradeOrTermGrade): bool
     {
-        return $gradeOrTermGrade !== null && $user['role'] === 'admin';
+        return $gradeOrTermGrade !== null && $user['role'] === 'admin' && self::isCurrentYear($gradeOrTermGrade);
     }
 
     /** @param array|null $grade Grade::find() */
@@ -24,7 +24,8 @@ final class GradePolicy extends Policy
         return $grade !== null
             && $user['role'] === 'teacher'
             && $grade['teacher_id'] !== null
-            && (int) $grade['teacher_id'] === (int) $user['id'];
+            && (int) $grade['teacher_id'] === (int) $user['id']
+            && self::isCurrentYear($grade);
     }
 
     /** A mark entered by hand (no assignment or assessment behind it): only those are edited on their own. */

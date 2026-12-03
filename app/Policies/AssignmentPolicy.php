@@ -19,7 +19,8 @@ final class AssignmentPolicy extends Policy
         return $assignment !== null
             && $user['role'] === 'teacher'
             && $assignment['teacher_id'] !== null
-            && (int) $assignment['teacher_id'] === (int) $user['id'];
+            && (int) $assignment['teacher_id'] === (int) $user['id']
+            && self::isCurrentYear($assignment);
     }
 
     /** @param array|null $assignment Assignment::find() */

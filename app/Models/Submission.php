@@ -34,7 +34,7 @@ final class Submission extends Model
                     sb.reviewed_by, sb.reviewed_at, sb.updated_at,
                     st.first_name AS student_first_name, st.last_name AS student_last_name,
                     a.title, a.due_at, a.allow_late, a.max_points, a.status AS assignment_status, a.class_subject_id,
-                    cs.class_id, cs.teacher_id, c.grade_level, c.section, s.name AS subject_name
+                    cs.class_id, cs.teacher_id, c.academic_year_id, c.grade_level, c.section, s.name AS subject_name
                FROM submissions sb
                JOIN users st ON st.id = sb.student_id
                JOIN assignments a ON a.id = sb.assignment_id

@@ -413,11 +413,35 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
   - Deliverables:
     - `tests/ui_test.mjs`: the responsive and accessibility checks above, every run (Node 22+ and Chrome or Edge, no packages)
     - the fixes above
-- ⬜ **T23 · Launch preparation**
+- ✅ **T23 · Launch preparation** — **done 3 Dec 2026**: `tests/rollover_test.sh` passes 61/61, `tests/backup_test.sh` 25/25; every suite passes.
+  - Verified:
+    - **W8, the end of the year:**
+      - the next year added through its form;
+      - its plan: every class one grade up with its active students, the graduates, nothing changed until the button, which asks first;
+      - moving: each class into the next grade's shift with its stream and homeroom teacher, the next grade's subjects (Matematikë keeps its teacher), its students enrolled; the twelfth grades finish school, with their accounts closed; logged;
+      - moving twice is refused;
+      - the current year is unchanged until the new one is made current;
+      - then last year is read-only: a teacher's class and homework of last year, the administrator's class, timetable and marks of last year → 404, while its homework can still be looked at;
+      - switching back opens everything again;
+    - **backups:**
+      - the database and the uploaded files in two dated archives;
+      - the password never on a command line;
+      - restored into an empty database, every table equal by `CHECKSUM TABLE` and the UTF-8 intact;
+      - nothing overwritten without `--yes`;
+      - an archive that writes outside the upload folders refused;
+      - two copies in the same minute, and only the newest N kept;
+    - **the database users:** `production-user.sql` grants the portal's user only `SELECT, INSERT, UPDATE, DELETE`, and the backup user only reading; the portal's code never changes the schema or anyone's rights, so that is all it needs;
+    - **`check-launch.php`:** on the development machine it lists exactly what makes it unfit for launch — not production, no https address, `expose_php`, connecting as `root` with every right, the test accounts, the demo teachers, students and news — and passes the rest (schema, current year, an administrator, the school's details, writable folders).
+  - Not run on this machine: creating the two users for real.
+    - This development MariaDB (XAMPP 10.4.32) crashes on `GRANT`. Its privilege table `mysql.db` was already unreadable before this task: its data pages held InnoDB status text.
+    - The table was repaired, and every database checks OK. Its unreadable rows were lost, possibly phpMyAdmin's `pma` grants.
+    - On the live server, `check-launch.php` checks the real users.
   - Deliverables:
-    - production config and a dedicated DB user
-    - backup routine and `docs/DEPLOYMENT.md`
-    - end-of-year rollover tool (W8)
+    - the end of the year (`Services/YearRollover`, `/admin/vitet-shkollore/{id}/kalimi`, *Kalo klasat* on *Vitet shkollore*); past years read-only (the policies check the year; `AdminController::openClassOrFail()`)
+    - `config/config.production.example.php`, `database/production-user.sql`
+    - `database/backup.php`, `database/restore.php` (portable: PHP streams the archives; no `gzip` or `tar` needed, so they work on a Windows server too)
+    - `database/check-launch.php`: is this installation ready to go live?
+    - `docs/DEPLOYMENT.md`: the server, installing, the database and its users, the configuration, the first administrator and the school's data, the launch check, backups and restoring, updates, the end of the year, when something goes wrong
 
 ---
 

@@ -36,6 +36,18 @@ abstract class Policy
         }
     }
 
+    /**
+     * Does the record (with its academic_year_id) belong to the current school
+     * year? A past year stays as it was (W8): whoever taught a class then
+     * changes nothing of it now, and its marks are no longer corrected.
+     */
+    protected static function isCurrentYear(array $record): bool
+    {
+        $year = AcademicYear::current();
+
+        return $year !== null && (int) ($record['academic_year_id'] ?? 0) === (int) $year['id'];
+    }
+
     /** Is the class the student's own class in the current school year? */
     protected static function isStudentsClass(array $student, int $classId): bool
     {

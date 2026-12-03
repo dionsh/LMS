@@ -51,9 +51,9 @@ The security review (T21): how the portal protects its people and its data, chec
 
 ## 3. What the review tested
 
-`tests/security_test.sh` (315 checks):
+`tests/security_test.sh` (317 checks):
 
-1. **Who reaches every route.** Every one of the 179 routes the live server has (the 183 in development, minus 4 development tools), requested as a guest, a student, a teacher and an administrator:
+1. **Who reaches every route.** Every one of the 181 routes the live server has (the 185 in development, minus 4 development tools), requested as a guest, a student, a teacher and an administrator:
    - the guest is sent to sign in;
    - the right role reaches the page, and an unknown ID gives 404, never an error;
    - every other role gets 403;

@@ -364,7 +364,11 @@ Removing a teacher correctly un-assigned them and kept all marks. A subject that
 
 **W7 — Announcements.** Admins post to everyone, students, teachers or one class; teachers post to classes they teach. Announcements appear on the relevant dashboards until they expire. Pinned ones stay on top.
 
-**W8 — End of year** (later task). Create the next year, copy the class structure one grade up, promote the enrollments, and archive the old year (read-only).
+**W8 — End of year** (built in T23, `Services/YearRollover`).
+1. The administrator adds the next year (*Vitet shkollore*) and opens its *Kalo klasat*: a plan of what will happen, before anything does.
+2. Every class below the highest grade becomes the same section of the next grade in the new year (X-3 → XI-3): in that grade's shift, with its stream and its homeroom teacher, the next grade's subjects from the curriculum (a subject the class keeps keeps its teacher), and its active students. The highest grade finishes school; their accounts can be closed at the same time. It is done once, and logged.
+3. The new tenth grades, the rooms, the timetable and the electives are set for the new year; a student who repeats a grade is moved from their account.
+4. When the new year is made current, the old one stays as it was: teachers manage only the current year's records (the policies check the year), and the administrator neither corrects its marks nor edits its classes (404). The current and later years stay open, so the next year can be prepared before it starts.
 
 ---
 
@@ -582,6 +586,7 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | POST `/admin/nxenesit/fletet` · `/admin/mesimdhenesit/fletet` | login slips for a class · for all teachers without credentials |
 | `/admin/fletet-e-hyrjes/{id}` | the printable slips (this admin's session only, 30 minutes) |
 | `/admin/vitet-shkollore` (+ `/shto`, `/{id}/ndrysho`, POST `/{id}/aktual`) | school years & semesters, the current year |
+| `/admin/vitet-shkollore/{id}/kalimi` (+ POST) | the end of the year (W8): the plan, then moving the current year's classes one grade up into this one |
 | `/admin/plani-mesimor` · `/admin/plani-mesimor/{grade}` | the curriculum: grades, their subjects and weekly hours, default shift |
 | `/admin/lendet` (+ `/shto`, `/{id}/ndrysho`) | subjects and the grades that study them; electives and the subject they stand in for |
 | `/admin/sallat` (+ `/{id}/ndrysho`) | rooms |

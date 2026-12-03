@@ -1,0 +1,173 @@
+# Deployment
+
+How to put the portal on the school's server, keep it backed up, update it, and close a school year (T23). The steps work on a Linux server (Apache) and on a Windows server with XAMPP, the setup the portal was built on. Where they differ, both are given.
+
+## 1. What the server needs
+
+- **PHP 8.2** or newer, with `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`, `zlib` and `Phar`. Neither `gd` nor `intl` is used.
+- **MariaDB 10.6+** or **MySQL 8**, with the `mysql` and `mysqldump` clients for the backups.
+- **Apache** with `mod_rewrite`, and `AllowOverride All` for the portal's folder, so the `.htaccess` files apply.
+- **HTTPS** with a valid certificate (e.g. Let's Encrypt) for the school's address. The portal turns on HSTS and secure cookies by itself once it is served over HTTPS.
+
+There is nothing else to install: the portal has no Composer or npm dependencies.
+
+## 2. Installing
+
+1. **Copy the code** to the server, e.g. `/var/www/kuvendi` or `C:\xampp\htdocs\kuvendi`:
+   - from git: `git clone https://github.com/dionsh/LMS.git kuvendi`;
+   - or as a copy of the folder.
+
+   `tests/` and `docs/` are harmless on the server, because only `public/` is ever served.
+2. **Serve `public/` only.** Point the domain's document root at the `public/` folder (`DocumentRoot /var/www/kuvendi/public`, with `<Directory /var/www/kuvendi/public> AllowOverride All </Directory>`). If the hosting cannot do that, the root `.htaccess` hands every request to `public/` and refuses the other folders.
+3. **Let the web server write** to `storage/logs`, `storage/uploads/assignments`, `storage/uploads/submissions` and `public/uploads/posts`, and to nothing else:
+   - Linux: `chown -R www-data storage public/uploads`, then `chmod -R u+rwX,go-rwx storage`;
+   - Windows: the XAMPP service account needs Modify rights on these folders.
+
+## 3. The database
+
+1. Create the database and import the schema and the reference data. Use the `source` command, not a pipe, so the UTF-8 arrives intact:
+
+   ```
+   mysql -u root -p -e "CREATE DATABASE kuvendi_lms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   mysql -u root -p --default-character-set=utf8mb4 kuvendi_lms -e "source database/schema.sql; source database/seed.sql;"
+   ```
+
+2. Create the portal's two users from `database/production-user.sql`. First replace its two passwords with long random ones.
+   - `kuvendi_app` is the portal. It can only read and write rows, never create or drop tables.
+   - `kuvendi_backup` only reads, for the nightly copies.
+
+   ```
+   mysql -u root -p < database/production-user.sql
+   ```
+
+**Never copy the development database to the server, and never run anything from `database/demo/` there.** Those scripts create test accounts with published passwords, demo teachers, demo students and sample news. The live database starts from `schema.sql` and `seed.sql` only.
+
+## 4. Configuration
+
+Copy `config/config.production.example.php` to `config/config.local.php` and fill in every `«…»`:
+
+- `app.env` is `production`: error pages show no details, and the development tools (`/_sistemi`, `/_stilet`) do not exist.
+- `app.url` is the school's `https://` address. Login slips print it, and shared links are built from it rather than from the request.
+- `db.user` and `db.pass` are `kuvendi_app` and its password.
+- `backup.*` covers where the copies go (outside the portal's folder), how many are kept, the paths to `mysqldump` and `mysql`, and the backup user.
+
+`config.local.php` is ignored by git; keep it only on the server.
+
+**Apache:**
+
+```
+ServerTokens Prod
+ServerSignature Off
+TraceEnable Off
+```
+
+**PHP (`php.ini`):**
+
+```
+expose_php = Off
+display_errors = Off
+log_errors = On
+upload_max_filesize = 20M
+post_max_size = 60M
+```
+
+Students hand in up to 5 files. The largest file the portal accepts is set in *Cilësimet*, and can never be more than PHP allows.
+
+Restart Apache after changing these.
+
+## 5. The first administrator and the school's data
+
+1. Create the school's first administrator:
+
+   ```
+   php database/create-admin.php
+   ```
+
+   It shows a username and a temporary password **once**. At the first sign-in the administrator chooses their own password. Every other account is created from the portal.
+2. In the portal, as the administrator, set up the school:
+   - **Faqja e shkollës:** the name, the address, the phone, the e-mail, the texts of *Rreth nesh*.
+   - **Vitet shkollore:** the year and its two terms; make it the current year.
+   - **Orari → Orët e mësimit:** the bell times of both shifts.
+   - **Plani mësimor** and **Lëndët:** the subjects of every grade and their weekly hours (the reference data already holds the school's curriculum).
+   - **Mësimdhënësit, Sallat, Klasat:** the people, the rooms and the classes, and who teaches what.
+   - **Orari:** the timetable, either class by class or in numbers, as on the printed sheet.
+   - **Nxënësit:** the students, then their login slips, class by class.
+
+   This is workflow W1 of `docs/ARCHITECTURE.md`.
+
+   Still to come from the school: the afternoon timetable and the subjects of the teachers not yet known. They are entered here when they arrive.
+3. **Check that everything is ready:**
+
+   ```
+   php database/check-launch.php
+   ```
+
+   It checks:
+   - the configuration and PHP;
+   - that the portal does not connect as `root` and has no rights beyond rows;
+   - the schema and the current year;
+   - an active administrator;
+   - that there is no development account, demo teacher, demo student or sample news;
+   - the school's details and the folders.
+
+   It exits with 0, and says "Gati për nisje", only when everything is in place. Every missing item says what to do.
+
+## 6. Backups
+
+**Every night**, run:
+
+```
+php database/backup.php
+```
+
+- Linux (cron): `30 2 * * * www-data php /var/www/kuvendi/database/backup.php`
+- Windows (Task Scheduler): run `C:\xampp\php\php.exe` with the argument `C:\xampp\htdocs\kuvendi\database\backup.php`, daily at 02:30.
+
+Each run writes two dated files to `backup.to` and keeps the newest 14 of each:
+- `kuvendi-db-….sql.gz`: the whole database, one consistent snapshot;
+- `kuvendi-files-….tar.gz`: the homework materials, the work handed in and the news photos.
+
+The backup user's password never appears on a command line. **Copy the backups off the server every day**: to another machine, a USB disk kept elsewhere, or the school's cloud storage. A backup on the same disk does not survive the disk.
+
+**To restore**, stop the portal first (Apache) or restore at night:
+
+```
+php database/restore.php --db=kuvendi-db-2027-06-30-023000.sql.gz --yes
+php database/restore.php --files=kuvendi-files-2027-06-30-023000.tar.gz --yes
+```
+
+- The database is overwritten only with `--yes`, and the restore needs the database administrator's account (`backup.restore_user`).
+- `--database=kuvendi_prova` restores into another, empty database instead, to look at an old copy without touching the live one.
+- The files archive only ever writes inside `storage/uploads` and `public/uploads`.
+
+**Try a restore into `kuvendi_prova` once a term**: a backup nobody has restored is only a hope.
+
+## 7. Updates
+
+1. Take a backup (§6).
+2. Put the new code in place: `git pull`, or copy the files over. `config/config.local.php` and the uploaded files are not touched.
+3. After launch, schema changes come as numbered files in `database/migrations/`. Run the new ones in order as the database administrator.
+4. Restart Apache (or PHP-FPM), so PHP drops its cached code.
+5. Run `php database/check-launch.php` again.
+
+## 8. The end of the school year (W8)
+
+1. In **Vitet shkollore**, add the new year with its terms. The form suggests the dates a year on.
+2. Open the new year's **Kalo klasat** and read the plan:
+   - every class moves one grade up (X-3 → XI-3) with its active students, its stream and its homeroom teacher;
+   - it gets the next grade's subjects, and each subject the class keeps keeps its teacher;
+   - the twelfth grades finish school, and their accounts can be closed at the same time.
+
+   Press *Kalo klasat* once. It is logged, and it cannot be done twice.
+3. Prepare the new year:
+   - add the new tenth grades and their students;
+   - set the rooms, the timetable and the electives;
+   - move a student who repeats a grade from their account.
+4. **Make the new year current** in *Vitet shkollore*. From then on the old year stays as it was: teachers can no longer change its homework, tests or marks, and the administrator can no longer correct them or edit its classes.
+
+## 9. When something goes wrong
+
+- **Errors** are written to `storage/logs/` (one file a day). The visitor sees only a short message in Albanian.
+- **"Platforma është përkohësisht jashtë funksionit"** means the database cannot be reached. Check MariaDB or MySQL and the password in `config.local.php`.
+- **Who did what, and when** is under *Aktiviteti*, as the administrator.
+- **Security** is described in `docs/SECURITY.md`, and **how it is tested** in `docs/TESTING.md`. Run the tests on a development copy, never on the live server: they sign in with test accounts and change data.

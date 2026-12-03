@@ -32,6 +32,7 @@ final class SubmissionPolicy extends Policy
         return $submission !== null
             && $user['role'] === 'teacher'
             && $submission['teacher_id'] !== null
-            && (int) $submission['teacher_id'] === (int) $user['id'];
+            && (int) $submission['teacher_id'] === (int) $user['id']
+            && self::isCurrentYear($submission);
     }
 }

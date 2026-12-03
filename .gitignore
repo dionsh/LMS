@@ -1,10 +1,11 @@
 # Local configuration (credentials)
 /config/config.local.php
 
-# Runtime data: logs and uploaded files
+# Runtime data: logs, uploaded files and backups (database/backup.php's default folder)
 /storage/logs/*
 /storage/uploads/assignments/*
 /storage/uploads/submissions/*
+/storage/backups/
 /public/uploads/*
 !.gitkeep
 !/public/uploads/.htaccess

@@ -4,6 +4,9 @@
  * @var array<int, list<array>> $terms  year id => terms
  * @var array $values @var array $errors  the "add a year" form
  */
+
+// A later year without classes can take the current year's classes, one grade up (W8)
+$current = array_values(array_filter($years, static fn (array $year): bool => (int) $year['is_current'] === 1))[0] ?? null;
 ?>
 <header class="page-header">
     <div>
@@ -43,6 +46,9 @@
                         <td data-label="Veprime">
                             <span class="cluster cluster--tight">
                                 <a class="btn btn--quiet btn--sm" href="<?= e(url('/admin/vitet-shkollore/' . $year['id'] . '/ndrysho')) ?>">Ndrysho</a>
+                                <?php if ($current !== null && (int) $year['classes'] === 0 && $year['starts_on'] > $current['starts_on']): ?>
+                                    <a class="btn btn--secondary btn--sm" href="<?= e(url('/admin/vitet-shkollore/' . $year['id'] . '/kalimi')) ?>"><?= icon('arrow-right') ?>Kalo klasat<span class="visually-hidden"> nga <?= e($current['name']) ?> në <?= e($year['name']) ?></span></a>
+                                <?php endif; ?>
                                 <?php if ((int) $year['is_current'] === 0): ?>
                                     <form method="post" action="<?= e(url('/admin/vitet-shkollore/' . $year['id'] . '/aktual')) ?>"
                                           data-confirm="Të bëhet <?= e($year['name']) ?> vit aktual?"

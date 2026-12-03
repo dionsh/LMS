@@ -17,7 +17,8 @@ final class ClassSubjectPolicy extends Policy
         return $classSubject !== null
             && $user['role'] === 'teacher'
             && $classSubject['teacher_id'] !== null
-            && (int) $classSubject['teacher_id'] === (int) $user['id'];
+            && (int) $classSubject['teacher_id'] === (int) $user['id']
+            && self::isCurrentYear($classSubject);
     }
 
     /** @param array|null $classSubject ClassSubject::find() */

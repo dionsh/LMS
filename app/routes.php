@@ -245,6 +245,9 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'password.changed
     $r->get('/vitet-shkollore/{id:\d+}/ndrysho', [AdminYears::class, 'edit'], 'admin.years.edit');
     $r->post('/vitet-shkollore/{id:\d+}/ndrysho', [AdminYears::class, 'update'], 'admin.years.update');
     $r->post('/vitet-shkollore/{id:\d+}/aktual', [AdminYears::class, 'makeCurrent'], 'admin.years.current');
+    // The end of the school year (W8): the classes move one grade up into this year
+    $r->get('/vitet-shkollore/{id:\d+}/kalimi', [AdminYears::class, 'rollover'], 'admin.years.rollover');
+    $r->post('/vitet-shkollore/{id:\d+}/kalimi', [AdminYears::class, 'runRollover'], 'admin.years.rollover.run');
 
     // Students
     $r->get('/nxenesit', [AdminStudents::class, 'index'], 'admin.students');

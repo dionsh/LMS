@@ -127,9 +127,10 @@ final class ScheduleController extends AdminController
         ], 'teachers');
     }
 
+    /** A class of the current year or a later one (a past year stays as it was) */
     private function findOrFail(int $id): array
     {
-        return SchoolClass::find($id) ?? throw new HttpException(404);
+        return $this->openClassOrFail($id);
     }
 
     /** "25" when the teacher has a number on the printed timetable, otherwise the initials ("EB"). */

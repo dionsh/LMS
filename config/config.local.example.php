@@ -11,4 +11,11 @@ return [
         'user' => 'root',
         'pass' => '',
     ],
+    // database/backup.php and restore.php, when mysqldump and mysql are not on the PATH (XAMPP):
+    // 'backup' => [
+    //     'mysqldump' => 'C:/xampp/mysql/bin/mysqldump.exe',
+    //     'mysql'     => 'C:/xampp/mysql/bin/mysql.exe',
+    // ],
 ];
+
+// The live server's version of this file: config.production.example.php.

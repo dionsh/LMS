@@ -237,9 +237,10 @@ final class ClassController extends AdminController
         return redirect('/admin/klasat/' . $id);
     }
 
+    /** A class of the current year or a later one (a past year stays as it was) */
     private function findOrFail(int $id): array
     {
-        return SchoolClass::find($id) ?? throw new HttpException(404);
+        return $this->openClassOrFail($id);
     }
 
     /** @return list<int> teachers currently assigned (kept in the lists even if deactivated) */

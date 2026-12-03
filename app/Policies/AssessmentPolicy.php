@@ -17,6 +17,7 @@ final class AssessmentPolicy extends Policy
         return $assessment !== null
             && $user['role'] === 'teacher'
             && $assessment['teacher_id'] !== null
-            && (int) $assessment['teacher_id'] === (int) $user['id'];
+            && (int) $assessment['teacher_id'] === (int) $user['id']
+            && self::isCurrentYear($assessment);
     }
 }

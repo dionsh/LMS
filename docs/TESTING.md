@@ -29,6 +29,8 @@ bash tests/site_test.sh
 bash tests/admin_test.sh
 bash tests/workflows_test.sh
 bash tests/security_test.sh
+bash tests/rollover_test.sh
+bash tests/backup_test.sh
 node tests/ui_test.mjs
 ```
 
@@ -37,7 +39,7 @@ Each exits with 0 only when all its checks pass. What each one proves is in `tes
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 3 Dec 2026:** the copy follows the style (261 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 577 HTTP checks in 19 suites (the security review's 315 included). No failures.
+**Last full run, 3 Dec 2026:** the copy follows the style (263 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 665 checks in 21 suites (the security review's 317, the end of the year's 61 and the backups' 25 included); 77 in the browser. No failures.
 
 ## 2. The workflows, end to end
 
@@ -54,7 +56,12 @@ Each exits with 0 only when all its checks pass. What each one proves is in `tes
 | **W6** News | The administrator publishes a post; it is on *Ballina* and has its own page. | `news_test`, `site_test` |
 | — The administrator's view | *Detyrat* filtered to the class shows the homework. *Statistikat* shows the class's two students, both signed in. *Aktiviteti* has each step. | `admin_test` |
 
-W8 (the end-of-year rollover) is part of T23.
+**W8, the end of the year**, has its own suite, `tests/rollover_test.sh`, since it switches the current year. It runs these steps:
+1. The next year is added through its form.
+2. The plan shows the moves, and nothing changes until the button.
+3. The classes move one grade up with their students, and the graduates' accounts are closed.
+4. Moving twice is refused.
+5. With the new year current, the old one is read-only: last year's homework gives the teacher a 404, and the administrator can no longer open last year's class or correct its marks. With the old year current again, everything opens as before.
 
 ## 3. The checklist per role
 
