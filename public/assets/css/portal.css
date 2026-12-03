@@ -439,6 +439,7 @@
 
 .account-layout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* on a phone a wide card never widens the page */
     gap: var(--space-5);
     align-items: start;
 }
@@ -451,6 +452,7 @@
 
 .account-side {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
 }
 
@@ -551,6 +553,7 @@
 
 .class-columns {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* on a phone a wide card never widens the page */
     gap: var(--space-5);
     align-items: start;
 }

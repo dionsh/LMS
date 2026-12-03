@@ -29,9 +29,10 @@ bash tests/site_test.sh
 bash tests/admin_test.sh
 bash tests/workflows_test.sh
 bash tests/security_test.sh
+node tests/ui_test.mjs
 ```
 
-Each exits with 0 only when all its checks pass. What each one proves is in `tests/README.md`.
+Each exits with 0 only when all its checks pass. What each one proves is in `tests/README.md`. The last one opens every page in Chrome (headless) at four widths and checks the layout, the tap targets, the screen-reader names, the headings and the keyboard; it needs Node 22+ and Chrome or Edge.
 
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.

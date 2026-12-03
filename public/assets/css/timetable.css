@@ -329,6 +329,7 @@
 
 .bells-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* on a phone a wide table scrolls inside its card */
     gap: var(--space-5);
     align-items: start;
 }
@@ -349,6 +350,13 @@
     min-height: 2.5rem;
     padding: .4rem .6rem;
     font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the editors' fields are full 44 px targets too */
+@media (max-width: 47.99rem) {
+    .timetable__select,
+    .timetable__room,
+    .input--time { min-height: 2.75rem; }
 }
 
 /* ================================================================ print: the sheet on A4 landscape */

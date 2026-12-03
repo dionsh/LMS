@@ -706,13 +706,15 @@ Every module has a designed empty state in plain Albanian — e.g. *"Nuk keni de
 
 ### 11.8 Responsive & accessibility
 
-- **Breakpoints:** 480 / 768 / 1024 / 1280. Tables become stacked cards on phones. Tap targets are ≥ 44 px.
+- **Breakpoints:** 480 / 768 / 1024 / 1280. Tables become stacked cards on phones. Every page fits 320 px (WCAG's reflow width) without scrolling sideways, and wide tables scroll inside their own frame. A grid's single phone column is `minmax(0, 1fr)`, so a wide card never widens the page.
+- **Tap targets** are ≥ 44 px on phones: small buttons, page links and the grids' fields grow to 44 px below 768 px. The one exception is the timetable in numbers, a replica of the printed sheet typed at a desk, whose cells keep 32 px (above WCAG's 24 px).
 - **Accessibility:**
-  - `<html lang="sq">`, semantic landmarks and a skip link;
-  - visible focus rings in brand teal;
+  - `<html lang="sq">`, semantic landmarks and a skip link that is the first keyboard stop;
+  - visible focus rings in brand teal, on every stop (a field's inner parts too: `:focus-within`);
   - every input has a `<label>` and errors are tied to their field;
   - WCAG AA contrast (checked above);
   - status is never conveyed by colour alone.
+- **Checked in a real browser** by `tests/ui_test.mjs` on every page of every role (T22).
 
 ### 11.9 Where the design system lives (built in T03)
 

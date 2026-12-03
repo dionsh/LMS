@@ -38,5 +38,10 @@ $name = Format::personName($teacher['title'], $teacher['first_name'], $teacher['
         <h2 class="empty__title">Ky mësimdhënës nuk ka ende orë në orar.</h2>
     </div>
 <?php else: ?>
-    <?= partial('partials/teacher-week', ['view' => $view, 'idPrefix' => 'dita']) ?>
+    <section class="portal-section schedule-section" aria-labelledby="week-title">
+        <header class="section-head">
+            <h2 class="section-head__title" id="week-title">Java</h2>
+        </header>
+        <?= partial('partials/teacher-week', ['view' => $view, 'idPrefix' => 'dita']) ?>
+    </section>
 <?php endif; ?>

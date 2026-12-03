@@ -397,8 +397,22 @@ Legend: ✅ done · 🟡 partly done · 🔜 next · ⬜ planned
   - Deliverables:
     - `docs/SECURITY.md`: how the portal is built, the OWASP Top 10 one by one with how each is checked, the findings, what the live server must add
     - `tests/security_test.sh`, `tests/routes_list.php` (every route with its middleware, also as the live server has them)
-- ⬜ **T22 · Responsive & accessibility pass**
-  - Deliverable: checks on phones and tablets, keyboard-only use, screen-reader labels, and reduced motion.
+- ✅ **T22 · Responsive & accessibility pass** — **done 3 Dec 2026**: `node tests/ui_test.mjs` passes 77/77 in Chrome; every suite passes.
+  - Verified, in a real browser (Chrome headless, driven over the DevTools protocol), on 75 pages of the four roles — the public site, the student's, the teacher's and the administrator's, forms included:
+    - at 320 px (WCAG's reflow width), 375 px (a phone), 768 px (a tablet) and 1280 px: nothing scrolls sideways (wide tables scroll inside their own frame);
+    - on a phone every button, field, menu entry, tab and page link is at least 44 px tall (links inside sentences are exempt as WCAG allows; the timetable in numbers, a replica of the printed sheet typed at a desk, keeps 32 px cells, above WCAG's 24 px);
+    - every field, button and link has a name a screen reader says; images have alt text; IDs are unique and every `aria-describedby` / `aria-labelledby` / `aria-controls` points to something; one `<h1>`, headings never skip a level; `lang="sq"`, a title, one `<main>`; no positive `tabindex`;
+    - the keyboard: the first Tab stops on *Kalo te përmbajtja*, which takes the focus to the content; the next 25 stops on every page all show where the focus is (a field's inner parts too, such as a date's day, month, year and calendar button);
+    - reduced motion: nothing waits to fade in and transitions are cut short; without it, what starts below the fold fades in;
+    - by hand (T20): the phone menu, the password reveal, the confirm dialog, closing a message.
+  - Fixed:
+    - small buttons (*Ndrysho*, *Hap*, *Shto paralele*, *Korrigjo* — 36 px), page links (40 px), a message's close button (32 px), and the grids' fields (marks, term grades, weekly hours, bell times, the timetable and duty editors — 40 px) are 44 px on a phone;
+    - a date field showed no focus ring while its inner parts had the focus (`:focus-within` added);
+    - *Orët e mësimit*, a class's page and an account's page widened the page on a phone: a grid whose single column grew to fit a wide card (now `minmax(0, 1fr)`), and a long badge beside a name (a list row now lets it go under the name);
+    - the administrator's view of a teacher's week jumped from `<h1>` to `<h3>` (a "Java" heading added, as on the teacher's own page).
+  - Deliverables:
+    - `tests/ui_test.mjs`: the responsive and accessibility checks above, every run (Node 22+ and Chrome or Edge, no packages)
+    - the fixes above
 - ⬜ **T23 · Launch preparation**
   - Deliverables:
     - production config and a dedicated DB user
