@@ -80,6 +80,10 @@ contains "…carries the demo news photo"                       Dockerfile 'publ
 contains "…logs to the container's output"                    Dockerfile 'LOG_CHANNEL=stderr'
 contains "this machine's config never goes in"                .dockerignore 'config/config.local.php'
 check "the start script has Unix line endings"                "0" "$(tr -cd '\r' < docker/entrypoint.sh | wc -c | tr -d ' ')"
+# Render's secret files may be readable by root only; PHP runs as www-data (the first deploys failed on it)
+contains "…it gives PHP a readable copy of the database's CA"  docker/entrypoint.sh 'chmod 0644 /usr/local/etc/db-ca.pem'
+DB_SSL_CA=/no/such/ca.pem MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL='*' "$PHP" -r 'require "app/bootstrap.php"; try { App\Core\Database::connection(); } catch (Throwable $e) { echo $e->getMessage(); }' > "$T/ca-error"
+contains "a CA PHP cannot read is named in the error"          "$T/ca-error" 'db.ssl_ca: /no/such/ca.pem) cannot be read by PHP'
 contains "render.yaml: a free Docker service"                 render.yaml 'runtime: docker'
 check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY" \
       "$(awk '/^ +- key:/ {key=$3} /^ +sync: false/ {printf "%s ", key}' render.yaml | sed 's/ $//')"

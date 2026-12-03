@@ -16,7 +16,7 @@ FROM php:8.2-apache
 RUN docker-php-ext-install pdo_mysql opcache \
  && a2enmod rewrite headers \
  && a2dissite 000-default \
- && printf 'ServerTokens Prod\nServerSignature Off\nTraceEnable Off\n' > /etc/apache2/conf-available/zz-kuvendi.conf \
+ && printf 'ServerName localhost\nServerTokens Prod\nServerSignature Off\nTraceEnable Off\n' > /etc/apache2/conf-available/zz-kuvendi.conf \
  && a2enconf zz-kuvendi
 
 COPY docker/ports.conf /etc/apache2/ports.conf

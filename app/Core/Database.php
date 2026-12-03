@@ -43,6 +43,10 @@ final class Database
             ];
             $ca = (string) Config::get('db.ssl_ca', '');
             if ($ca !== '') {
+                // Unreadable, PDO only says "Cannot connect to MySQL using SSL": say which file instead
+                if (!is_readable($ca)) {
+                    throw new \RuntimeException("The database's CA certificate (db.ssl_ca: {$ca}) cannot be read by PHP: check the path and that the web server's user may read it.");
+                }
                 $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
                 $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
             }

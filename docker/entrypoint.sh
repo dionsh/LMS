@@ -12,4 +12,13 @@ if [ -z "$DB_SSL_CA" ] && [ -n "$DB_SSL_CA_PEM" ]; then
     export DB_SSL_CA=/tmp/db-ca.pem
 fi
 
+# Render's secret files can be readable by root only, while Apache's PHP runs as
+# www-data: without this copy every connection fails with "Cannot connect to MySQL
+# using SSL". This script still runs as root, so it gives PHP a readable copy.
+if [ -n "$DB_SSL_CA" ] && [ -f "$DB_SSL_CA" ]; then
+    cp "$DB_SSL_CA" /usr/local/etc/db-ca.pem
+    chmod 0644 /usr/local/etc/db-ca.pem
+    export DB_SSL_CA=/usr/local/etc/db-ca.pem
+fi
+
 exec "$@"
