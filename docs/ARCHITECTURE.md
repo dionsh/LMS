@@ -687,7 +687,7 @@ That gives the whole identity: **one confident colour, white space, straight lin
 | Display & headlines, article text | **Newsreader** (serif, optical sizes, true italics) | Built for editorial reading: it gives the "magazine" voice while staying academic rather than fashion |
 | UI, navigation, tables, forms, numbers | **Manrope** (geometric sans, tabular figures) | Echoes the logo's geometric wordmark but stays legible in dense dashboards; tabular numbers keep grade columns aligned |
 
-- *Ballina*'s headline "Dija ndërtohet bashkë." is one style throughout, Newsreader 400 in white: since 5 Dec 2026 (the creator's choice) the word "bashkë" is no longer set apart in teal italic.
+- *Ballina*'s headline "Dija ndërtohet bashkë." is one face throughout, Newsreader 400 upright: white, with "bashkë" in the logo's teal (`.hero__accent`, `--brand`, 4.9:1 on ink). Since 5 Dec 2026 (the creator's choice) the word is set apart by its colour alone, no longer in italics.
 - Fonts are **self-hosted** (no requests to Google at runtime). Both cover ë/ç.
 - Type scale (desktop): display 88 / 64 · h1 44 · h2 32 · h3 24 · h4 19 · body 16 (articles 19 serif) · small 14 · kicker 12.
 - **Kickers** are 12 px uppercase, `+0.14em` tracking, in teal or clay (e.g. `ARRITJE · 12 TETOR 2026`), like a magazine's section labels.

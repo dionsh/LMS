@@ -100,6 +100,26 @@ How often: each call wakes the service, which then stays awake 15 minutes, and R
 
 The first call after a sleep can take up to a minute while Render wakes the service. If cron-job.org gives up sooner, that run shows as failed and the next one succeeds.
 
+### F. A newly printed timetable
+
+The morning's printed timetable is kept as numbers in `database/demo/timetable-morning.php`. The photos of the sheets stay in `images/`, which is not in the repository because they carry the staff's names. The installer loads that file only into a database whose morning has no sheet yet, so a new sheet needs one more step on Aiven:
+
+1. Copy the changed numbers into `timetable-morning.php`, and push.
+2. Put it into the hosted database from this computer. In PowerShell, in the project folder, give Aiven's details as in A:
+
+   ```powershell
+   $env:DB_HOST = "<Host>"; $env:DB_PORT = "<Port>"; $env:DB_NAME = "defaultdb"; $env:DB_USER = "avnadmin"
+   $env:DB_PASS = "<Password>"; $env:DB_SSL_CA = "C:\Users\<you>\Downloads\ca.pem"
+   C:\xampp_ick\php\php.exe database\demo\timetable-update.php
+   ```
+
+   - It says which database it reached, lists each lesson that changes (e.g. `XII-1, e enjte, ora 1: 60 → 36`), and saves only after you type `po`.
+   - Then it names any problems the sheet has, as *Orari me numra* does: for example, a teacher in two classes at once.
+   - Run again, it says there is nothing to change. Close the window afterwards, as in A.
+3. **Or by hand:** sign in as `prove.admin` and open **Orari → Orari me numra**, then type in the changed cells.
+
+The timetable in numbers is what *Orari me numra* shows. A class's lessons, which students, teachers and the assistant see, follow it only once every teacher of the class has a subject. Until then a class keeps its demo timetable. A class whose lessons already came from the old sheet gets the new one from the script too; a week changed by hand is kept, and the script names it.
+
 ### Notes
 
 - **A demo, not the school's site.** `DEMO_NOTICE=1` adds a line on every public page and on *Hyr* saying it is a class project, not the school's official site, and asks search engines not to index it.

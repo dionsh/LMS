@@ -80,7 +80,7 @@ S="$T/student"; login $S ariana.gashi Nxenes-Demo-2026 >/dev/null
 
 echo "== Ballina =="
 check "Ballina"                                              "200" "$(code $G /)"
-contains "…the school's statement, one style throughout"     "$T/body" "Dija ndërtohet bashkë.</h1>"
+contains "…the school's statement, upright, “bashkë” in teal" "$T/body" 'Dija ndërtohet <span class="hero__accent">bashkë</span>.</h1>'
 contains "…the school's name behind it, for every reader"    "$T/body" 'visually-hidden">Gjimnazi “Kuvendi i Arbërit”: </span>'
 contains "…a lead made of facts"                             "$T/body" "Gjimnaz në Ferizaj me klasat X, XI dhe XII, në dy ndërrime."
 setting school_tagline 'T17 fjalia e shkolles'

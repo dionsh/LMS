@@ -158,7 +158,7 @@ $today = 5; // the demo is set on a Friday
     <div class="container">
         <header class="section-head"><h2 class="section-head__title">Tipografia</h2><span class="meta" data-font-status>Duke kontrolluar shkronjat…</span></header>
         <div class="sg-type">
-            <div class="sg-type__row"><span class="meta">Hero · Newsreader 400</span><p class="hero__title sg-dark-text">Dija ndërtohet bashkë.</p></div>
+            <div class="sg-type__row"><span class="meta">Hero · Newsreader 400</span><p class="hero__title sg-dark-text">Dija ndërtohet <span class="hero__accent">bashkë</span>.</p></div>
             <div class="sg-type__row"><span class="meta">Display · Newsreader 400</span><p class="display">Kuvendi i Arbërit</p></div>
             <div class="sg-type__row"><span class="meta">H1 · Newsreader 500</span><h1>Dy nxënës fitojnë Hackathonin Kombëtar</h1></div>
             <div class="sg-type__row"><span class="meta">H2</span><h2>Detyrat në pritje</h2></div>

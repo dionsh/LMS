@@ -20,7 +20,7 @@ Loads the 2026/2027 structure from `school-data.php`. It is safe to run again; n
 
 **Real data** (from the school; the source photos stay on the developer's machine, not in the repository):
 - **45 classes**, each with the subjects and weekly hours of its grade's curriculum (`database/seed.sql`):
-  - morning: **XI-1 … XI-7 and XII-1 … XII-15**, with their real homeroom teachers from the official timetable *Orari i mësimit, Paradite, 2026/2027* (21.09.2026);
+  - morning: **XI-1 … XI-7 and XII-1 … XII-15**, with their real homeroom teachers from the official timetable *Orari i mësimit, Paradite, 2026/2027* (29.09.2026; the same as on the sheet of 21.09.2026);
   - afternoon: **X-1 … X-15 and XI-8 … XI-15**.
 - **The school's 72 teachers** with their timetable numbers (`staff.php`, from the staff list 2026–2027).
   - They are records **without sign-in credentials** until the admin issues login slips (T05), and are shown on the public website.
@@ -29,6 +29,7 @@ Loads the 2026/2027 structure from `school-data.php`. It is safe to run again; n
 - **The official morning timetable** (`timetable-morning.php`): the printed sheet, a teacher's number in every cell. It is loaded into the timetable in numbers (`/admin/orari/numrat`) while the morning has none, so changes made there are kept.
   - It becomes a class's timetable as soon as the subjects of all the class's teachers are known. It replaces only a demo timetable; a class whose timetable has real teachers is left alone.
   - Until then the morning classes keep the demo timetable below.
+  - **A newly printed sheet:** copy its numbers into the file, then run `php database/demo/timetable-update.php`. It puts the file into a database that already has a sheet (this one, or the hosted copy: docs/DEPLOYMENT.md, F). It lists each lesson that changes ("XII-1, e enjte, ora 1: 60 → 36"), saves only after you type `po` (`--yes` skips the question), logs the change, and names the problems the sheet has, as `/admin/orari/numrat` does. A class whose week was the old sheet gets the new one, as does a ready class that still has the demo week; a week changed by hand in the class editor is kept, and named for the admin to apply. On 5 Dec 2026 the sheet of 29.09.2026 changed 18 Thursday lessons in XII-1, -2, -3, -7, -8, -9 and -10; as printed, teacher 50 is in XI-2 and XII-7 at once on Thursday, period 3.
 - **The morning's daily duty** (*kujdestaria e ditës*, `duty-morning.php`): who keeps watch in the hall and on each floor, per day, by timetable number, from the bottom of the official morning timetable. It is loaded only while the morning has no roster, so changes made in the admin panel are kept.
 
 **Demo data** (development only, until the school's data arrives):

@@ -553,12 +553,31 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
   - Asked for on 5 Dec, after T28:
     - **a call for the creator's cron job, with a secret header as in EnergyFlow.** `GET /cron` answers only with the header `X-Cron-Secret` equal to `CRON_SECRET` (Render makes it up; 16 characters or more, compared in constant time), else 403. It asks the database one question, so Aiven sees the free database in use. When it cannot reach the database it answers 503 with `Retry-After`, so the scheduler's e-mail for a failed run says it is time to power the database on. `docs/DEPLOYMENT.md` E says how to set it up and how often: every 6 hours keeps the database in use for about 30 of Render's free hours a month, while every 10 minutes would use the whole month.
     - **the chat panel names no service:** the line "Përgjigjet i jep inteligjenca artificiale (Groq)…" is gone, and the model, asked who it is, says it is an AI language model, without the service's name.
-    - **the headline in one style:** "Dija ndërtohet bashkë." all in its serif (Newsreader), upright and white; "bashkë" is no longer teal italic. The rest of the site as it was. (Manrope was tried first, and the creator chose the serif.)
+    - **the headline in one style:** "Dija ndërtohet bashkë." all in its serif (Newsreader), upright and white; "bashkë" is no longer teal italic. The rest of the site as it was. (Manrope was tried first, and the creator chose the serif.) Since T30 "bashkë" is teal again, still upright.
   - Verified:
     - **the call:** 403 without the header, with another secret, and with a secret under 16 characters; 200 `{"ok":true,"database":"ok"}` with the secret; 405 as a POST; 503 `{"database":"unreachable"}` with `Retry-After` when the database has no address; the route sweep refuses `/cron` to every role without the secret;
     - **the panel:** no note and no service's name; *Fillo bisedë të re* stays, on the right;
     - **the headline:** *Ballina* writes it as plain text (`site_test`), and at every width nothing scrolls sideways (`ui_test`).
   - Next, when the creator sends it: the school's new timetable for the morning shift, which then replaces the morning classes' weeks.
+
+- ✅ **T30 · The new morning timetable, and "bashkë" in teal** — **done 5 Dec 2026**: `tests/hosting_test.sh` passes 106/106, `tests/sheet_test.sh` 99/99, `tests/site_test.sh` 145/145, `node tests/ui_test.mjs` 90/90; every suite passes.
+  - Asked for on 5 Dec, after T29:
+    - **the morning shift's newly printed timetable** (*Orari i mësimit, Paradite, 2026/2027*, 29.09.2026), photographed into `images/`. The photo stays out of the repository, like the earlier ones, because it carries the staff's names.
+    - **"bashkë" blue again:** the teal it had before T29 (`--brand`, the logo's), now upright in the headline's own serif.
+  - What the sheet changes, read cell by cell against the one of 21.09.2026 in `timetable-morning.php`: only Thursday, 18 lessons in XII-1, XII-2, XII-3, XII-7, XII-8, XII-9 and XII-10. Homeroom teachers and the daily duty are as before. As printed, teacher 50 is in XI-2 and XII-7 at once on Thursday, period 3: XII-7's lesson there was 66 on the old sheet. The script and *Orari me numra* both name it, and it is the school's to correct.
+  - Built:
+    - `timetable-morning.php` with the new sheet;
+    - `database/demo/timetable-update.php`, for a database that already has a sheet (the local one, or the hosted copy: DEPLOYMENT F). The installer loads the file only into an empty one. The script says which database it reached and lists each changed lesson (`XII-1, e enjte, ora 1: 60 → 36`). It saves only after "po" (or with `--yes`), through `ScheduleSheetService` like `/admin/orari/numrat`, logged as `schedule.sheet_updated`. A ready class (every teacher's subject known: none yet) gets the new week when its week was the old sheet or is still the demo one. A week changed by hand in the class editor is kept and named, for the admin to apply. The script names the sheet's problems, and refuses `APP_ENV=production` like the other demo scripts;
+    - *Ballina*: `Dija ndërtohet <span class="hero__accent">bashkë</span>.`, with `.hero__accent` in `--brand` (4.9:1 on ink, a pair the contrast table already checks); the style guide's sample shows the same.
+  - Verified:
+    - on this machine: "jo" changed nothing; "po" saved the 18 lessons; run again, nothing to change; 22 classes, 660 numbers;
+    - `hosting_test`: right after the installer there is nothing to change and the clash is named; a lesson set back to the old sheet is listed, kept on "jo" and restored on "po", logged, still 660 cells; refused under production; with XII-1's teachers given subjects and Thursday as the old sheet had it, its week made from that sheet follows the new one (18 lessons listed), and a week changed by hand is kept and named;
+    - `sheet_test` reads the printed sheet with its one problem (so the problems it adds count 3, not 2), and 26's Orientim në karrierë in XII-2 on Thursday's 1st and 3rd lessons (it was the 1st and 6th);
+    - `site_test` reads the headline with "bashkë" in its own span; in Chrome it is Newsreader 400, upright, white with "bashkë" in rgb(0, 158, 180).
+  - Still with the creator:
+    - the hosted database gets the new sheet when the creator runs the script with Aiven's details, or types the 18 lessons into *Orari me numra* (DEPLOYMENT F);
+    - the students' *Orari* follows the sheet once the teachers' subjects arrive (`staff.php`).
+  - The creator's cron job (T29) reached the site: Render's log shows cron-job.org's `GET /cron` answered 200 at 17:54 on 5 Dec.
 
 ---
 

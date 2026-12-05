@@ -89,8 +89,10 @@ check "…a cell for every lesson of the 22 classes"           "660" "$(grep -c 
 check "…XI-1, Monday, 1st lesson: 29"                        'value="29"' "$(cellval $XI1 101)"
 contains "…660 lessons in the sheet"                         "$T/body" 'stat__value">660<'
 contains "…57 teachers"                                      "$T/body" 'stat__value">57<'
-check "…no problems"                                         "0" "$(grep -c 'probleme në orar\|1 problem në orar' $T/body)"
-check "…all 22 classes wait for their teachers' subjects"    "22" "$(grep -c 'badge--plain">Pret lëndët<' $T/body)"
+check "…one problem, as printed (29.09.2026)"               "1" "$(grep -c '1 problem në orar' $T/body)"
+contains "…50 in XI-2 and XII-7 at once"                      "$T/body" "(50) është në dy klasa njëkohësisht: XI-2 dhe XII-7, e enjte, ora 3."
+check "…so those two have problems"                          "2" "$(grep -c 'badge--danger">Ka probleme<' $T/body)"
+check "…the other 20 wait for their teachers' subjects"      "20" "$(grep -c 'badge--plain">Pret lëndët<' $T/body)"
 contains "…who each number is"                               "$T/body" "Minire Kurteshi"
 contains "…with a link to give them their subjects"          "$T/body" "Shëno lëndët"
 check "…nobody above their norm"                             "0" "$(grep -c 'mbi normë' $T/body)"
@@ -123,9 +125,9 @@ check "…saved"                                               "29 52" "$(echo $
 code $A '/admin/orari/numrat?ndrrimi=1' >/dev/null
 contains "a teacher in two classes at once"                  "$T/body" "Minire Kurteshi (29) është në dy klasa njëkohësisht: XI-1 dhe XI-2, e hënë, ora 1."
 contains "a number that is nobody's"                         "$T/body" "Numri 52 nuk i përket asnjë mësimdhënësi (XII-1)."
-contains "…counted"                                          "$T/body" "2 probleme në orar"
-check "…the three cells are marked"                          "3" "$(grep -c 'is-invalid' $T/body)"
-check "…the three classes have problems"                     "3" "$(grep -c 'badge--danger">Ka probleme<' $T/body)"
+contains "…counted, with the printed one"                  "$T/body" "3 probleme në orar"
+check "…the three cells are marked, and the printed two"     "5" "$(grep -c 'is-invalid' $T/body)"
+check "…XI-1, XI-2, XII-1 and XII-7 have problems"           "4" "$(grep -c 'badge--danger">Ka probleme<' $T/body)"
 check "back to the printed sheet"                            "302 /admin/orari/numrat?ndrrimi=1" "$(save 1 "$T/morning")"
 check "…saved"                                               "44 25" "$(echo $(cell $XI2 1 1) $(cell $XII1 1 1))"
 check "changes are logged"                                   "2" "$(SQL "SELECT COUNT(*) FROM activity_log WHERE id > $LOG_START AND action = 'schedule.sheet_updated'")"
@@ -174,7 +176,7 @@ SQL "UPDATE class_subjects cs JOIN subjects s ON s.id = cs.subject_id SET cs.tea
      UPDATE class_subjects cs JOIN subjects s ON s.id = cs.subject_id SET cs.teacher_id = (SELECT user_id FROM teacher_profiles WHERE timetable_number = 44) WHERE cs.class_id = $XI3 AND s.short_name = 'Fiz.'"
 code $A '/admin/orari/numrat?ndrrimi=1' >/dev/null
 contains "a subject given in the class counts first"         "$T/body" "XI-3: Fizikë e ka Ylber Ukshini (44)"
-check "…so XI-3 waits for the admin"                         "21" "$(grep -c 'badge--plain">Pret lëndët<' $T/body)"
+check "…so XI-3 waits for the admin (19 wait, 2 have problems)" "19" "$(grep -c 'badge--plain">Pret lëndët<' $T/body)"
 
 echo; echo "== 26: Matematikë and Orientim në karrierë in XII-1 and XII-2 =="
 # The other teachers of XII-1 and XII-2 (made up for the test); 26's subjects come from staff.php
@@ -183,11 +185,11 @@ give 60 "Ed. fiz."; give 47 TIK; give 67 Gjeogr.; give 66 Gjeogr.; give 11 Astr.
 code $A '/admin/orari/numrat?ndrrimi=1' >/dev/null
 contains "XII-1 and XII-2 are ready"                         "$T/body" "Gati për t’u aplikuar: XII-1, XII-2."
 contains "…26's Orientim në karrierë in XII-1: Thursday"     "$T/body" "XII-1: Enver Bajrami (26) jep Matematikë (4) dhe Orientim në karrierë (2). Orientim në karrierë: e enjte, ora 2 dhe 4."
-contains "…in XII-2: a day with 2 lessons with 26 (Thursday)" "$T/body" "Orientim në karrierë: e enjte, ora 1 dhe 6."
+contains "…in XII-2: a day with 2 lessons with 26 (Thursday)" "$T/body" "Orientim në karrierë: e enjte, ora 1 dhe 3."
 check "apply"                                                "302 /admin/orari/numrat?ndrrimi=1" "$(post $A /admin/orari/numrat/1/apliko '/admin/orari/numrat?ndrrimi=1')"
 check "XII-1, Thursday 2nd and 4th: Orientim në karrierë"    "Karrierë/26 Karrierë/26" "$(echo $(lesson $XII1 4 2) $(lesson $XII1 4 4))"
 check "…Monday 3rd and 4th, Tuesday 4th, Wednesday 6th: Matematikë" "Mat./26 Mat./26 Mat./26 Mat./26" "$(echo $(lesson $XII1 1 3) $(lesson $XII1 1 4) $(lesson $XII1 2 4) $(lesson $XII1 3 6))"
-check "XII-2, Thursday 1st and 6th: Orientim në karrierë"    "Karrierë/26 Karrierë/26" "$(echo $(lesson $XII2 4 1) $(lesson $XII2 4 6))"
+check "XII-2, Thursday 1st and 3rd: Orientim në karrierë"    "Karrierë/26 Karrierë/26" "$(echo $(lesson $XII2 4 1) $(lesson $XII2 4 3))"
 check "…Tuesday 5th and 6th: Matematikë"                     "Mat./26 Mat./26" "$(echo $(lesson $XII2 2 5) $(lesson $XII2 2 6))"
 check "an XII-1 student's timetable"                         "200" "$(code $S '/nxenesi/orari?tani=2026-10-01T09:00')"
 contains "…shows Orientim në karrierë with Enver Bajrami"    "$T/body" "Orientim në karrierë"

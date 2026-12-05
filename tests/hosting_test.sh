@@ -164,6 +164,53 @@ check "the news photo is the one the image carries"           "posts/demo-shkoll
 check "…so nothing was copied on this machine"                "$UPLOADS" "$(ls public/uploads/posts | wc -l)"
 check "the sample homework comes without attachments"         "0 0" "$(SQLT "SELECT (SELECT COUNT(*) FROM assignment_files), (SELECT COUNT(*) FROM submission_files)" | tr '\t' ' ')"
 check "…so no file was written on this machine"               "$FILES" "$(ls storage/uploads/assignments storage/uploads/submissions | wc -l)"
+# A new printed morning sheet reaches a database that has one through timetable-update.php (T30)
+DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php --yes > "$T/update" 2>&1; echo $? > "$T/code"
+check "timetable-update.php right after the installer"        "0" "$(cat "$T/code")"
+contains "…nothing to change: the sheet is the file's"        "$T/update" 'asgjë për të ndryshuar'
+contains "…the problem the printed sheet has, named"          "$T/update" '(50) është në dy klasa njëkohësisht: XI-2 dhe XII-7, e enjte, ora 3.'
+XII1=$(SQLT "SELECT id FROM classes WHERE grade_level = 12 AND section = 1")
+SQLT "UPDATE schedule_sheet_cells SET teacher_number = 60 WHERE class_id = $XII1 AND day_of_week = 4 AND period_number = 1"
+echo "jo" | DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php > "$T/update" 2>&1; echo $? > "$T/code"
+check "a cell that differs, and the answer “jo”"              "1 60" "$(cat "$T/code") $(SQLT "SELECT teacher_number FROM schedule_sheet_cells WHERE class_id = $XII1 AND day_of_week = 4 AND period_number = 1")"
+contains "…the change listed first"                           "$T/update" 'XII-1, e enjte, ora 1: 60 → 36'
+echo "po" | DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php > "$T/update" 2>&1; echo $? > "$T/code"
+check "…and “po”: saved as the file has it"                   "0 36" "$(cat "$T/code") $(SQLT "SELECT teacher_number FROM schedule_sheet_cells WHERE class_id = $XII1 AND day_of_week = 4 AND period_number = 1")"
+check "…logged as a save of the sheet"                        "1" "$(SQLT "SELECT COUNT(*) FROM activity_log WHERE action = 'schedule.sheet_updated'")"
+check "…the whole sheet still there"                          "660" "$(SQLT "SELECT COUNT(*) FROM schedule_sheet_cells sc JOIN classes c ON c.id = sc.class_id WHERE c.shift = 1")"
+APP_ENV=production DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php --yes > "$T/refused" 2>&1; echo $? > "$T/code"
+check "…and it refuses APP_ENV=production, as the demo does"  "1" "$(cat "$T/code")"
+# A class whose week is the sheet follows a new one; a week changed by hand is kept. XII-1's
+# teachers get subjects (made up for the test, as in sheet_test). oldthu puts back Thursday as
+# the sheet of 21.09.2026 had it in the seven classes the new one changed: only XII-1's would
+# clash with the others' new Thursday (36 in XII-1 and XII-10 at once)
+give()    { SQLT "INSERT INTO teacher_subjects (teacher_id, subject_id) SELECT tp.user_id, s.id FROM teacher_profiles tp, subjects s WHERE tp.timetable_number = $1 AND s.short_name = '$2'"; }
+thu()     { SQLT "SELECT CONCAT(s.short_name,'/',tp.timetable_number) FROM schedule_entries se JOIN class_subjects cs ON cs.id = se.class_subject_id JOIN subjects s ON s.id = cs.subject_id JOIN teacher_profiles tp ON tp.user_id = cs.teacher_id WHERE se.class_id = $XII1 AND se.day_of_week = 4 AND se.period_number = $1"; }
+oldthu()  { local sql="" pair p n
+            for pair in "1:60 26 36 26 41 47" "2:26 25 55 60 55 26" "3:47 27 60 36 66 55" "7:17 9 66 50 42 17" "8:25 36 17 30 9 30" "9:66 60 25 66 50 9" "10:36 47 26 9 30 50"; do
+              p=0; for n in ${pair#*:}; do p=$((p+1))
+                sql+="UPDATE schedule_sheet_cells sc JOIN classes c ON c.id = sc.class_id SET sc.teacher_number = $n WHERE c.grade_level = 12 AND c.section = ${pair%%:*} AND sc.day_of_week = 4 AND sc.period_number = $p;"
+              done
+            done; SQLT "$sql"; }
+give 3 Shqip; give 15 Gjerm.; give 36 Kimi; give 55 Biol.; give 41 Fiz.; give 25 Angl.
+give 60 "Ed. fiz."; give 47 TIK; give 67 Gjeogr.; give 11 Astr.
+oldthu
+DB_NAME=$TESTDB "$PHP" -r 'require "app/bootstrap.php"; echo implode(",", App\Services\ScheduleSheetService::apply((int) App\Models\AcademicYear::current()["id"], 1, null));' > "$T/applied" 2>&1
+check "XII-1 ready: the old sheet becomes its week"           "XII-1 Ed. fiz./60 Kimi/36" "$(cat "$T/applied") $(thu 1) $(thu 3)"
+DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php --yes > "$T/update" 2>&1; echo $? > "$T/code"
+contains "…the new sheet: its 18 lessons listed"               "$T/update" 'Ndryshojnë 18 orë:'
+check "…XII-1's week follows it"                               "0 Kimi/36 Ed. fiz./60" "$(cat "$T/code") $(thu 1) $(thu 3)"
+contains "…and says so"                                        "$T/update" 'Morën orarin e ri si orar mësimi: XII-1.'
+contains "…the other classes wait for subjects"                "$T/update" '19 klasa presin lëndët e mësimdhënësve'
+SQLT "UPDATE schedule_entries a JOIN schedule_entries b ON b.class_id = a.class_id AND b.day_of_week = 4 AND b.period_number = 5
+        SET a.class_subject_id = b.class_subject_id, b.class_subject_id = a.class_subject_id
+      WHERE a.class_id = $XII1 AND a.day_of_week = 4 AND a.period_number = 1"
+oldthu
+DB_NAME=$TESTDB "$PHP" database/demo/timetable-update.php --yes > "$T/update" 2>&1; echo $? > "$T/code"
+check "a week changed by hand (Thursday 1st ↔ 5th) is kept"   "0 Fiz./41 Kimi/36" "$(cat "$T/code") $(thu 1) $(thu 5)"
+contains "…named, with the way to apply the sheet"             "$T/update" 'Mbajnë orarin e mësimit të ndryshuar me dorë: XII-1.'
+check "…while the sheet is the file's again"                  "36 60" "$(SQLT "SELECT GROUP_CONCAT(teacher_number ORDER BY period_number SEPARATOR ' ') FROM schedule_sheet_cells WHERE class_id = $XII1 AND day_of_week = 4 AND period_number IN (1, 3)")"
+
 DB_NAME=$TESTDB "$PHP" database/install.php > "$T/again" 2>&1; echo $? > "$T/code"
 check "a second run refuses a database with tables"           "1" "$(cat "$T/code")"
 contains "…and says how to start again"                       "$T/again" '--fresh'
