@@ -10,7 +10,9 @@ services:
     plan: free
     region: frankfurt
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /
+    # PHP's own answer, without the database: when Aiven powers the free database off,
+    # visitors get the "temporarily unavailable" page instead of a page that never loads
+    healthCheckPath: /gjendja
     autoDeployTrigger: commit
     envVars:
       - key: APP_ENV

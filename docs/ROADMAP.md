@@ -485,7 +485,7 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - Composer: `anthropic-ai/sdk` (the official PHP SDK) with Guzzle; `vendor/` is not committed; without it, or without a key, the panel is not shown
     - `Session::release()`/`resume()` (other pages load while the API answers), `Response::json()`
     - `tests/fixtures/mock-anthropic.php`, `tests/assistant_test.sh`; the panel's checks in `tests/ui_test.mjs`
-- 🟡 **T26 · Hosting on Render and Aiven** — the code is ready and `tests/hosting_test.sh` passes 67/67; every suite passes. The site goes live once the accounts on Aiven, Render and Anthropic exist (`docs/DEPLOYMENT.md`, "Render and Aiven"). Only their owner can create them and type in the secrets.
+- 🟡 **T26 · Hosting on Render and Aiven** — live since 4 Dec 2026 at `kuvendi-lms.onrender.com`; `tests/hosting_test.sh` passes 76/76; every suite passes. Only the accounts' owner can create them and type in the secrets (`docs/DEPLOYMENT.md`, "Render and Aiven").
   - Verified on this machine:
     - **the configuration:** each variable reaches the configuration and wins over `config.local.php`, and an empty one changes nothing;
     - **behind a proxy:** with `TRUST_PROXY`, the forwarded HTTPS turns on HSTS, and the visitor's address comes from the proxy's headers (the CDN's first; a value that is no address is ignored). Without it, neither is believed;
@@ -496,7 +496,12 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
       - it logs the slips without the passwords and uses the photo the image carries. The sample homework has no attachments there, since they would land on the computer running the installer, not on the server;
       - it refuses a second run, `--fresh` deletes only after the database's name is typed, and the demo scripts refuse `APP_ENV=production`.
   - The first deploys on Render (3 Dec) built and started, but every page failed with "Cannot connect to MySQL using SSL", so the health check timed out after 15 minutes. The cause: Render's secret files can be readable by root only, while Apache's PHP runs as `www-data`. The CA was right (its fingerprint matches Aiven's project CA, and the handshake verifies from this machine). Fixed: the start script, still running as root, gives PHP a readable copy, and a CA PHP cannot read is now named in the error.
-  - Still to do with the accounts: the Docker build on Render, the import into Aiven's MySQL 8 (the schema was checked for it: deterministic checks, no reserved words, a primary key on every table), and a real answer from the assistant.
+  - On 5 Dec the live site seemed not to open. Aiven had powered off the free database, whose address then no longer resolves, and the health check on *Ballina* failed with it, so Render held every request until the browser gave up. Render's free hours were not the cause (2.77 of 750 used that month). Fixed:
+    - the health check is `GET /gjendja`, PHP's own "ok" without the database;
+    - a page that cannot reach the database answers 503 "Platforma është përkohësisht jashtë funksionit", with `Retry-After`, on a page that needs neither the database nor a view;
+    - `docs/DEPLOYMENT.md` D says how to power the database on (Aiven console → *Actions → Power on service*).
+    - Checked with PHP's own server and a database address that does not exist: `/gjendja` 200 at once, *Ballina* 503 with the text, the cause still in the log.
+  - Done with the accounts on 4 Dec: the Docker build on Render and the import into Aiven's MySQL 8 (the schema was checked for it: deterministic checks, no reserved words, a primary key on every table). Still to do: a real answer from the assistant, once the database is powered on again.
   - Deliverables:
     - `Dockerfile` (PHP 8.2 and Apache, `public/` as the document root, Composer's packages, the demo news photo), `docker/`, `.dockerignore`, `render.yaml` (a free web service in Frankfurt)
     - the configuration from the environment (`APP_*`, `DB_*`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `ANTHROPIC_API_KEY`, `AI_*`), which wins over `config.local.php`

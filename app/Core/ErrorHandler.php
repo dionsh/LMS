@@ -77,8 +77,9 @@ final class ErrorHandler
             $status = $e->status;
             $headers = $e->headers;
         } else {
-            $status = 500;
-            $headers = [];
+            // The database out of reach (e.g. a powered-off Aiven service): "temporarily unavailable", not a bug
+            $status = self::databaseUnavailable($e) ? 503 : 500;
+            $headers = $status === 503 ? ['Retry-After' => '120'] : [];
             Logger::error($e->getMessage(), [
                 'exception' => get_class($e),
                 'file'      => $e->getFile(),
@@ -103,17 +104,50 @@ final class ErrorHandler
         return Response::html($body, self::WIRE_STATUS[$status] ?? $status)->withHeaders($headers);
     }
 
-    /** Minimal page that depends on nothing (no DB, no views). */
+    /**
+     * Can the database not be reached at all? MySQL's client errors for a
+     * connection: no such host (a powered-off Aiven service loses its
+     * address), refused or timed out, gone away, lost.
+     */
+    public static function databaseUnavailable(Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException
+                && preg_match('/SQLSTATE\[HY000\] \[(2002|2003|2005|2006|2013)\]/', $cause->getMessage())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * A page that depends on nothing that can fail (no database, no views,
+     * no layout): the error page's own markup with the site's stylesheets.
+     */
     private static function fallbackPage(int $status): string
     {
-        $title = $status === 404 ? 'Faqja nuk u gjet' : 'Diçka shkoi keq';
+        [$title, $message] = Labels::httpError($status);
+        $esc = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        $styles = '';
+        try {
+            foreach (['tokens', 'base', 'components', 'site'] as $sheet) {
+                $styles .= '<link rel="stylesheet" href="' . $esc(asset('css/' . $sheet . '.css')) . '">';
+            }
+        } catch (Throwable) {
+            $styles = '';   // the text alone is enough
+        }
 
         return '<!doctype html><html lang="sq"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>' . $title . '</title></head><body>'
-            . '<h1>' . $title . '</h1>'
-            . '<p>Ju lutemi provoni përsëri më vonë.</p>'
-            . '</body></html>';
+            . '<meta name="robots" content="noindex">'
+            . '<title>' . $esc($title) . '</title>' . $styles . '</head><body><main>'
+            . '<section class="section error-page"><div class="container">'
+            . '<p class="error-page__code num" aria-hidden="true">' . $status . '</p>'
+            . '<h1>' . $esc($title) . '</h1><hr class="rule">'
+            . '<p class="lead">' . $esc($message) . '</p>'
+            . '</div></section></main></body></html>';
     }
 
     /** Development only: full details of an unexpected exception. */

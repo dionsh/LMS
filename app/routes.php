@@ -16,6 +16,7 @@ declare(strict_types=1);
 use App\Controllers\Account\NotificationController;
 use App\Controllers\Account\ProfileController;
 use App\Controllers\AssistantController;
+use App\Controllers\HealthController;
 use App\Controllers\Admin\ActivityController as AdminActivity;
 use App\Controllers\Admin\AnnouncementController as AdminAnnouncements;
 use App\Controllers\Admin\AssignmentController as AdminAssignments;
@@ -83,6 +84,9 @@ $router->get('/pyetje-te-shpeshta', [SchoolController::class, 'faq'], 'faq');
 $router->group(['middleware' => ['auth', 'password.changed']], function (Router $r): void {
     $r->get('/stafi', [SchoolController::class, 'staff'], 'staff');
 });
+
+// Render's health check (T26): PHP answers, with or without the database
+$router->get('/gjendja', [HealthController::class, 'show'], 'health');
 
 // The assistant (T25), for visitors and signed-in readers alike; its answers depend on who asks
 $router->post('/asistenti', [AssistantController::class, 'ask'], 'assistant.ask');

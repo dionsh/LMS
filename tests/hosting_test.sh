@@ -15,7 +15,7 @@ TESTDB=kuvendi_install_test
 SQLT() { "$MYSQL" -u root --default-character-set=utf8mb4 -N "$TESTDB" -e "$1" | tr -d '\r'; }
 ROOT() { "$MYSQL" -u root -N -e "$1" | tr -d '\r'; }
 T=$(mktemp -d)
-cleanup() { ROOT "DROP DATABASE IF EXISTS $TESTDB"; rm -rf "$T"; }
+cleanup() { ROOT "DROP DATABASE IF EXISTS $TESTDB"; [ -n "$DOWN_PID" ] && kill "$DOWN_PID" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT
 
 pass=0; fail=0
@@ -87,6 +87,27 @@ contains "a CA PHP cannot read is named in the error"          "$T/ca-error" 'db
 contains "render.yaml: a free Docker service"                 render.yaml 'runtime: docker'
 check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY GROQ_API_KEY" \
       "$(awk '/^ +- key:/ {key=$3} /^ +sync: false/ {printf "%s ", key}' render.yaml | sed 's/ $//')"
+
+echo; echo "== The health check, and the database away =="
+# Render calls the health check every few seconds. On Ballina it failed whenever Aiven had powered the
+# free database off (its address no longer resolves), and Render then held every request: the site
+# seemed not to open. The health check now answers without the database, and pages say what is wrong.
+contains "render.yaml: the health check is PHP's own answer"  render.yaml 'healthCheckPath: /gjendja'
+check "/gjendja on this machine"                              "200 ok" "$(curl -s -w ' %{http_code}' "${BASE_URL:-http://localhost/lms-system}/gjendja" | awk '{print $2" "$1}')"
+if curl -s -o /dev/null --max-time 2 http://127.0.0.1:8767/; then
+  echo "Port 8767 is already in use: stop what runs there first."; exit 1
+fi
+APP_ENV=production DB_HOST=lms-test.invalid LOG_CHANNEL=stderr "$PHP" -S 127.0.0.1:8767 -t public public/index.php > "$T/down.log" 2>&1 &
+DOWN_PID=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8767/gjendja && break; sleep 0.3; done
+check "a database with no address: /gjendja still answers"    "200 ok" "$(curl -s --max-time 20 -w ' %{http_code}' http://127.0.0.1:8767/gjendja | awk '{print $2" "$1}')"
+check "…Ballina says it is unavailable for now (503)"          "503" "$(curl -s --max-time 30 -D "$T/down.headers" -o "$T/down.html" -w '%{http_code}' http://127.0.0.1:8767/)"
+contains "…and when to try again"                             "$T/down.headers" 'Retry-After: 120'
+contains "…in Albanian, without the database"                 "$T/down.html" 'Platforma është përkohësisht jashtë funksionit'
+contains "…with the site's own stylesheet"                     "$T/down.html" 'href="/assets/css/site.css'
+lacks "…and no technical message"                             "$T/down.html" 'SQLSTATE'
+contains "the cause still reaches the log"                     "$T/down.log" 'getaddrinfo for lms-test.invalid'
+kill "$DOWN_PID" 2>/dev/null; DOWN_PID=
 
 echo; echo "== The installer, on a throwaway database =="
 ROOT "DROP DATABASE IF EXISTS $TESTDB; CREATE DATABASE $TESTDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"

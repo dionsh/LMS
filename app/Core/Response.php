@@ -32,6 +32,12 @@ class Response
         );
     }
 
+    /** Plain text, never cached: the health check's "ok" (T26). */
+    public static function text(string $body, int $status = 200): static
+    {
+        return new static($body, $status, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
+    }
+
     /** $url must already be a full internal URL — use the redirect() helper for app paths. */
     public static function redirect(string $url, int $status = 302): static
     {

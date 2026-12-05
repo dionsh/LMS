@@ -62,7 +62,8 @@ final class Config
 
         // SCRIPT_NAME is e.g. /lms-system/public/index.php (XAMPP) or /index.php (docroot = public/)
         $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-        $dir = rtrim(dirname($script), '/');
+        // dirname('/index.php') is '\' on Windows (PHP's own server): read it as the root
+        $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
 
         if (str_ends_with($dir, '/public')) {
             $dir = substr($dir, 0, -strlen('/public'));

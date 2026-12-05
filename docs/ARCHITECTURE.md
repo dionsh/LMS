@@ -564,6 +564,8 @@ URLs are Albanian (without diacritics); code identifiers are English.
 | GET/POST | `/profili` | profile, avatar, password |
 | GET | `/lajmerimet` (`?faqja=`; + POST `/{id}`, `/lexuar`) | Lajmërimet (the bell): newest first; opening one marks it as read and leads to its page (internal paths only); all as read |
 | GET | `/skedari/{lloji}/{id}` | authorised file download: `detyre` (an assignment's material), `dorezim` (a file a student handed in) |
+| POST | `/asistenti` · `/asistenti/rifillo` | the assistant: one question (JSON) · a new conversation (§9.7) |
+| GET | `/gjendja` | Render's health check: "ok" from PHP, without the database (T26) |
 
 **Student — `/nxenesi`**
 

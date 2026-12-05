@@ -13,7 +13,8 @@ Two ways to run the portal:
 What the free plans mean:
 - The service sleeps after 15 minutes without visitors. The next visit then waits about a minute while it wakes.
 - Its disk is wiped at every sleep, restart and deploy. Files uploaded on the live site (homework, news photos) last until then; everything else is in the database and stays. The demo news photo is part of the image, so it always shows.
-- Render gives 750 free hours a month, more than one service needs.
+- Render gives 750 free hours a month to the whole workspace, shared by all its free services; only the time a service is awake counts (*Billing → Free Instance Hours*). A few sleeping class projects use a small part of it.
+- Aiven powers off a free database it finds idle, and e-mails before it does. See D.
 
 The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL` and `AI_DAILY_LIMIT`.
 
@@ -61,6 +62,16 @@ From then on, every push to `main` deploys again by itself.
 4. Groq's free plan allows about 8,000 tokens a minute and 1,000 requests a day, and a question takes about 3,000–5,000 tokens. At a busy moment the assistant says how many seconds to wait. `AI_DAILY_LIMIT` = 100 keeps the site well inside the day's limit.
 
 **Anthropic (Claude), instead:** a key from console.anthropic.com in `ANTHROPIC_API_KEY`, with credit and a monthly limit. It uses `claude-opus-5-5`, about 2–3 US cents a question; `AI_MODEL=claude-haiku-5-5` is far cheaper. To choose explicitly, set `AI_PROVIDER` to `groq` or `anthropic`.
+
+### D. When the site does not open
+
+The usual cause is the database. On 5 December 2026 the site seemed not to open at all: Aiven had powered off the free MySQL service, whose address then no longer exists, and Render's log showed `getaddrinfo for lms3shk-….aivencloud.com failed` on every request.
+
+1. **Power the database on.** At console.aiven.io open the service (`lms3shk`) and choose **Actions → Power on service**. When it says *Running* (a few minutes), the site works again by itself: no deploy, no change on Render. The data stays (Aiven deletes a free service only after 180 days powered off).
+2. **Meanwhile** visitors see "Platforma është përkohësisht jashtë funksionit" (503). Render's health check is `/gjendja`, which PHP answers without the database. Before, the check was *Ballina*: it failed while the database was away, and Render then held every visit until the browser gave up.
+3. **Before a presentation**, open the site a few minutes early: Render wakes in about a minute, and the database must be running.
+
+Other causes, in Render's dashboard: a failed deploy (*Events*), or the month's free hours used up (*Billing*), which suspends every free service until the 1st.
 
 ### Notes
 
