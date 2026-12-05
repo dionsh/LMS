@@ -126,7 +126,9 @@ contains "…its script"                                       "$T/body" 'assets
 contains "…a form with the token, to /asistenti"             "$T/body" 'action="/lms-system/asistenti" data-assistant-form'
 contains "…a visitor's suggestions"                          "$T/body" 'Çfarë ka XII-2 orën e dytë të premten?'
 contains "…one about the school system"                      "$T/body" 'Çka është gjysmëvjetori?'
-contains "…says who answers"                                 "$T/body" 'Përgjigjet i jep inteligjenca artificiale ('
+lacks "…no note on who answers (asked for on 5 Dec)"        "$T/body" 'assistant__note'
+lacks "…nor the service's name"                              "$T/body" 'Groq'
+contains "…still a new conversation on request"              "$T/body" 'Fillo bisedë të re'
 code $S /nxenesi >/dev/null
 contains "in the portal above the phone's tab bar"            "$T/body" 'class="assistant assistant--raised"'
 contains "…a student's suggestions"                          "$T/body" 'Cilat detyra më presin?'

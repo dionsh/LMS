@@ -380,6 +380,8 @@ html.has-overlay {
     padding-block: clamp(5rem, 12vw, 10rem);
 }
 
+/* Ballina's headline "Dija ndërtohet bashkë." is one style throughout (since 5 Dec 2026, the
+   creator's choice): no word in teal italic any more */
 .hero__title {
     max-width: 14em;
     color: var(--on-ink);
@@ -389,11 +391,6 @@ html.has-overlay {
     letter-spacing: var(--tracking-display);
     line-height: var(--leading-display);
     text-wrap: balance;
-}
-
-.hero__title em {
-    color: var(--brand);
-    font-style: italic;
 }
 
 .hero__lead {

@@ -56,7 +56,6 @@ $suggestions = match ($role) {
         </form>
 
         <div class="assistant__foot">
-            <p class="assistant__note">Përgjigjet i jep inteligjenca artificiale (<?= e(Assistant::provider()->label()) ?>) dhe mund të kenë gabime. Mos shkruani të dhëna personale.</p>
             <button class="assistant__restart" type="button" data-assistant-restart data-action="<?= e(url('/asistenti/rifillo')) ?>">Fillo bisedë të re</button>
         </div>
     </section>

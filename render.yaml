@@ -41,6 +41,10 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      # The scheduler's secret (cron-job.org sends it as the X-Cron-Secret header to GET /cron):
+      # Render makes it up; copy it from the Environment tab into the cron job
+      - key: CRON_SECRET
+        generateValue: true
       # The assistant's questions per day for the whole site (a cap on what a public page can cost)
       - key: AI_DAILY_LIMIT
         value: "100"

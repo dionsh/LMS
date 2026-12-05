@@ -15,7 +15,7 @@ TESTDB=kuvendi_install_test
 SQLT() { "$MYSQL" -u root --default-character-set=utf8mb4 -N "$TESTDB" -e "$1" | tr -d '\r'; }
 ROOT() { "$MYSQL" -u root -N -e "$1" | tr -d '\r'; }
 T=$(mktemp -d)
-cleanup() { ROOT "DROP DATABASE IF EXISTS $TESTDB"; [ -n "$DOWN_PID" ] && kill "$DOWN_PID" 2>/dev/null; rm -rf "$T"; }
+cleanup() { ROOT "DROP DATABASE IF EXISTS $TESTDB"; [ -n "$DOWN_PID" ] && kill "$DOWN_PID" 2>/dev/null; [ -n "$CRON_PID" ] && kill "$CRON_PID" 2>/dev/null; rm -rf "$T"; }
 trap cleanup EXIT
 
 pass=0; fail=0
@@ -89,16 +89,39 @@ contains "render.yaml: a free Docker service"                 render.yaml 'runti
 check "…every secret typed in the dashboard, none in git"     "DB_HOST DB_PORT DB_USER DB_PASS ANTHROPIC_API_KEY GROQ_API_KEY" \
       "$(awk '/^ +- key:/ {key=$3} /^ +sync: false/ {printf "%s ", key}' render.yaml | sed 's/ $//')"
 
-echo; echo "== The health check, and the database away =="
+echo; echo "== The health check =="
 # Render calls the health check every few seconds. On Ballina it failed whenever Aiven had powered the
 # free database off (its address no longer resolves), and Render then held every request: the site
 # seemed not to open. The health check now answers without the database, and pages say what is wrong.
 contains "render.yaml: the health check is PHP's own answer"  render.yaml 'healthCheckPath: /gjendja'
 check "/gjendja on this machine"                              "200 ok" "$(curl -s -w ' %{http_code}' "${BASE_URL:-http://localhost/lms-system}/gjendja" | awk '{print $2" "$1}')"
-if curl -s -o /dev/null --max-time 2 http://127.0.0.1:8767/; then
-  echo "Port 8767 is already in use: stop what runs there first."; exit 1
-fi
-APP_ENV=production DB_HOST=lms-test.invalid LOG_CHANNEL=stderr "$PHP" -S 127.0.0.1:8767 -t public public/index.php > "$T/down.log" 2>&1 &
+for port in 8767 8768; do
+  if curl -s -o /dev/null --max-time 2 http://127.0.0.1:$port/; then
+    echo "Port $port is already in use: stop what runs there first."; exit 1
+  fi
+done
+
+echo; echo "== The scheduler's call: GET /cron with X-Cron-Secret (T29) =="
+# cron-job.org calls it to keep the free service awake and the free database in use. Render makes up
+# CRON_SECRET; without it, or with another, every call is refused.
+check "render.yaml: Render makes up CRON_SECRET"              "true" "$(awk '/- key: CRON_SECRET/ {getline; print ($1 == "generateValue:" ? $2 : "no")}' render.yaml)"
+check "/cron on this machine, where no secret is set"         "403" "$(curl -s -o /dev/null -w '%{http_code}' "${BASE_URL:-http://localhost/lms-system}/cron")"
+CRON_SECRET_TEST="t29-cron-secret-$(date +%s)-abcdef"
+CRON_SECRET="$CRON_SECRET_TEST" "$PHP" -S 127.0.0.1:8768 -t public public/index.php > "$T/cron.log" 2>&1 &
+CRON_PID=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8768/gjendja && break; sleep 0.3; done
+check "a secret set, but no header: refused"                  "403" "$(curl -s -o "$T/cron.json" -w '%{http_code}' http://127.0.0.1:8768/cron)"
+contains "…saying why"                                        "$T/cron.json" 'X-Cron-Secret mungon ose nuk përputhet.'
+check "…another secret: refused"                              "403" "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Cron-Secret: not-the-secret-0123456789' http://127.0.0.1:8768/cron)"
+check "…the secret: the database asked, all well"             "200" "$(curl -s -o "$T/cron.json" -w '%{http_code}' -H "X-Cron-Secret: $CRON_SECRET_TEST" http://127.0.0.1:8768/cron)"
+contains "…in so many words"                                  "$T/cron.json" '"ok":true,"database":"ok"'
+check "…as a POST it is not a page"                           "405" "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-Cron-Secret: $CRON_SECRET_TEST" http://127.0.0.1:8768/cron)"
+kill "$CRON_PID" 2>/dev/null; CRON_PID=
+check "a secret under 16 characters refuses even itself"      "403" "$(CRON_SECRET=too-short "$PHP" -r '$_SERVER["HTTP_X_CRON_SECRET"] = "too-short"; require "app/bootstrap.php";
+      $r = (new App\Middleware\CronSecret())->handle(App\Core\Request::capture()); echo $r === null ? "allowed" : $r->status();')"
+
+echo; echo "== The database away =="
+APP_ENV=production DB_HOST=lms-test.invalid LOG_CHANNEL=stderr CRON_SECRET="$CRON_SECRET_TEST" "$PHP" -S 127.0.0.1:8767 -t public public/index.php > "$T/down.log" 2>&1 &
 DOWN_PID=$!
 for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8767/gjendja && break; sleep 0.3; done
 check "a database with no address: /gjendja still answers"    "200 ok" "$(curl -s --max-time 20 -w ' %{http_code}' http://127.0.0.1:8767/gjendja | awk '{print $2" "$1}')"
@@ -108,6 +131,9 @@ contains "…in Albanian, without the database"                 "$T/down.html" '
 contains "…with the site's own stylesheet"                     "$T/down.html" 'href="/assets/css/site.css'
 lacks "…and no technical message"                             "$T/down.html" 'SQLSTATE'
 contains "the cause still reaches the log"                     "$T/down.log" 'getaddrinfo for lms-test.invalid'
+check "the scheduler's call says so (503)"                     "503" "$(curl -s --max-time 30 -D "$T/cron.headers" -o "$T/cron.json" -w '%{http_code}' -H "X-Cron-Secret: $CRON_SECRET_TEST" http://127.0.0.1:8767/cron)"
+contains "…so its e-mail for a failed run arrives"             "$T/cron.json" '"ok":false,"database":"unreachable"'
+contains "…and when to try again"                             "$T/cron.headers" 'Retry-After: 120'
 kill "$DOWN_PID" 2>/dev/null; DOWN_PID=
 
 echo; echo "== The installer, on a throwaway database =="

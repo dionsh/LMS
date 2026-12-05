@@ -11,6 +11,7 @@ use App\Core\Request;
 use App\Core\Router;
 use App\Core\Session;
 use App\Middleware\Authenticate;
+use App\Middleware\CronSecret;
 use App\Middleware\EnsurePasswordChanged;
 use App\Middleware\GuestOnly;
 use App\Middleware\RequireRole;
@@ -25,6 +26,7 @@ try {
         'guest'            => GuestOnly::class,
         'role'             => RequireRole::class,       // 'role:admin', 'role:teacher,admin'
         'password.changed' => EnsurePasswordChanged::class,
+        'cron'             => CronSecret::class,        // the scheduler's X-Cron-Secret (GET /cron)
     ]);
 
     require ROOT_PATH . '/app/routes.php';

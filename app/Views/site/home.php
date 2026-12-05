@@ -35,7 +35,7 @@ $message = setting('principal_message');
     <div class="hero__lines motif" aria-hidden="true"></div>
     <div class="container hero__content">
         <p class="kicker kicker--on-ink"><?= e($schoolName) ?><?= $city !== '' ? ' · ' . e($city) : '' ?></p>
-        <h1 class="hero__title"><span class="visually-hidden"><?= e($schoolName) ?>: </span>Dija ndërtohet <em>bashkë</em>.</h1>
+        <h1 class="hero__title"><span class="visually-hidden"><?= e($schoolName) ?>: </span>Dija ndërtohet bashkë.</h1>
         <p class="hero__lead">
             <?php if ($tagline !== ''): ?>
                 <?= e($tagline) ?>

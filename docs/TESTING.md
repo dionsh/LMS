@@ -41,7 +41,7 @@ Each exits with 0 only when all its checks pass. The assistant's suite starts it
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 5 Dec 2026:** the copy follows the style (278 files); 13 router checks; 29 of 29 bad rows refused by the database; 3 002 checks in 23 suites (the security review's 322, the end of the year's 61, the backups' 25, the assistant's 243 and the hosting's 77 included); 90 in the browser. No failures. After the last change to the assistant, its suite, the copy and the browser's were run again: 249, 278 files, 90.
+**Last full run, 5 Dec 2026 (T29):** the copy follows the style (280 files); 13 router checks; 29 of 29 bad rows refused by the database; 3 024 checks in 23 suites (the security review's 324, the end of the year's 61, the backups' 25, the assistant's 251 and the hosting's 89 included); 90 in the browser. No failures. After *Ballina*'s headline changed back to one style, the site's suite and the copy were run again: 145, 280 files.
 
 ## 2. The workflows, end to end
 

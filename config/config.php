@@ -51,6 +51,12 @@ $config = [
         'absolute_timeout' => 43200,   // maximum length of a signed-in session (12 hours)
     ],
 
+    // The scheduler's call to GET /cron (T29): the value of its X-Cron-Secret header, 16 characters
+    // or more (CRON_SECRET; Render makes it up). Empty refuses every call.
+    'cron' => [
+        'secret' => '',
+    ],
+
     // The assistant (T25, T27, T28): an open model through Groq, or Claude through Anthropic's API.
     // Without a key there is no assistant. The portal answers its own data questions without either.
     'ai' => [
@@ -95,6 +101,9 @@ $fromEnvironment = [
         'user'   => $env('DB_USER'),
         'pass'   => getenv('DB_PASS') !== false && getenv('DB_PASS') !== '' ? getenv('DB_PASS') : null,   // as typed, spaces included
         'ssl_ca' => $env('DB_SSL_CA'),
+    ],
+    'cron' => [
+        'secret' => $env('CRON_SECRET'),
     ],
     'ai' => [
         'provider'    => $env('AI_PROVIDER') ?? ($env('GROQ_API_KEY') !== null ? 'groq' : null),

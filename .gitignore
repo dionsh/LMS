@@ -23,3 +23,5 @@ Thumbs.db
 # transcribed into database/demo/ and they are kept only on this machine.
 /images/orari.jpg
 /images/legend_proffesors.jpg
+# Any later timetable (orari-paradite.jpg, orari-pasdite.pdf…): staff names too
+/images/orari*

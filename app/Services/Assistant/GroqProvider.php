@@ -60,7 +60,8 @@ final class GroqProvider implements Provider
 
     public function identity(): string
     {
-        return 'an AI model (' . $this->model . ') running on Groq';
+        // Since 5 Dec the site does not name the service behind it (the creator's choice): an AI, all the same
+        return 'an AI language model';
     }
 
     public function ready(): bool

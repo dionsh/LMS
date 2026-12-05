@@ -549,6 +549,17 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - the panel: chips after every answer, the link, whose conversation the tab keeps (`data-scope`)
     - the stand-in answering in tagged lines, with tags for the retries and the chain; `tests/assistant_providers.php`; docs (ARCHITECTURE §9.7, DEPLOYMENT C)
 
+- ✅ **T29 · The cron job's call, the panel and *Ballina*'s headline** — **done 5 Dec 2026**: `tests/hosting_test.sh` passes 89/89, `tests/assistant_test.sh` 251/251, `tests/security_test.sh` 324/324, `tests/site_test.sh` 145/145, `node tests/ui_test.mjs` 90/90; every suite passes.
+  - Asked for on 5 Dec, after T28:
+    - **a call for the creator's cron job, with a secret header as in EnergyFlow.** `GET /cron` answers only with the header `X-Cron-Secret` equal to `CRON_SECRET` (Render makes it up; 16 characters or more, compared in constant time), else 403. It asks the database one question, so Aiven sees the free database in use. When it cannot reach the database it answers 503 with `Retry-After`, so the scheduler's e-mail for a failed run says it is time to power the database on. `docs/DEPLOYMENT.md` E says how to set it up and how often: every 6 hours keeps the database in use for about 30 of Render's free hours a month, while every 10 minutes would use the whole month.
+    - **the chat panel names no service:** the line "Përgjigjet i jep inteligjenca artificiale (Groq)…" is gone, and the model, asked who it is, says it is an AI language model, without the service's name.
+    - **the headline in one style:** "Dija ndërtohet bashkë." all in its serif (Newsreader), upright and white; "bashkë" is no longer teal italic. The rest of the site as it was. (Manrope was tried first, and the creator chose the serif.)
+  - Verified:
+    - **the call:** 403 without the header, with another secret, and with a secret under 16 characters; 200 `{"ok":true,"database":"ok"}` with the secret; 405 as a POST; 503 `{"database":"unreachable"}` with `Retry-After` when the database has no address; the route sweep refuses `/cron` to every role without the secret;
+    - **the panel:** no note and no service's name; *Fillo bisedë të re* stays, on the right;
+    - **the headline:** *Ballina* writes it as plain text (`site_test`), and at every width nothing scrolls sideways (`ui_test`).
+  - Next, when the creator sends it: the school's new timetable for the morning shift, which then replaces the morning classes' weeks.
+
 ---
 
 ## Later (not in v1)

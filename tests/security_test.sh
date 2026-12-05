@@ -84,6 +84,7 @@ check "  the live server has none of them" "0" "$("$PHP" tests/routes_list.php p
 check "only the public pages need no sign-in" \
   "GET / | GET /gjendja | GET /kontakti | GET /lajme | GET /lajme/kategoria/{slug:[a-z0-9-]+} | GET /lajme/{slug:[a-z0-9-]+} | GET /programet | GET /pyetje-te-shpeshta | GET /rreth-nesh | POST /asistenti | POST /asistenti/rifillo | POST /dil | POST /kontakti" \
   "$(awk -F'\t' '$3 == "-" && $2 !~ /^\/_/ {print $1" "$2}' "$T/routes" | sort | paste -sd'|' | sed 's/|/ | /g')"
+check "the scheduler's call needs its secret"                  "cron" "$(awk -F'\t' '$2 == "/cron" {print $3}' "$T/routes")"
 check "every /admin route is for administrators only" "0" "$(awk -F'\t' '$2 ~ /^\/admin/ && $3 !~ /role:admin$/' "$T/routes" | wc -l | tr -d ' ')"
 check "every /mesimdhenesi route is for teachers only" "0" "$(awk -F'\t' '$2 ~ /^\/mesimdhenesi/ && $3 !~ /role:teacher$/' "$T/routes" | wc -l | tr -d ' ')"
 check "every /nxenesi route is for students only" "0" "$(awk -F'\t' '$2 ~ /^\/nxenesi/ && $3 !~ /role:student$/' "$T/routes" | wc -l | tr -d ' ')"
@@ -103,7 +104,12 @@ while IFS=$'\t' read -r method pattern middleware; do
   case "$pattern" in /_*) continue ;; esac                     # development tools: not in production
   role=$(echo "$middleware" | grep -oE 'role:[a-z,]+' | cut -d: -f2)
   want() { if [ -z "$role" ]; then echo ok; elif [[ ",$role," == *",$1,"* ]]; then echo ok; else echo 403; fi; }
-  if [ "$method" = "GET" ]; then
+  if [ "$method" = "GET" ] && [[ "$middleware" == *cron* ]]; then
+    # The scheduler's call (T29): refused without its X-Cron-Secret, whoever asks
+    expected="guest=403 student=403 teacher=403 admin=403"
+    actual="guest=$(outcome "$(go $G "$path")") student=$(outcome "$(go $S "$path")") teacher=$(outcome "$(go $M "$path")") admin=$(outcome "$(go $A "$path")")"
+    check "GET $pattern" "$expected" "$actual"
+  elif [ "$method" = "GET" ]; then
     guest=$( [[ "$middleware" == *auth* ]] && echo hyr || echo ok )
     expected="guest=$guest student=$(want student) teacher=$(want teacher) admin=$(want admin)"
     actual="guest=$(outcome "$(go $G "$path")") student=$(outcome "$(go $S "$path")") teacher=$(outcome "$(go $M "$path")") admin=$(outcome "$(go $A "$path")")"

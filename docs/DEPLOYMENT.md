@@ -16,7 +16,7 @@ What the free plans mean:
 - Render gives 750 free hours a month to the whole workspace, shared by all its free services; only the time a service is awake counts (*Billing → Free Instance Hours*). A few sleeping class projects use a small part of it.
 - Aiven powers off a free database it finds idle, and e-mails before it does. See D.
 
-The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL`, `AI_MODEL_FALLBACK` and `AI_DAILY_LIMIT`.
+The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL`, `AI_MODEL_FALLBACK`, `AI_DAILY_LIMIT` and `CRON_SECRET` (E).
 
 ### A. The database on Aiven
 
@@ -80,6 +80,25 @@ The usual cause is the database. On 5 December 2026 the site seemed not to open 
 3. **Before a presentation**, open the site a few minutes early: Render wakes in about a minute, and the database must be running.
 
 Other causes, in Render's dashboard: a failed deploy (*Events*), or the month's free hours used up (*Billing*), which suspends every free service until the 1st.
+
+### E. The cron job (cron-job.org)
+
+An outside scheduler that calls the site now and then keeps the free database in use, so Aiven does not power it off, and it e-mails you when the database is off after all. The call is `GET /cron` with the header `X-Cron-Secret`, as in EnergyFlow.
+
+1. On Render, open the service's **Environment** tab. `CRON_SECRET` is there, made up by Render (`render.yaml`, `generateValue`): copy its value. If it is missing, add it yourself, as any random text of 16 characters or more.
+2. At cron-job.org, create a job:
+   - **URL:** `https://kuvendi-lms.onrender.com/cron`
+   - **Request method:** GET
+   - **Headers** (under *Advanced*): `X-Cron-Secret`, with the value of `CRON_SECRET`
+   - **Schedule:** see below
+   - turn on the e-mail notification for failed runs.
+3. **Test run:** expect HTTP 200 and `{"ok":true,"database":"ok",…}`. A **403** means the header is missing or the secret does not match. A **503** with `"database":"unreachable"` means Aiven has powered the database off: power it on (D).
+
+How often: each call wakes the service, which then stays awake 15 minutes, and Render's 750 free hours a month are shared by every free service of the workspace.
+- **Every 6 hours** (4 calls a day): about an hour a day, some 30 hours a month. Enough to keep the database in use.
+- **Every 10 minutes**: the service never sleeps, so nobody waits a minute for it to wake. But that is the whole month (744 hours), which would use up the workspace's free hours and suspend every free service until the 1st. Use it for a day at most, e.g. the day of the presentation, then go back to every 6 hours.
+
+The first call after a sleep can take up to a minute while Render wakes the service. If cron-job.org gives up sooner, that run shows as failed and the next one succeeds.
 
 ### Notes
 
