@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Services\Assistant;
 
 /**
- * What a provider answered (T25, T27): the outcome (answered, refused,
- * failed), the HTTP status for the panel, the text the reader sees (the
- * answer, or a short Albanian sentence when it failed) and the tokens used.
+ * An answer for the panel (T25, T27, T28): how it came about (answered by
+ * the model, by the portal itself, refused, failed), the HTTP status, the
+ * text the reader sees (the answer, or a short Albanian sentence when it
+ * failed), the tokens it took and the model that gave it — and, since T28,
+ * the questions to try next and a link to the page that shows more.
  */
 final class Reply
 {
@@ -17,28 +19,41 @@ final class Reply
     public const EMPTY = 'Asistenti nuk dha përgjigje. Provoni ta shkruani pyetjen ndryshe.';
     public const REFUSED = 'Për këtë nuk mund t’ju ndihmoj. Pyetni për shkollën, orarin ose portalin.';
 
+    /**
+     * @param list<string>                         $followUps
+     * @param array{url: string, label: string}|null $link
+     */
     private function __construct(
         public readonly string $outcome,
         public readonly int $status,
         public readonly string $text,
         public readonly int $inputTokens,
         public readonly int $outputTokens,
+        public readonly ?string $model = null,
+        public readonly array $followUps = [],
+        public readonly ?array $link = null,
     ) {
     }
 
-    public static function answered(string $text, int $inputTokens, int $outputTokens): self
+    public static function answered(string $text, int $inputTokens, int $outputTokens, ?string $model = null): self
     {
-        return new self('answered', 200, $text, $inputTokens, $outputTokens);
+        return new self('answered', 200, $text, $inputTokens, $outputTokens, $model);
     }
 
-    public static function refused(int $inputTokens, int $outputTokens): self
+    /** Answered by the portal itself, from its own data: no model, no tokens. */
+    public static function portal(string $text): self
     {
-        return new self('refused', 200, self::REFUSED, $inputTokens, $outputTokens);
+        return new self('portal', 200, $text, 0, 0);
     }
 
-    public static function failed(int $status, string $message, int $inputTokens = 0, int $outputTokens = 0): self
+    public static function refused(int $inputTokens, int $outputTokens, ?string $model = null): self
     {
-        return new self('failed', $status, $message, $inputTokens, $outputTokens);
+        return new self('refused', 200, self::REFUSED, $inputTokens, $outputTokens, $model);
+    }
+
+    public static function failed(int $status, string $message, int $inputTokens = 0, int $outputTokens = 0, ?string $model = null): self
+    {
+        return new self('failed', $status, $message, $inputTokens, $outputTokens, $model);
     }
 
     /** "Busy": with the wait the API asked for, when it said one (a rate limit's retry-after). */
@@ -51,12 +66,33 @@ final class Reply
         return self::failed(503, $message);
     }
 
-    /** @return array{status: int, reply?: string, error?: string} what the panel receives */
+    /**
+     * The same reply with what the panel shows besides it: questions to try
+     * next and a link; and, when given, other text or tokens.
+     *
+     * @param list<string>                         $followUps
+     * @param array{url: string, label: string}|null $link
+     */
+    public function with(array $followUps, ?array $link = null, ?string $text = null, ?int $inputTokens = null, ?int $outputTokens = null): self
+    {
+        return new self($this->outcome, $this->status, $text ?? $this->text, $inputTokens ?? $this->inputTokens,
+            $outputTokens ?? $this->outputTokens, $this->model, array_values($followUps), $link);
+    }
+
+    /** @return array{status: int, reply?: string, error?: string, follow_ups?: list<string>, link?: array{url: string, label: string}} what the panel receives */
     public function toArray(): array
     {
-        return $this->outcome === 'failed'
+        $data = $this->outcome === 'failed'
             ? ['status' => $this->status, 'error' => $this->text]
             : ['status' => $this->status, 'reply' => $this->text];
+        if ($this->followUps !== []) {
+            $data['follow_ups'] = $this->followUps;
+        }
+        if ($this->link !== null && $this->outcome !== 'failed') {
+            $data['link'] = $this->link;
+        }
+
+        return $data;
     }
 
     /** An answer as plain text: the panel shows it as text, so markdown marks would only be noise. */

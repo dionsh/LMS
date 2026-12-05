@@ -41,7 +41,7 @@ Each exits with 0 only when all its checks pass. The assistant's suite starts it
 - Every suite puts the database back as it found it: what it adds is removed, what it changes is restored, and the activity log keeps only what was there before the run (even when a run fails half-way).
 - They talk to the running site over HTTP, signed in as the test accounts, so they test the real pages, the router, the CSRF checks and the policies together.
 
-**Last full run, 3 Dec 2026:** the copy follows the style (268 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 845 checks in 23 suites (the security review's 321, the end of the year's 61, the backups' 25, the assistant's 99 and the hosting's 65 included); 85 in the browser. No failures.
+**Last full run, 5 Dec 2026:** the copy follows the style (278 files); 13 router checks; 29 of 29 bad rows refused by the database; 2 999 checks in 23 suites (the security review's 322, the end of the year's 61, the backups' 25, the assistant's 240 and the hosting's 77 included); 90 in the browser. No failures.
 
 ## 2. The workflows, end to end
 
@@ -142,10 +142,12 @@ Each exits with 0 only when all its checks pass. The assistant's suite starts it
 - ✅ *Njoftimet* and *Lajmet*: for anyone, changed or deleted, logged. News drafts, cover photos and sections (`announcements_test`, `news_test`).
 - ✅ *Faqja e shkollës*, *Cilësimet*, *Mesazhet*, *Statistikat* and *Aktiviteti* (`admin_test`).
 
-### 3.5 The assistant (T25)
+### 3.5 The assistant (T25, T27, T28)
 
 - ✅ On every page of the site and the portal, not on *Hyr*: a visitor learns the school's details, the bell times, the classes' timetables and how the portal works, but no names. A signed-in reader also gets the teachers and the principal; a student their class, homework and tests; a teacher their week (`assistant_test`).
-- ✅ The conversation, the limits, the errors and what is stored (only counts) (`assistant_test`); the panel on a phone and with the keyboard (`ui_test`).
+- ✅ Answered by the portal itself, without the model: greetings, a question far from school, a class's lessons on a day or now, the bells, a student's homework, tests, marks and homeroom teacher, the terms, the contacts, where a page is (`assistant_test`, at a fixed Friday moment).
+- ✅ The model gets the knowledge its question touches: the school, the education system of Kosovo (the Matura, the terms, marks) and the reader's part of the portal guide; its tagged answer gives follow-ups and a link to the reader's own pages; a time or number it was not given is asked again; Groq's second model answers when the first cannot (`assistant_test`).
+- ✅ The conversation, the limits, the errors and what is stored (only counts) (`assistant_test`); the panel on a phone and with the keyboard, its chips, links only to this site, and no other reader's conversation kept in the tab (`ui_test`).
 
 ### 3.6 Every role
 

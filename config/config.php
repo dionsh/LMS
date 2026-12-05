@@ -51,17 +51,18 @@ $config = [
         'absolute_timeout' => 43200,   // maximum length of a signed-in session (12 hours)
     ],
 
-    // The assistant (T25, T27): an open model through Groq, or Claude through Anthropic's API.
-    // Without a key there is no assistant.
+    // The assistant (T25, T27, T28): an open model through Groq, or Claude through Anthropic's API.
+    // Without a key there is no assistant. The portal answers its own data questions without either.
     'ai' => [
-        'provider'    => null,      // 'groq' or 'anthropic'; null = from the key (a Groq key starts with gsk_)
-        'key'         => '',        // GROQ_API_KEY or ANTHROPIC_API_KEY in the environment, or config.local.php; never a committed file
-        'model'       => null,      // null = openai/gpt-oss-120b on Groq, claude-opus-5-5 on Anthropic
-        'effort'      => 'low',     // a chat: short reasoning, quick answers
-        'max_tokens'  => null,      // the reasoning and the answer together; null = 1200 on Groq, 2048 on Anthropic
-        'base_url'    => null,      // null = Anthropic's API (the tests point it at a local stand-in)
-        'per_visitor' => 20,        // questions per visitor or account in 10 minutes
-        'daily_limit' => 300,       // questions per day for the whole site
+        'provider'        => null,  // 'groq' or 'anthropic'; null = from the key (a Groq key starts with gsk_)
+        'key'             => '',    // GROQ_API_KEY or ANTHROPIC_API_KEY in the environment, or config.local.php; never a committed file
+        'model'           => null,  // null = openai/gpt-oss-120b on Groq, claude-opus-5-5 on Anthropic
+        'fallback_models' => null,  // Groq: tried in order when the model is at its limit or gone; null = openai/gpt-oss-20b
+        'effort'          => 'low', // a chat: short reasoning, quick answers
+        'max_tokens'      => null,  // the reasoning and the answer together; null = 1000 on Groq, 2048 on Anthropic
+        'base_url'        => null,  // null = Anthropic's API (the tests point it at a local stand-in)
+        'per_visitor'     => 20,    // questions per visitor or account in 10 minutes
+        'daily_limit'     => 300,   // questions per day the model answers, for the whole site
     ],
 ];
 
@@ -99,6 +100,7 @@ $fromEnvironment = [
         'provider'    => $env('AI_PROVIDER') ?? ($env('GROQ_API_KEY') !== null ? 'groq' : null),
         'key'         => $env('GROQ_API_KEY') ?? $env('ANTHROPIC_API_KEY'),
         'model'       => $env('AI_MODEL'),
+        'fallback_models' => $env('AI_MODEL_FALLBACK'),   // comma-separated, e.g. "openai/gpt-oss-20b"
         'daily_limit' => $number($env('AI_DAILY_LIMIT')),
     ],
 ];

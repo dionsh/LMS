@@ -485,7 +485,7 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - Composer: `anthropic-ai/sdk` (the official PHP SDK) with Guzzle; `vendor/` is not committed; without it, or without a key, the panel is not shown
     - `Session::release()`/`resume()` (other pages load while the API answers), `Response::json()`
     - `tests/fixtures/mock-anthropic.php`, `tests/assistant_test.sh`; the panel's checks in `tests/ui_test.mjs`
-- 🟡 **T26 · Hosting on Render and Aiven** — live since 4 Dec 2026 at `kuvendi-lms.onrender.com`; `tests/hosting_test.sh` passes 76/76; every suite passes. Only the accounts' owner can create them and type in the secrets (`docs/DEPLOYMENT.md`, "Render and Aiven").
+- ✅ **T26 · Hosting on Render and Aiven** — **done 5 Dec 2026**: live since 4 Dec at `kuvendi-lms.onrender.com`, and its assistant answered a real question through Groq on 5 Dec; `tests/hosting_test.sh` passes 77/77; every suite passes. Only the accounts' owner can create them and type in the secrets (`docs/DEPLOYMENT.md`, "Render and Aiven").
   - Verified on this machine:
     - **the configuration:** each variable reaches the configuration and wins over `config.local.php`, and an empty one changes nothing;
     - **behind a proxy:** with `TRUST_PROXY`, the forwarded HTTPS turns on HSTS, and the visitor's address comes from the proxy's headers (the CDN's first; a value that is no address is ignored). Without it, neither is believed;
@@ -501,7 +501,7 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - a page that cannot reach the database answers 503 "Platforma është përkohësisht jashtë funksionit", with `Retry-After`, on a page that needs neither the database nor a view;
     - `docs/DEPLOYMENT.md` D says how to power the database on (Aiven console → *Actions → Power on service*).
     - Checked with PHP's own server and a database address that does not exist: `/gjendja` 200 at once, *Ballina* 503 with the text, the cause still in the log.
-  - Done with the accounts on 4 Dec: the Docker build on Render and the import into Aiven's MySQL 8 (the schema was checked for it: deterministic checks, no reserved words, a primary key on every table). Still to do: a real answer from the assistant, once the database is powered on again.
+  - Done with the accounts on 4 Dec: the Docker build on Render and the import into Aiven's MySQL 8 (the schema was checked for it: deterministic checks, no reserved words, a primary key on every table). Then, on 5 Dec, once the database was powered on again: *Ballina* and `/gjendja` answer at once, and the assistant answered "Çka është gjysmëvjetori?" through Groq in about 2 seconds, so the hosted copy's key works.
   - Deliverables:
     - `Dockerfile` (PHP 8.2 and Apache, `public/` as the document root, Composer's packages, the demo news photo), `docker/`, `.dockerignore`, `render.yaml` (a free web service in Frankfurt)
     - the configuration from the environment (`APP_*`, `DB_*`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `ANTHROPIC_API_KEY`, `AI_*`), which wins over `config.local.php`
@@ -520,6 +520,33 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - **the choice:** `AI_PROVIDER`, else `GROQ_API_KEY`, else the key's prefix (`gsk_` is Groq's). So the key already typed into Render's `ANTHROPIC_API_KEY` works as it is;
     - the panel names who answers ("Groq"), and the instructions tell the model what it is.
   - Deliverables: `Provider`, `GroqProvider`, `AnthropicProvider`, `Reply`; the conversation kept as provider-neutral turns; the stand-in answering Groq's chat completions too; `tests/assistant_providers.php`; the docs (DEPLOYMENT "The assistant's key", ARCHITECTURE §9.7) and `render.yaml` (`GROQ_API_KEY`).
+
+- ✅ **T28 · The assistant, the EnergyFlow way** — **done 5 Dec 2026**: `tests/assistant_test.sh` passes 240/240 with Groq configured, `node tests/ui_test.mjs` 90/90; every suite passes.
+  - Asked for on 5 Dec: the assistant should work like the creator's EnergyFlow assistant. It should know the school and school systems in general (what *gjysmëvjetori* is, what the Matura is), and answer some questions from the portal's data. Built in the same three steps: a refusal without a model, answers from the database without a model, the model with only the knowledge a question touches, its answer read from tagged lines and its numbers checked.
+  - Verified:
+    - **answered by the portal itself, without a model** (no call reaches the stand-in, each counted as the portal's with no tokens):
+      - a greeting, "what can you do", a question far from school refused;
+      - a class's lesson on a day and period with its time, no name for a visitor; "Po të hënën?" continuing it; the lesson now with the minutes left; the bells of both shifts, how long a lesson and a break last; a class that does not exist; Saturday;
+      - a visitor told to sign in for homework and for names; the school's phone, with a link to *Kontakti*;
+      - a student's lesson now with its teacher, their day, homework, tests, marks this term, the terms, their homeroom teacher, where *Notat* is; a teacher's day across both shifts;
+    - **what the model gets:**
+      - the instructions: what it helps with, what is out of scope, the tagged lines, the pages this reader may be sent to;
+      - SCHOOL always; EDUCATION's glossary always and its sections on their topic (marks for a question about the final grade; the Matura's 40% and 2026 dates for one about the Matura; no Matura for one about the terms); PORTAL's part of the reader (a visitor's, a student's, an administrator's);
+      - a student's marks, homeroom teacher, homework and tests in their context, given once within the conversation's window;
+    - **the answer, read and checked:**
+      - follow-up chips, and a link only to the reader's own pages; markdown and untagged replies;
+      - out of scope refused; a school question called out of scope asked again; a time the model was not given asked again (both calls' tokens counted); an empty answer;
+      - the model busy: the data the question asked for is answered instead;
+    - **Groq's chain:** the first model at its limit or no longer offered → the second answers; a refused key stops at the first; every model at its limit → the wait it asked for;
+    - **the conversation:** the model sees the last four turns, the portal's answers among them; a class's week is not sent twice; a new conversation after 10 questions; an imitated portal block arrives as the person's words;
+    - **the limits:** 20 questions in 10 minutes count every question; the day's limit counts only the model's, and the portal still answers when it is reached;
+    - **the panel, in Chrome:** a data question answered with three chips 44 px tall; a kept link shown only for a path of this site and only in an answer; the chips following to the next page; another account's conversation, or one from before signing out, dropped and not shown;
+    - `database/check-ai.php` says whether the key works, asks each model of the chain, and never prints the key.
+  - Deliverables:
+    - `Services/Assistant/`: `Intents`, `DataAnswers`, `Pages`, `ModelOutput`, `Grounding`, `education-kosovo.md` (its sources in its header), a new `instructions.md`; `Knowledge` by topic; `Context` with the window, a student's marks and homeroom teacher; `GroqProvider`'s chain of models (`ai.fallback_models`, `AI_MODEL_FALLBACK`); `Reply` with follow-ups and a link
+    - `AssistantRequest::countModelSince` (outcome `portal`, no schema change); `database/check-ai.php`
+    - the panel: chips after every answer, the link, whose conversation the tab keeps (`data-scope`)
+    - the stand-in answering in tagged lines, with tags for the retries and the chain; `tests/assistant_providers.php`; docs (ARCHITECTURE §9.7, DEPLOYMENT C)
 
 ---
 

@@ -7,24 +7,30 @@ namespace App\Services\Assistant;
 use App\Models\AcademicYear;
 use App\Models\Assessment;
 use App\Models\Assignment;
+use App\Models\ClassSubject;
+use App\Models\Grade;
 use App\Models\LessonPeriod;
 use App\Models\ScheduleEntry;
 use App\Models\SchoolClass;
+use App\Models\Term;
+use App\Models\TermGrade;
+use App\Services\GradeBook;
 use App\Support\AssignmentState;
 use App\Support\Format;
 use App\Support\Labels;
 use DateTimeImmutable;
 
 /**
- * The system message that goes with each question (T25): the moment, who is
- * asking, and the data the question needs — the timetable of every class it
- * names ("XII-2", "xii/2", "12-2"), and for a signed-in reader their own: a
- * student's class, homework still to do and tests ahead; a teacher's week.
+ * The portal's block that goes with each question (T25, T28): the moment,
+ * who is asking, and the data the question needs — the timetable of every
+ * class it names ("XII-2", "xii/2", "12-2"), and for a signed-in reader
+ * their own: a student's class with its homeroom teacher, homework still to
+ * do and tests ahead, and their marks when they ask about marks; a
+ * teacher's week.
  *
- * The conversation keeps every earlier message (append-only), so what it was
- * given once is not sent again: a class's week only the first time it is
- * named, a reader's own data only with the first question. Each later
- * question then costs little more than the question itself.
+ * The model sees the last few turns of a conversation (Assistant::WINDOW),
+ * so what those turns were given is not sent again: a class's week, the
+ * reader's own data, their marks. Each turn keeps what it added ('given').
  *
  * What a person may see is decided here, in code, never by the model: the
  * names of teachers and of the principal are added only for a signed-in
@@ -38,14 +44,23 @@ final class Context
     /** Homework and tests listed for a student. */
     private const ITEMS = 6;
 
+    /** Words of a question about marks (lowercase, without diacritics), which bring in the student's marks. */
+    private const MARK_WORDS = ['not', 'mesatar', 'sukses', 'vleresim', 'permiresoj', 'kaloj', 'kalim', 'riprovim', 'mbetem', 'ngel'];
+
     /**
-     * @param array|null $user  the signed-in reader (Auth::user()), or null for a visitor
-     * @param list<int>  $given the classes whose weeks the conversation already has
-     * @param bool       $first the conversation's first question: the reader's own data comes with it
-     * @return array{0: string, 1: list<int>} the message, and the classes the conversation now has
+     * @param list<array> $window the turns the model will see with this question, each with its 'given'
+     * @return array{0: string, 1: array{classes: list<int>, own: bool, marks: bool}} the block, and what it gave
      */
-    public static function message(string $question, ?array $user, DateTimeImmutable $now, array $given = [], bool $first = true): array
+    public static function message(string $question, ?array $user, DateTimeImmutable $now, array $window = []): array
     {
+        $given = ['classes' => [], 'own' => false, 'marks' => false];
+        foreach ($window as $turn) {
+            $given['classes'] = [...$given['classes'], ...array_map('intval', $turn['given']['classes'] ?? [])];
+            $given['own'] = $given['own'] || !empty($turn['given']['own']);
+            $given['marks'] = $given['marks'] || !empty($turn['given']['marks']);
+        }
+        $added = ['classes' => [], 'own' => false, 'marks' => false];
+
         $year = AcademicYear::current();
         $signedIn = $user !== null;
         $lines = ['Konteksti i kësaj pyetjeje (nga portali, jo nga personi):'];
@@ -76,13 +91,14 @@ final class Context
         if ($year === null) {
             $lines[] = '- Viti shkollor ende nuk është caktuar, ndaj nuk ka orar.';
 
-            return [implode("\n", $lines), $given];
+            return [implode("\n", $lines), $added];
         }
         $yearId = (int) $year['id'];
+        $own = $signedIn && !$given['own'];
 
-        // The weeks: the student's own class with the first question, then the classes this question names
+        // The weeks: the student's own class when their own data comes, then the classes this question names
         $classes = [];
-        if ($first && $ownClass !== null && !in_array((int) $ownClass['id'], $given, true)) {
+        if ($own && $ownClass !== null && !in_array((int) $ownClass['id'], $given['classes'], true)) {
             $classes[(int) $ownClass['id']] = $ownClass;
         }
         foreach (self::namedClasses([$question]) as [$grade, $section]) {
@@ -90,24 +106,32 @@ final class Context
             $class = SchoolClass::findBySection($yearId, $grade, $section);
             if ($class === null) {
                 $lines[] = '- Klasa ' . $label . ' nuk ekziston në vitin shkollor ' . $year['name'] . '.';
-            } elseif (in_array((int) $class['id'], $given, true)) {
+            } elseif (in_array((int) $class['id'], $given['classes'], true)) {
                 $lines[] = '- Orari i klasës ' . $label . ' është më lart në këtë bisedë.';
-            } elseif (count($classes) < self::CLASSES + ($first && $ownClass !== null ? 1 : 0)) {
+            } elseif (count($classes) < self::CLASSES + ($own && $ownClass !== null ? 1 : 0)) {
                 $classes[(int) $class['id']] ??= $class;
             }
         }
         foreach ($classes as $class) {
             $lines[] = self::classWeek($class, $signedIn);
         }
+        $added['classes'] = array_keys($classes);
 
-        if ($first && $signedIn && $user['role'] === 'teacher') {
-            $lines[] = self::teacherWeek((int) $user['id'], $yearId);
+        if ($own) {
+            $added['own'] = true;
+            if ($user['role'] === 'teacher') {
+                $lines[] = self::teacherWeek((int) $user['id'], $yearId);
+            }
+            if ($ownClass !== null) {
+                $lines = array_merge($lines, self::homeroom($ownClass), self::studentWork((int) $user['id'], (int) $ownClass['id'], $now));
+            }
         }
-        if ($first && $ownClass !== null) {
-            $lines = array_merge($lines, self::studentWork((int) $user['id'], (int) $ownClass['id'], $now));
+        if ($ownClass !== null && !$given['marks'] && Knowledge::mentions(Intents::normalize($question), self::MARK_WORDS)) {
+            $added['marks'] = true;
+            $lines = array_merge($lines, self::studentMarks((int) $user['id'], $ownClass, $yearId, $now));
         }
 
-        return [implode("\n", $lines), array_values(array_unique([...$given, ...array_keys($classes)]))];
+        return [implode("\n", $lines), $added];
     }
 
     /**
@@ -190,6 +214,14 @@ final class Context
         return implode("\n", $lines);
     }
 
+    /** @return list<string> the student's homeroom teacher */
+    private static function homeroom(array $class): array
+    {
+        return ($class['teacher_last_name'] ?? null) !== null
+            ? ['- Kujdestari i klasës së nxënësit: ' . Format::personName($class['teacher_title'] ?? null, (string) $class['teacher_first_name'], (string) $class['teacher_last_name']) . '.']
+            : [];
+    }
+
     /** @return list<string> the student's homework still to do and tests ahead */
     private static function studentWork(int $studentId, int $classId, DateTimeImmutable $now): array
     {
@@ -207,5 +239,39 @@ final class Context
         )) . '.');
 
         return $lines;
+    }
+
+    /** @return list<string> the student's marks this term: per subject, with the average and term grade; the overall average */
+    private static function studentMarks(int $studentId, array $class, int $yearId, DateTimeImmutable $now): array
+    {
+        $term = Term::forDate($yearId, $now->format('Y-m-d'));
+        if ($term === null) {
+            return ['- Notat e nxënësit: viti nuk ka ende gjysmëvjetorë.'];
+        }
+
+        $marks = GradeBook::byClassSubject(Grade::forStudentTerm($studentId, (int) $term['id']));
+        $termGrades = TermGrade::forStudentTerm($studentId, (int) $term['id']);
+        $parts = [];
+        $averages = [];
+        $decided = [];
+        foreach (ClassSubject::forClass((int) $class['id']) as $subject) {
+            $id = (int) $subject['id'];
+            $own = $marks[$id] ?? [];
+            $average = GradeBook::average($own);
+            $averages[] = $average;
+            $decided[] = $termGrades[$id] ?? null;
+            if ($own !== [] || isset($termGrades[$id])) {
+                $parts[] = $subject['subject_name'] . ' ' . ($own === [] ? 'pa nota' : implode(', ', array_column($own, 'grade')) . ' (mesatarja ' . Format::average($average) . ')')
+                    . (isset($termGrades[$id]) ? ', nota e gjysmëvjetorit ' . $termGrades[$id] : '');
+            }
+        }
+        $overall = GradeBook::overall($decided, $averages);
+
+        return [
+            '- Notat e nxënësit në gjysmëvjetorin e ' . (Labels::TERM_ORDINALS[(int) $term['sort_order']] ?? $term['sort_order']) . ': '
+                . ($parts === [] ? 'ende asnjë.' : implode('; ', $parts) . '.'),
+            '- Mesatarja e përgjithshme e nxënësit: ' . ($overall['value'] === null ? 'ende nuk ka.' : Format::average($overall['value'])
+                . ($overall['basis'] === 'term' ? ' (nga notat e gjysmëvjetorit).' : ' (nga mesataret e lëndëve).')),
+        ];
     }
 }

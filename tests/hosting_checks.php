@@ -28,7 +28,7 @@ $show = static function (string $name, mixed $value): void {
 
 // What the environment set (the bash test runs this with chosen variables)
 foreach (['app.env', 'app.url', 'app.trusted_proxy', 'app.demo_notice', 'app.log', 'db.host', 'db.port', 'db.name', 'db.user',
-          'db.ssl_ca', 'ai.key', 'ai.model', 'ai.daily_limit'] as $key) {
+          'db.ssl_ca', 'ai.key', 'ai.model', 'ai.fallback_models', 'ai.daily_limit'] as $key) {
     $show($key, Config::get($key));
 }
 $show('db.pass.set', (string) Config::get('db.pass') !== '');

@@ -771,7 +771,7 @@ CREATE TABLE assistant_requests (
   user_id       INT UNSIGNED    NULL,
   input_tokens  INT UNSIGNED    NOT NULL DEFAULT 0,      -- incl. tokens read from or written to the prompt cache
   output_tokens INT UNSIGNED    NOT NULL DEFAULT 0,
-  outcome       VARCHAR(20)     NOT NULL,                -- answered, refused, failed
+  outcome       VARCHAR(20)     NOT NULL,                -- answered, refused, failed (by the model), portal (by the portal itself, T28)
   created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_assistant_requests_client (client_key, created_at),

@@ -16,7 +16,7 @@ What the free plans mean:
 - Render gives 750 free hours a month to the whole workspace, shared by all its free services; only the time a service is awake counts (*Billing → Free Instance Hours*). A few sleeping class projects use a small part of it.
 - Aiven powers off a free database it finds idle, and e-mails before it does. See D.
 
-The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL` and `AI_DAILY_LIMIT`.
+The configuration comes from the environment, which `config/config.php` reads and which wins over `config.local.php`. The variables are `APP_ENV`, `APP_URL`, `TRUST_PROXY`, `DEMO_NOTICE`, `LOG_CHANNEL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA`, `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`), `AI_PROVIDER`, `AI_MODEL`, `AI_MODEL_FALLBACK` and `AI_DAILY_LIMIT`.
 
 ### A. The database on Aiven
 
@@ -58,8 +58,16 @@ From then on, every push to `main` deploys again by itself.
 **Groq (the hosted copy's):**
 1. At console.groq.com: **API Keys → Create API Key**.
 2. Put it in Render. Use `GROQ_API_KEY`, or the Blueprint's `ANTHROPIC_API_KEY`: a key that starts with `gsk_` is recognised as Groq's either way. Without a key the site works and the assistant's button is not shown.
-3. The model is `openai/gpt-oss-120b`, with low reasoning effort, and its reasoning never reaches the answer. `AI_MODEL=openai/gpt-oss-20b` is faster.
-4. Groq's free plan allows about 8,000 tokens a minute and 1,000 requests a day, and a question takes about 3,000–5,000 tokens. At a busy moment the assistant says how many seconds to wait. `AI_DAILY_LIMIT` = 100 keeps the site well inside the day's limit.
+3. The model is `openai/gpt-oss-120b`, with low reasoning effort, and its reasoning never reaches the answer. When it is at its limit or no longer offered, `openai/gpt-oss-20b` answers instead; `AI_MODEL_FALLBACK` (comma-separated) changes that chain.
+4. Groq's free plan allows each model about 8,000 tokens a minute and 1,000 requests a day. Questions about the portal's own data (a class's lessons, the bells, homework, tests, marks, the terms, the contacts) never reach Groq: the portal answers them itself, at once. A question for the model takes about 2,500–4,000 tokens, since only the knowledge it touches is sent. At a busy moment the assistant says how many seconds to wait. `AI_DAILY_LIMIT` = 100 counts only the questions the model answers.
+5. To check a key on this computer, type it in PowerShell, then run the check. It asks each model one short question, says which answer, and never prints the key:
+
+   ```powershell
+   $env:GROQ_API_KEY = "gsk_…"
+   C:\xampp_ick\php\php.exe database\check-ai.php
+   ```
+
+   On the live site, the same is seen by asking the assistant something only the model answers ("Çka është matura shtetërore?").
 
 **Anthropic (Claude), instead:** a key from console.anthropic.com in `ANTHROPIC_API_KEY`, with credit and a monthly limit. It uses `claude-opus-5-5`, about 2–3 US cents a question; `AI_MODEL=claude-haiku-5-5` is far cheaper. To choose explicitly, set `AI_PROVIDER` to `groq` or `anthropic`.
 

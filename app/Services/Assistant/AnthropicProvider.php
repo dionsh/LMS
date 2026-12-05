@@ -58,6 +58,12 @@ final class AnthropicProvider implements Provider
         return $this->key !== '' && class_exists(Client::class);
     }
 
+    /** The whole knowledge every time: the API caches the prompt, and a prompt that changed would miss the cache. */
+    public function wholeKnowledge(): bool
+    {
+        return true;
+    }
+
     public function answer(string $knowledge, array $turns, string $question, string $context): Reply
     {
         $messages = [];
@@ -118,7 +124,7 @@ final class AnthropicProvider implements Provider
         $outputTokens = $usage->outputTokens;
 
         if ($message->stopReason === 'refusal') {
-            return Reply::refused($inputTokens, $outputTokens);
+            return Reply::refused($inputTokens, $outputTokens, $this->model);
         }
 
         $text = '';
@@ -132,6 +138,6 @@ final class AnthropicProvider implements Provider
             return Reply::failed(502, Reply::EMPTY, $inputTokens, $outputTokens);
         }
 
-        return Reply::answered($message->stopReason === 'max_tokens' ? $text . ' …' : $text, $inputTokens, $outputTokens);
+        return Reply::answered($message->stopReason === 'max_tokens' ? $text . ' …' : $text, $inputTokens, $outputTokens, $this->model);
     }
 }

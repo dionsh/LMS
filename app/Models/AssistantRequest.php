@@ -9,8 +9,10 @@ use App\Core\Model;
 /**
  * One question put to the assistant (T25): who asked (as a hash of their
  * account or network, never the address itself), how many tokens it took
- * and how it ended. Never the question or the answer. Feeds the limits per
- * visitor and per day, and the cost on the administrator's statistics.
+ * and how it ended: answered, refused or failed by the model, or answered by
+ * the portal itself from its data ("portal", T28). Never the question or the
+ * answer. Feeds the limits per visitor and per day, and the cost on the
+ * administrator's statistics.
  */
 final class AssistantRequest extends Model
 {
@@ -31,10 +33,10 @@ final class AssistantRequest extends Model
         );
     }
 
-    /** Questions from everyone since a moment: the limit per day. */
-    public static function countSince(string $since): int
+    /** Questions put to the model since a moment, by everyone: the limit per day (T28). The portal's own answers cost nothing. */
+    public static function countModelSince(string $since): int
     {
-        return (int) self::fetchValue('SELECT COUNT(*) FROM assistant_requests WHERE created_at >= ?', [$since]);
+        return (int) self::fetchValue("SELECT COUNT(*) FROM assistant_requests WHERE created_at >= ? AND outcome <> 'portal'", [$since]);
     }
 
     /**

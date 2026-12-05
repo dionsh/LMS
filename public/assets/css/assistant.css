@@ -145,6 +145,15 @@
     color: var(--danger);   /* the table's "Statusi: gabim" pair */
 }
 
+/* A link to the portal's page that shows more (T28): the "read more" link, on its own line, big enough to tap */
+.assistant__link {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    margin-top: var(--space-1);
+    white-space: normal;
+}
+
 .assistant__chips {
     display: flex;
     flex-wrap: wrap;

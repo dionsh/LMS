@@ -38,7 +38,7 @@ check "…no notice for search engines"                         "none" "$(fact r
 # MSYS_*: Git Bash would otherwise turn /etc/secrets/… into a Windows path on its way to php.exe
 MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL='*' APP_ENV=production APP_URL=https://kuvendi.example TRUST_PROXY=1 DEMO_NOTICE=1 LOG_CHANNEL=stderr DB_HOST=db.example.org \
 DB_PORT=12345 DB_NAME=defaultdb DB_USER=avnadmin DB_PASS='a pass with spaces' DB_SSL_CA=/etc/secrets/ca.pem \
-ANTHROPIC_API_KEY=test-key AI_MODEL=claude-haiku-5-5 AI_DAILY_LIMIT=100 "$PHP" tests/hosting_checks.php > "$T/facts"
+ANTHROPIC_API_KEY=test-key AI_MODEL=claude-haiku-5-5 AI_MODEL_FALLBACK=openai/gpt-oss-20b AI_DAILY_LIMIT=100 "$PHP" tests/hosting_checks.php > "$T/facts"
 check "APP_ENV wins over config.local.php"                    "production" "$(fact app.env)"
 check "APP_URL"                                               "https://kuvendi.example" "$(fact app.url)"
 check "TRUST_PROXY"                                           "true" "$(fact app.trusted_proxy)"
@@ -52,6 +52,7 @@ check "DB_PASS"                                               "true" "$(fact db.
 check "DB_SSL_CA"                                             "/etc/secrets/ca.pem" "$(fact db.ssl_ca)"
 check "ANTHROPIC_API_KEY"                                     "test-key" "$(fact ai.key)"
 check "AI_MODEL"                                              "claude-haiku-5-5" "$(fact ai.model)"
+check "AI_MODEL_FALLBACK"                                     "openai/gpt-oss-20b" "$(fact ai.fallback_models)"
 check "AI_DAILY_LIMIT, as a number"                           "100" "$(fact ai.daily_limit)"
 check "behind the proxy: HTTPS"                               "true" "$(fact https)"
 check "…so HSTS too"                                          "true" "$(fact hsts)"

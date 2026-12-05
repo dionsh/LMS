@@ -348,7 +348,7 @@ try {
     !closed.open && closed.focus ? ok('  Escape closes it, back on the button', 'focus') : bad('  Escape closes it, back on the button', JSON.stringify(closed));
     // An answer with markup in it, kept for the tab, comes back as text on the next page. The panel
     // opens again as it was on a wide screen, but not on a phone, where it would cover the new page
-    await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ open: true, items: [{ who: 'bot', text: '<img src=x><b>T25</b>' }] })); true`);
+    await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ scope: 'guest', open: true, items: [{ who: 'bot', text: '<img src=x><b>T25</b>' }] })); true`);
     const kept = {};
     for (const [label, width, height, mobile] of [['phone', 375, 812, true], ['desktop', 1280, 800, false]]) {
       await chat.size(width, height, mobile);
@@ -361,6 +361,46 @@ try {
       ? ok('  the conversation follows to the next page, as text', 'no markup') : bad('  the conversation follows to the next page, as text', JSON.stringify(kept));
     !kept.phone.open && kept.desktop.open
       ? ok('  the panel opens again on a wide screen, not on a phone', 'desktop open, phone closed') : bad('  the panel opens again on a wide screen, not on a phone', JSON.stringify(kept));
+
+    // T28: a question the portal answers by itself (no model needed), then questions to try next as chips
+    await chat.run(`sessionStorage.removeItem('kai-assistant'); true`);
+    await chat.go('/lajme');
+    const asked = await chat.run(`(async () => {
+      if (document.getElementById('assistant-panel').hidden) document.querySelector('[data-assistant-toggle]').click();
+      document.getElementById('assistant-question').value = 'Kur fillon mësimi?';
+      document.querySelector('[data-assistant-form]').requestSubmit();
+      const log = document.querySelector('[data-assistant-log]');
+      for (let i = 0; i < 80; i++) {
+        const who = log.lastElementChild && log.lastElementChild.getAttribute('data-who');
+        if (who === 'bot' || who === 'error') break;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      const last = log.lastElementChild;
+      const chips = document.querySelector('[data-assistant-chips]');
+      return { who: last.getAttribute('data-who'), text: last.textContent, shown: !chips.hidden,
+               chips: Array.from(chips.querySelectorAll('button')).map((b) => b.textContent),
+               tall: Array.from(chips.querySelectorAll('button')).every((b) => b.getBoundingClientRect().height >= 44) }; })()`);
+    asked.who === 'bot' && asked.text.includes('Paradite (08:00')
+      ? ok('  a question the portal answers by itself', 'the bell times') : bad('  a question the portal answers by itself', JSON.stringify(asked));
+    asked.shown && asked.chips.length === 3 && asked.tall
+      ? ok('  then questions to try next, big enough to tap', asked.chips.join(' | ')) : bad('  then questions to try next, big enough to tap', JSON.stringify(asked));
+    // A link kept for the tab comes back only when it leads to a page of this site
+    await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ scope: 'guest', open: true, chips: ['Po nesër?'], items: [
+      { who: 'bot', text: 'Një', link: { url: 'javascript:alert(1)', label: 'X' } },
+      { who: 'bot', text: 'Dy', link: { url: '//example.org/x', label: 'Y' } },
+      { who: 'me', text: 'Tre', link: { url: '/lms-system/kontakti', label: 'Z' } },
+      { who: 'bot', text: 'Katër', link: { url: '/lms-system/kontakti', label: 'Hap Kontaktin' } }] })); true`);
+    await chat.go('/lajme');
+    const links = await chat.run(`Array.from(document.querySelectorAll('[data-assistant-log] a')).map((a) => a.getAttribute('href') + ' ' + a.textContent.trim())`);
+    links.length === 1 && links[0] === '/lms-system/kontakti Hap Kontaktin'
+      ? ok('  a link only to a page of this site, only in an answer', links[0]) : bad('  a link only to a page of this site, only in an answer', JSON.stringify(links));
+    const chipsKept = await chat.run(`Array.from(document.querySelectorAll('[data-assistant-chips] button')).map((b) => b.textContent).join(' | ')`);
+    chipsKept === 'Po nesër?' ? ok('  the questions to try next follow to the next page', chipsKept) : bad('  the questions to try next follow to the next page', chipsKept);
+    // A conversation kept for someone else (signed in before, on a shared computer) is not shown to the next reader
+    await chat.run(`sessionStorage.setItem('kai-assistant', JSON.stringify({ scope: 'u0123456789ab', open: true, items: [{ who: 'bot', text: 'Notat e dikujt tjetër' }] })); true`);
+    await chat.go('/lajme');
+    const other = await chat.run(`({ shown: document.querySelector('[data-assistant-log]').textContent.includes('Notat e dikujt tjetër'), kept: sessionStorage.getItem('kai-assistant') !== null && sessionStorage.getItem('kai-assistant').includes('dikujt') })`);
+    !other.shown && !other.kept ? ok('  someone else’s conversation is dropped, not shown', 'another account') : bad('  someone else’s conversation is dropped, not shown', JSON.stringify(other));
     await chat.run(`sessionStorage.removeItem('kai-assistant'); true`);
   }
 } catch (error) {
