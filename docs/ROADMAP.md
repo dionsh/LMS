@@ -521,13 +521,13 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
     - the panel names who answers ("Groq"), and the instructions tell the model what it is.
   - Deliverables: `Provider`, `GroqProvider`, `AnthropicProvider`, `Reply`; the conversation kept as provider-neutral turns; the stand-in answering Groq's chat completions too; `tests/assistant_providers.php`; the docs (DEPLOYMENT "The assistant's key", ARCHITECTURE §9.7) and `render.yaml` (`GROQ_API_KEY`).
 
-- ✅ **T28 · The assistant, the EnergyFlow way** — **done 5 Dec 2026**: `tests/assistant_test.sh` passes 240/240 with Groq configured, `node tests/ui_test.mjs` 90/90; every suite passes.
+- ✅ **T28 · The assistant, the EnergyFlow way** — **done 5 Dec 2026**: `tests/assistant_test.sh` passes 249/249 with Groq configured, `node tests/ui_test.mjs` 90/90; every suite passes.
   - Asked for on 5 Dec: the assistant should work like the creator's EnergyFlow assistant. It should know the school and school systems in general (what *gjysmëvjetori* is, what the Matura is), and answer some questions from the portal's data. Built in the same three steps: a refusal without a model, answers from the database without a model, the model with only the knowledge a question touches, its answer read from tagged lines and its numbers checked.
   - Verified:
     - **answered by the portal itself, without a model** (no call reaches the stand-in, each counted as the portal's with no tokens):
       - a greeting, "what can you do", a question far from school refused;
       - a class's lesson on a day and period with its time, no name for a visitor; "Po të hënën?" continuing it; the lesson now with the minutes left; the bells of both shifts, how long a lesson and a break last; a class that does not exist; Saturday;
-      - a visitor told to sign in for homework and for names; the school's phone, with a link to *Kontakti*;
+      - a visitor told to sign in for homework and for names; the school's phone, with a link to *Kontakti*; a student's own work ("Ma zgjidh detyrën…", an equation alone) declined, with the subject's teacher named;
       - a student's lesson now with its teacher, their day, homework, tests, marks this term, the terms, their homeroom teacher, where *Notat* is; a teacher's day across both shifts;
     - **what the model gets:**
       - the instructions: what it helps with, what is out of scope, the tagged lines, the pages this reader may be sent to;
@@ -535,13 +535,14 @@ On 3 December 2026 the project's aim changed: it is a project for a technology c
       - a student's marks, homeroom teacher, homework and tests in their context, given once within the conversation's window;
     - **the answer, read and checked:**
       - follow-up chips, and a link only to the reader's own pages; markdown and untagged replies;
-      - out of scope refused; a school question called out of scope asked again; a time the model was not given asked again (both calls' tokens counted); an empty answer;
+      - out of scope refused; a school question called out of scope asked again, but a student's own work declined even then; a time the model was not given asked again (both calls' tokens counted); an empty answer;
       - the model busy: the data the question asked for is answered instead;
-    - **Groq's chain:** the first model at its limit or no longer offered → the second answers; a refused key stops at the first; every model at its limit → the wait it asked for;
+    - **Groq's chain:** the first model at its limit or no longer offered → the second answers; a refused key stops at the first; every model at its limit → the soonest asked again after its wait (up to 10 seconds), else the wait it asked for;
     - **the conversation:** the model sees the last four turns, the portal's answers among them; a class's week is not sent twice; a new conversation after 10 questions; an imitated portal block arrives as the person's words;
     - **the limits:** 20 questions in 10 minutes count every question; the day's limit counts only the model's, and the portal still answers when it is reached;
     - **the panel, in Chrome:** a data question answered with three chips 44 px tall; a kept link shown only for a path of this site and only in an answer; the chips following to the next page; another account's conversation, or one from before signing out, dropped and not shown;
     - `database/check-ai.php` says whether the key works, asks each model of the chain, and never prints the key.
+  - Checked live on 5 Dec, after the deploy (as a visitor): the portal's own answers in about 0.3 s (a greeting, XII-2's second lesson on Monday, the bells, a football question refused); Groq's in 1–2 s, from the facts it was given (what *gjysmëvjetori* is, the Matura and its 40% threshold, how to prepare for it, the Ministry's winter break), each with three follow-ups. Six open questions in a minute used up both models' free tokens a minute; the reader was told to wait 7 seconds and offered questions the portal answers by itself. So since then the chain waits up to 10 seconds for the soonest model (it was 5), and an answer may take 800 tokens (it was 1000). Asked "Ma zgjidh detyrën e matematikës: 2x + 3 = 7", the live model solved it, whatever its instructions said: since then the portal itself declines a request to do a student's own work, and the reminder that a school question is in scope no longer covers one; "Si ta shkruaj një ese të mirë?" still goes to the model.
   - Deliverables:
     - `Services/Assistant/`: `Intents`, `DataAnswers`, `Pages`, `ModelOutput`, `Grounding`, `education-kosovo.md` (its sources in its header), a new `instructions.md`; `Knowledge` by topic; `Context` with the window, a student's marks and homeroom teacher; `GroqProvider`'s chain of models (`ai.fallback_models`, `AI_MODEL_FALLBACK`); `Reply` with follow-ups and a link
     - `AssistantRequest::countModelSince` (outcome `portal`, no schema change); `database/check-ai.php`

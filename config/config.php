@@ -59,7 +59,7 @@ $config = [
         'model'           => null,  // null = openai/gpt-oss-120b on Groq, claude-opus-5-5 on Anthropic
         'fallback_models' => null,  // Groq: tried in order when the model is at its limit or gone; null = openai/gpt-oss-20b
         'effort'          => 'low', // a chat: short reasoning, quick answers
-        'max_tokens'      => null,  // the reasoning and the answer together; null = 1000 on Groq, 2048 on Anthropic
+        'max_tokens'      => null,  // the reasoning and the answer together; null = 800 on Groq, 2048 on Anthropic
         'base_url'        => null,  // null = Anthropic's API (the tests point it at a local stand-in)
         'per_visitor'     => 20,    // questions per visitor or account in 10 minutes
         'daily_limit'     => 300,   // questions per day the model answers, for the whole site

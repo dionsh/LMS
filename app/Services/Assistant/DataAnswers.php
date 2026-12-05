@@ -59,6 +59,9 @@ final class DataAnswers
             'greeting'  => $this->greeting(),
             'thanks'    => $this->reply('S’ka përse. Nëse keni pyetje tjetër, jam këtu.'),
             'help'      => $this->help(),
+            'own_work'  => $this->reply(Reply::OWN_WORK, $this->role === 'student' ? 'detyrat' : null, $this->role === 'student'
+                ? ['Cilat detyra më presin?', 'Si dorëzohet një detyrë?', 'Si të përgatitem për një test?']
+                : ['Si të përgatitem për një test?', 'Çka është matura shtetërore?', 'Kur fillon mësimi?']),
             'now'       => $this->now($intent),
             'day'       => $this->day($intent),
             'bells'     => $this->bells($intent),

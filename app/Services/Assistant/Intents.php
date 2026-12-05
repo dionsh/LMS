@@ -26,6 +26,16 @@ use DateTimeImmutable;
  */
 final class Intents
 {
+    /**
+     * A student's own work asked of the assistant: "ma zgjidh detyrën", "zgjidhe ekuacionin",
+     * "më shkruaj esenë", "solve…". Declined by the portal itself: a model asked to solve an
+     * exercise tends to solve it, whatever its instructions say. "Si ta shkruaj një ese?" asks
+     * how, and goes to the model.
+     */
+    private const OWN_WORK_VERB = '/(?<![a-z])(?:(?:ma|me|na) (?:zgjidh|shkruaj|shkruani|bej|beni|llogarit)|zgjidhe|zgjidhni|zgjidhesh|zgjidhja|shkruaje|shkruajeni|beje|bejeni)(?![a-z])/';
+    private const OWN_WORK_THING = ['detyr', 'ushtrim', 'ekuacion', ' ese', 'hartim', 'punim', 'referat', 'projekt', 'test'];
+    private const OWN_WORK_ENGLISH = ['solve this', 'solve my', 'solve the', 'do my homework', 'do my assignment', 'write my essay', 'write an essay for me'];
+
     /** Answered from the portal's data (DataAnswers), and the only ones a follow-up ("Po nesër?") continues. */
     public const DATA = ['now', 'day', 'bells', 'homework', 'tests', 'marks', 'terms', 'contact', 'teachers', 'page'];
 
@@ -113,6 +123,9 @@ final class Intents
         if ($has(self::HELP) || in_array(trim($m), ['ndihme', 'ndihm', 'help'], true)) {
             return ['name' => 'help'];
         }
+        if (self::ownWork($question)) {
+            return ['name' => 'own_work'];
+        }
 
         $intent = self::data($m, $question, $now) ?? self::followUp($m, $words, $question, $now, $previous);
         if ($intent === null) {
@@ -124,6 +137,18 @@ final class Intents
         }
 
         return $intent;
+    }
+
+    /** A student's own work asked of the assistant: solving an exercise ("2x + 3 = 7" counts), writing an essay. */
+    public static function ownWork(string $question): bool
+    {
+        $m = self::normalize($question);
+        if (self::contains($m, self::OWN_WORK_ENGLISH)) {
+            return true;
+        }
+
+        return !str_starts_with($m, ' si ') && preg_match(self::OWN_WORK_VERB, $m) === 1
+            && (self::contains($m, self::OWN_WORK_THING) || str_contains($question, '='));
     }
 
     /** Does a question name school, education or the portal? Then the model may not call it out of scope. */

@@ -18,6 +18,7 @@ final class Reply
     public const NO_TIME = 'Asistenti nuk u përgjigj në kohë. Provoni përsëri.';
     public const EMPTY = 'Asistenti nuk dha përgjigje. Provoni ta shkruani pyetjen ndryshe.';
     public const REFUSED = 'Për këtë nuk mund t’ju ndihmoj. Pyetni për shkollën, orarin ose portalin.';
+    public const OWN_WORK = 'Detyrën ose testin nuk mund ta bëj në vendin tuaj. Mund t’ju ndihmoj me afatin, me dorëzimin ose me pyetje për shkollën; për vetë detyrën pyetni mësimdhënësin e lëndës.';
 
     /**
      * @param list<string>                         $followUps
@@ -46,9 +47,9 @@ final class Reply
         return new self('portal', 200, $text, 0, 0);
     }
 
-    public static function refused(int $inputTokens, int $outputTokens, ?string $model = null): self
+    public static function refused(int $inputTokens, int $outputTokens, ?string $model = null, string $text = self::REFUSED): self
     {
-        return new self('refused', 200, self::REFUSED, $inputTokens, $outputTokens, $model);
+        return new self('refused', 200, $text, $inputTokens, $outputTokens, $model);
     }
 
     public static function failed(int $status, string $message, int $inputTokens = 0, int $outputTokens = 0, ?string $model = null): self

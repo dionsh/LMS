@@ -25,6 +25,7 @@ declare(strict_types=1);
  *   [bosh]       an empty answer
  *   [markdown]   an answer with markdown marks in it
  *   [jashte]     SCOPE: out — and in scope once the portal's note says it is
+ *   [detyre]     SCOPE: out, even after the note (a student's own work)
  *   [numra]      a time it was not given (07:13) — and 08:00 once the portal's note asks again
  *   [pa-etiketa] an answer without the tagged lines
  *   otherwise    "Përgjigje prove." with PAGE orari and two follow-ups (from Anthropic with a
@@ -103,6 +104,7 @@ $text = match (true) {
     str_contains($question, '[markdown]')   => $tagged('in', 'general', 'none', 'none', "## Orari\n**Ora 2:** Matematikë"),
     str_contains($question, '[bosh]')       => '',
     str_contains($question, '[pa-etiketa]') => 'Një përgjigje pa etiketa.',
+    str_contains($question, '[detyre]')     => $tagged('out', 'none', 'none', 'none', ''),
     str_contains($question, '[jashte]')     => $note('this question is in scope')
         ? $tagged('in', 'general', 'none', 'none', 'Përgjigje pasi u pa që pyetja është për shkollën.')
         : $tagged('out', 'none', 'none', 'none', ''),

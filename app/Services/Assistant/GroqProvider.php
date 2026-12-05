@@ -35,8 +35,11 @@ final class GroqProvider implements Provider
     public const FALLBACK_MODELS = ['openai/gpt-oss-20b'];
     public const BASE_URL = 'https://api.groq.com/openai/v1';
 
-    /** When every model is at its limit, wait at most this long (Groq's retry-after) for the soonest one. */
-    private const MAX_WAIT_SECONDS = 5;
+    /**
+     * When every model is at its limit, wait at most this long (Groq's retry-after) for the soonest one:
+     * the free plan refills each minute, and the panel says the assistant is writing meanwhile.
+     */
+    private const MAX_WAIT_SECONDS = 10;
 
     /** @param list<string> $fallbacks models tried in order after $model */
     public function __construct(
@@ -45,7 +48,7 @@ final class GroqProvider implements Provider
         private readonly string $model = self::DEFAULT_MODEL,
         private readonly ?string $baseUrl = null,
         private readonly string $effort = 'low',
-        private readonly int $maxTokens = 1000,
+        private readonly int $maxTokens = 800,
         private readonly array $fallbacks = self::FALLBACK_MODELS,
     ) {
     }

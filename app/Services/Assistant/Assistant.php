@@ -72,7 +72,7 @@ final class Assistant
             $fallbacks = is_string($fallbacks) ? array_map('trim', explode(',', $fallbacks)) : (is_array($fallbacks) ? $fallbacks : GroqProvider::FALLBACK_MODELS);
 
             return new GroqProvider($key, $model !== '' ? $model : GroqProvider::DEFAULT_MODEL, $baseUrl !== '' ? $baseUrl : null, $effort,
-                $maxTokens !== null ? (int) $maxTokens : 1000, array_values(array_filter($fallbacks)));
+                $maxTokens !== null ? (int) $maxTokens : 800, array_values(array_filter($fallbacks)));
         }
 
         return new AnthropicProvider($key, $model !== '' ? $model : AnthropicProvider::DEFAULT_MODEL, $baseUrl !== '' ? $baseUrl : null, $effort,
@@ -199,14 +199,17 @@ final class Assistant
             $parsed = ModelOutput::parse($reply->text);
             if ($parsed['scope'] === 'out') {
                 if ($attempt === 0 && Intents::inScope($question)) {
-                    // Models sometimes refuse a school question the facts cannot answer; it is in scope all the same
+                    // Models sometimes refuse a school question the facts cannot answer; it is in scope all the same,
+                    // unless it asks the model to do a student's own work
                     $turns = [...$history, ['question' => $question, 'context' => $context, 'answer' => $reply->text]];
-                    $note = $context . "\n- Shënim nga portali: this question is in scope, it is about school, education or the portal. "
+                    $note = $context . "\n- Shënim nga portali: this question is in scope, it is about school, education or the portal, "
+                        . "unless it asks you to do a student's homework, test or essay for them (then keep SCOPE: out). "
                         . 'Answer it (SCOPE: in): what SCHOOL, EDUCATION and this block say, then general guidance. Same output format.';
                     continue;
                 }
 
-                return [$tokens(Reply::refused(0, 0, $reply->model)), $parsed];
+                // Still out after the reminder: a school question it may not answer is a student's own work
+                return [$tokens(Reply::refused(0, 0, $reply->model, $attempt === 1 ? Reply::OWN_WORK : Reply::REFUSED)), $parsed];
             }
             if (trim($parsed['answer']) === '') {
                 return [$tokens(Reply::failed(502, Reply::EMPTY, 0, 0, $reply->model)), $parsed];
